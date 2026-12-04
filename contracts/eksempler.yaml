@@ -1,0 +1,59 @@
+# Eksempler per klasse. LÅST kontrakt.
+# Hvert gyldig eksempel skal godtas, og hvert ugyldig avvises, av:
+#   - OpenAPI-komponentskjemaet med samme navn (test_kontrakter.py)
+#   - de genererte typene i schema/python og schema/jsonschema (G9)
+# Ugyldige eksempler har en kommentar om hva som er galt.
+# Lovtekstene er forkortet testtekst med riktige tall, ikke ordrett lovtekst.
+
+Ledd:
+  gyldig:
+    - {id: "LOV-1997-06-13-43/§18/2", lov_id: LOV-1997-06-13-43, lov_kort: buofl, paragraf: "18", ledd_nr: 2,
+       tekst: "Dagmulkta skal vere 1 promille av det samla vederlaget, dersom ikkje høgare mulkt er avtalt.", url: "https://lovdata.no/lov/1997-06-13-43/§18"}
+  ugyldig:
+    - {lov_id: LOV-1997-06-13-43, lov_kort: buofl, paragraf: "18", ledd_nr: 2, tekst: "x", url: "https://lovdata.no"}   # mangler id
+    - {id: "§18 andre ledd", lov_id: LOV-1997-06-13-43, lov_kort: buofl, paragraf: "18", ledd_nr: 2, tekst: "x", url: "https://lovdata.no"}  # id i feil format
+
+Sitat:
+  gyldig:
+    - {ledd_id: "LOV-1997-06-13-43/§18/2", tekst: "1 promille av det samla vederlaget"}
+  ugyldig:
+    - {}                                                   # tomt sitat
+    - {tekst: "1 promille"}                             # mangler ledd_id
+    - {ledd_id: "LOV-1997-06-13-43/§18/2"}                 # mangler tekst
+
+Beslutning:
+  gyldig:
+    - {type: STOTTER_PASTAND, valgt: true, konfidens: 0.94, utfall: godta, terskel: 0.85, modell: typesafe/jev-1.14.0}
+    - {type: VELG_LEDD, valgt: ["LOV-1997-06-13-43/§18/2"], konfidens: 0.91, utfall: godta, terskel: 0.85, modell: typesafe/jev-1.14.0,
+       sannsynligheter: [{alternativ: "LOV-1997-06-13-43/§18/2", sannsynlighet: 0.91}]}
+  ugyldig:
+    - {type: STOTTER_PASTAND, valgt: true, konfidens: 1.4, utfall: godta, terskel: 0.85, modell: m}    # konfidens > 1
+    - {type: STOTTER_PASTAND, valgt: true, konfidens: 0.9, utfall: kanskje, terskel: 0.85, modell: m}  # ukjent utfall
+    - {type: STOTTER_PASTAND, valgt: true, konfidens: 0.9, terskel: 0.85, modell: m}                   # mangler utfall
+
+Verifisering:
+  gyldig:
+    - {ordrett: true, status: verifisert,
+       stotter: {type: STOTTER_PASTAND, valgt: true, konfidens: 0.94, utfall: godta, terskel: 0.85, modell: typesafe/jev-1.14.0}}
+  ugyldig:
+    - {ordrett: true, status: verifisert, stotter: {}}     # beslutningen mangler
+    - {ordrett: true, stotter: {type: STOTTER_PASTAND, valgt: true, konfidens: 0.94, utfall: godta, terskel: 0.85, modell: m}}  # mangler status
+
+Funn:
+  gyldig:
+    - {id: 01JF3K7Q2M8V4X6Z9B1C3D5E7H, kjoring_id: 01JF3K7Q2M8V4X6Z9B1C3D5E7J, klausul_id: "01JF3K7Q2M8V4X6Z9B1C3D5E7G/4.2",
+       type: strid, begrep: "kj:Dagmulkt", vurdering: STRIDER_MOT_LOV, alvorlighet: hoy,
+       begrunnelse: "Dagmulkten er lavere enn lovens sats på 1 promille.", avgjort_av: jev, status: verifisert,
+       sitater: [{ledd_id: "LOV-1997-06-13-43/§18/2", tekst: "1 promille av det samla vederlaget"}]}
+  ugyldig:
+    - {id: 01JF3K7Q2M8V4X6Z9B1C3D5E7H, kjoring_id: 01JF3K7Q2M8V4X6Z9B1C3D5E7J, type: strid, begrep: "kj:Dagmulkt",
+       vurdering: STRIDER_MOT_LOV, alvorlighet: hoy, begrunnelse: "x", avgjort_av: jev, status: verifisert,
+       sitater: [{}]}                                      # tomt sitat
+    - {kjoring_id: 01JF3K7Q2M8V4X6Z9B1C3D5E7J, type: strid, begrep: "kj:Dagmulkt",
+       vurdering: STRIDER_MOT_LOV, alvorlighet: hoy, begrunnelse: "x", avgjort_av: jev, status: verifisert}   # mangler id
+
+Regelbrudd:
+  gyldig:
+    - {regel_id: R-DM-01, begrep: "kj:Dagmulkt", felt: sats_promille, verdi: 0.5, krav: ">= 0.75", ledd_id: "LOV-1997-06-13-43/§18/2"}
+  ugyldig:
+    - {regel_id: DM1, begrep: "kj:Dagmulkt", felt: sats_promille, krav: ">= 0.75"}    # regel_id i feil format

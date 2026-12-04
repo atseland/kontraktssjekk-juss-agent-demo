@@ -1,0 +1,57 @@
+[project]
+name = "kontraktssjekk"
+version = "0.1.0"
+description = "PoC: KI-gjennomgang av forbrukerkontrakter etter bustadoppføringslova med etterprøvbare lovhenvisninger"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # api/ og review/
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "python-multipart>=0.0.20",
+    "temporalio>=1.9",
+    # schema/ (genererte typer) og config
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "linkml-runtime>=1.8",
+    "pyyaml>=6",
+    "python-ulid>=3",
+    # Opper og Lovdata
+    "httpx>=0.28",
+    # lagrene
+    "psycopg[binary,pool]>=3.2",
+    "opensearch-py>=2.7",
+    "neo4j>=5.26",
+    # parse/ og output/
+    "docling>=2.15",
+    "python-docx>=1.1",
+    # verify/ (SHACL-sjekk av fakta)
+    "pyshacl>=0.29",
+    "rdflib>=7.1",
+    # observabilitet
+    "langfuse>=3",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "jsonschema>=4.23",
+    "openapi-spec-validator>=0.7",
+    "linkml>=1.8",   # generatorene bak `make schema`
+    "ruff>=0.8",
+]
+
+[tool.uv]
+# Modulene ligger som toppnivåpakker i repoet (api/, review/ …). Ingen pakke bygges.
+package = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["schema/python", "tests/porter"]
+
+[tool.pytest.ini_options]
+# Porttestene har egen pytest.ini (tests/porter/). Dette gjelder modulenes egne tester.
+testpaths = ["tests"]
+norecursedirs = ["tests/porter", "tests/porter-forslag", "node_modules", ".venv"]
+pythonpath = ["."]

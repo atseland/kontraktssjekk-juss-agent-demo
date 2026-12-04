@@ -1,0 +1,211 @@
+id: https://juss-demo.local/kj
+name: kontraktsjuss
+title: Begreper og fakta for gjennomgang av kontrakter etter bustadoppføringslova
+description: >-
+  Domeneontologien. Begrepene (SKOS) styrer klassifisering, søk og fullstendighetssjekk.
+  Fakta-klassene er det llm/ henter ut av en klausul per begrep, og det verify/ sjekker
+  reglene mot (SHACL). Strukturtypene (Klausul, Ledd, Funn …) står i contracts/schema.linkml.yaml.
+  Lovhenvisningene er kontrollert mot Lovdata 2026-12-04.
+version: 0.1.0
+license: CC-BY-4.0
+prefixes:
+  linkml: https://w3id.org/linkml/
+  kj: https://juss-demo.local/kj/
+  skos: http://www.w3.org/2004/02/skos/core#
+  buofl: https://lovdata.no/lov/1997-06-13-43/
+default_prefix: kj
+default_range: string
+imports:
+  - linkml:types
+
+types:
+  BegrepId:
+    typeof: string
+    pattern: "^kj:[A-Z][A-Za-z]+$"
+  KlausulId:
+    typeof: string
+    pattern: "^[0-7][0-9A-HJKMNP-TV-Z]{25}/\\d+(\\.\\d+)*$"
+
+enums:
+  Mulktgrunnlag:
+    permissible_values:
+      samla_vederlag: {description: "Hele det avtalte vederlaget (buofl § 18 andre ledd)"}
+      del_av_vederlag: {description: "Bare en del, f.eks. uten tomt eller tilvalg"}
+      fast_belop: {description: "Et fast kronebeløp per dag"}
+  # Begrepene. meaning er SKOS-ID-en, aliases er alternative termer (skos:altLabel) som
+  # søket og klassifiseringen bruker, og annotasjonene gir lovforankring og om begrepet
+  # må være regulert i en kontrakt av typen (fullstendighetssjekken).
+  Begrep:
+    permissible_values:
+      Garanti:
+        meaning: kj:Garanti
+        title: Garanti for oppfylling
+        aliases: [sikkerhet, sikkerhetsstillelse, bankgaranti, selvskyldnergaranti]
+        annotations: {lov: "buofl § 12", pakrevd_i: buofl_oppforing}
+      Forskudd:
+        meaning: kj:Forskudd
+        title: Forskuddsbetaling
+        aliases: [forskot, a konto, delbetaling før overtakelse]
+        annotations: {lov: "buofl § 47", pakrevd_i: buofl_oppforing}
+      Betaling:
+        meaning: kj:Betaling
+        title: Betaling og forfall av vederlag
+        aliases: [vederlag, sluttoppgjør, betalingsplan]
+        annotations: {lov: "buofl § 46", pakrevd_i: buofl_oppforing}
+      Overtakelse:
+        meaning: kj:Overtakelse
+        title: Overtakelse og overtakelsesforretning
+        aliases: [overtaking, overtakingsforretning, ferdigbefaring]
+        annotations: {lov: "buofl §§ 14–15", pakrevd_i: buofl_oppforing}
+      Frist:
+        meaning: kj:Frist
+        title: Avtalt ferdigstillelse
+        aliases: [ferdigstillelsesdato, overtakelsesdato, byggetid]
+        annotations: {lov: "buofl §§ 10–11, 17", pakrevd_i: buofl_oppforing}
+      Dagmulkt:
+        meaning: kj:Dagmulkt
+        title: Dagmulkt ved forsinkelse
+        aliases: [forsinkelsesmulkt, dagbot, mulkt]
+        is_a: Frist
+        annotations: {lov: "buofl § 18", pakrevd_i: buofl_oppforing}
+      Erstatning:
+        meaning: kj:Erstatning
+        title: Erstatning og ansvarsbegrensning
+        aliases: [skadebot, ansvarsfraskrivelse, ansvarsbegrensning]
+        annotations: {lov: "buofl §§ 19, 35, 36, 6"}
+      Mangel:
+        meaning: kj:Mangel
+        title: Mangler og reklamasjon
+        aliases: [reklamasjon, reklamasjonsfrist, feil, som den er]
+        annotations: {lov: "buofl §§ 25, 30", pakrevd_i: buofl_oppforing}
+      Tilbakehold:
+        meaning: kj:Tilbakehold
+        title: Tilbakeholdsrett
+        aliases: [holde tilbake betaling, tilbakeholde vederlag]
+        annotations: {lov: "buofl § 31"}
+      Endring:
+        meaning: kj:Endring
+        title: Endringer og tilleggsarbeid
+        aliases: [endringsarbeid, tilleggsarbeid, tilvalg]
+        annotations: {lov: "buofl §§ 9, 42–43"}
+      Prisstigning:
+        meaning: kj:Prisstigning
+        title: Prisstigning og indeksregulering
+        aliases: [indeksregulering, prisjustering, byggekostnadsindeks]
+        annotations: {lov: "buofl § 41 sjette ledd"}
+      Prisoverslag:
+        meaning: kj:Prisoverslag
+        title: Prisoverslag
+        aliases: [estimat, overslag, ca.-pris]
+        annotations: {lov: "buofl § 41 tredje og fjerde ledd"}
+      Avbestilling:
+        meaning: kj:Avbestilling
+        title: Avbestilling
+        aliases: [avbestillingsgebyr, oppsigelse fra kjøper]
+        annotations: {lov: "buofl §§ 52–54", pakrevd_i: buofl_oppforing}
+      Ufravikelighet:
+        meaning: kj:Ufravikelighet
+        title: Vilkår dårligere for forbrukeren
+        aliases: [fravikelse, avtales bort]
+        annotations: {lov: "buofl § 3"}
+
+classes:
+  Fakta:
+    abstract: true
+    description: Det llm/ henter ut av én klausul for ett begrep. Felt som klausulen ikke regulerer, er tomme.
+    attributes:
+      klausul_id: {range: KlausulId, required: true}
+      begrep: {range: BegrepId, required: true}
+      sitat:
+        required: true
+        description: Ordrett tekst fra klausulen som faktaene er hentet fra. verify/ sjekker at den finnes i klausulen.
+
+  DagmulktFakta:
+    is_a: Fakta
+    attributes:
+      sats_promille: {range: float, minimum_value: 0, description: "Dagmulkt per dag i promille av grunnlaget"}
+      grunnlag:
+        range: Mulktgrunnlag
+      maks_dager: {range: integer, minimum_value: 0}
+      fast_belop_kr: {range: float, minimum_value: 0, description: "Dagmulkt som fast kronebeløp per dag"}
+      utelukker_erstatning: {range: boolean, description: "Klausulen sier at dagmulkt er eneste sanksjon ved forsinkelse"}
+
+  GarantiFakta:
+    is_a: Fakta
+    attributes:
+      prosent_for_overtakelse: {range: float, minimum_value: 0}
+      prosent_etter_overtakelse: {range: float, minimum_value: 0}
+      ar_etter_overtakelse: {range: float, minimum_value: 0}
+      stilles_naar: {description: "Når garantien skal stilles, med klausulens ord"}
+      garantiform: {description: "F.eks. selvskyldnergaranti fra bank eller depositum"}
+
+  ForskuddFakta:
+    is_a: Fakta
+    attributes:
+      forskudd_kreves: {range: boolean}
+      prosent_etter_overtakelse: {range: float, minimum_value: 0, maximum_value: 100,
+                                  description: "Andel av vederlaget som først forfaller ved overtakelse"}
+      sikkerhet_for_forskudd: {range: boolean}
+
+  BetalingFakta:
+    is_a: Fakta
+    attributes:
+      forfall: {description: "Når sluttoppgjøret forfaller, med klausulens ord"}
+      krever_betaling_for_overtakelse: {range: boolean}
+
+  OvertakelseFakta:
+    is_a: Fakta
+    attributes:
+      varsel_dager: {range: integer, minimum_value: 0}
+      overtakelse_ved_innflytting: {range: boolean}
+      kan_nekte_ved_mangler: {range: boolean, description: "Om forbrukeren kan nekte overtakelse ved mangler som gir rimelig grunn"}
+
+  MangelFakta:
+    is_a: Fakta
+    attributes:
+      reklamasjonsfrist_ar: {range: float, minimum_value: 0}
+      krever_skriftlig_reklamasjon: {range: boolean}
+      selges_som_den_er: {range: boolean}
+      fraskriver_mangler: {range: boolean}
+
+  ErstatningFakta:
+    is_a: Fakta
+    attributes:
+      ansvarstak_kr: {range: float, minimum_value: 0}
+      ansvarstak_prosent: {range: float, minimum_value: 0}
+      fraskriver_tingskade: {range: boolean}
+      fraskriver_indirekte_tap: {range: boolean}
+
+  TilbakeholdFakta:
+    is_a: Fakta
+    attributes:
+      tilbakehold_forbudt: {range: boolean}
+      maks_tilbakehold_kr: {range: float, minimum_value: 0}
+
+  EndringFakta:
+    is_a: Fakta
+    attributes:
+      grense_prosent: {range: float, minimum_value: 0, description: "Endringer over denne andelen av vederlaget kan ikke kreves"}
+      krever_skriftlig: {range: boolean}
+      entreprenor_kan_endre_ensidig: {range: boolean}
+
+  PrisstigningFakta:
+    is_a: Fakta
+    attributes:
+      prisstigning_tillatt: {range: boolean}
+      indeks: {}
+      tak_prosent: {range: float, minimum_value: 0}
+
+  PrisoverslagFakta:
+    is_a: Fakta
+    attributes:
+      er_prisoverslag: {range: boolean}
+      maks_overskridelse_prosent: {range: float, minimum_value: 0}
+
+  AvbestillingFakta:
+    is_a: Fakta
+    attributes:
+      gebyr_prosent: {range: float, minimum_value: 0}
+      gebyr_fast_kr: {range: float, minimum_value: 0}
+      avbestilling_utelukket: {range: boolean}
+

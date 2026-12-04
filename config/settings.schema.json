@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Innstillinger for Kontraktssjekk (config/settings.json, overstyres av config/settings.local.json og miljøvariabler JUSS_<SEKSJON>__<NØKKEL>)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["opper", "modeller", "assistent", "tjenester", "budsjett"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "opper": {
+      "type": "object", "additionalProperties": false, "required": ["base_url", "nokkel"],
+      "properties": {
+        "base_url": {"type": "string", "format": "uri"},
+        "nokkel": {
+          "description": "Nøkkelen står aldri i fila. Først miljøvariabelen, så macOS-nøkkelringen.",
+          "type": "object", "additionalProperties": false, "required": ["miljovariabel", "keychain_tjeneste"],
+          "properties": {"miljovariabel": {"type": "string"}, "keychain_tjeneste": {"type": "string"}}
+        }
+      }
+    },
+    "modeller": {
+      "description": "Opper-modell-ID per rolle. Koden har ingen modell-ID-er.",
+      "type": "object", "additionalProperties": false,
+      "required": ["beslutning", "rerank", "embedding", "fakta", "skriv", "eskaler"],
+      "properties": {
+        "beslutning": {"type": "string"}, "rerank": {"type": "string"}, "embedding": {"type": "string"},
+        "fakta": {"type": "string", "pattern": "^anthropic/"},
+        "skriv": {"type": "string", "pattern": "^anthropic/"},
+        "eskaler": {"type": "string", "pattern": "^anthropic/", "description": "Sonnet under utvikling, Opus i eval og demo"}
+      }
+    },
+    "assistent": {
+      "type": "object", "additionalProperties": false, "required": ["provider", "modell", "thinking", "auth"],
+      "properties": {
+        "provider": {"type": "string"},
+        "modell": {"type": "string"},
+        "thinking": {"enum": ["off", "minimal", "low", "medium", "high", "xhigh"]},
+        "auth": {
+          "type": "object", "additionalProperties": false, "required": ["kilde"],
+          "properties": {
+            "kilde": {"enum": ["codex-profil", "pi-auth", "api-nokkel"],
+                      "description": "codex-profil: OAuth-tokens fra Codex CLI på maskinen (lokal utvikling). Ved publisering velges en annen."},
+            "fil": {"type": "string"}
+          }
+        }
+      }
+    },
+    "tjenester": {
+      "type": "object", "additionalProperties": false,
+      "required": ["postgres_url", "opensearch_url", "neo4j_url", "temporal_adresse", "langfuse_url", "api_url", "lovdata_url"],
+      "properties": {
+        "postgres_url": {"type": "string"}, "opensearch_url": {"type": "string"},
+        "neo4j_url": {"type": "string"}, "neo4j_bruker": {"type": "string"}, "neo4j_passord": {"type": "string"},
+        "temporal_adresse": {"type": "string"}, "temporal_navnerom": {"type": "string"}, "temporal_koe": {"type": "string"},
+        "langfuse_url": {"type": "string"}, "langfuse_public_key": {"type": "string"}, "langfuse_secret_key": {"type": "string"},
+        "api_url": {"type": "string"}, "lovdata_url": {"type": "string"}
+      }
+    },
+    "budsjett": {
+      "type": "object", "additionalProperties": false, "required": ["cache"],
+      "properties": {"cache": {"type": "boolean"}, "maks_usd_per_kjoring": {"type": "number", "exclusiveMinimum": 0}}
+    }
+  }
+}

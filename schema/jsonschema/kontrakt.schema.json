@@ -1,0 +1,1026 @@
+{
+  "$comment": "GENERERT av scripts/generer-schema fra contracts/schema.linkml.yaml. Ikke rediger.",
+  "kontrakt-sha256": "d7a69c618b1410642f82ab9dcfdb43439cdce45469a42857e24bbe66501fbc8b",
+  "$defs": {
+    "Alvorlighet": {
+      "description": "",
+      "enum": [
+        "hoy",
+        "middels",
+        "lav"
+      ],
+      "title": "Alvorlighet",
+      "type": "string"
+    },
+    "Anker": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "fra_avsnitt": {
+          "type": "integer"
+        },
+        "til_avsnitt": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "fra_avsnitt",
+        "til_avsnitt"
+      ],
+      "title": "Anker",
+      "type": "object"
+    },
+    "Anything": {
+      "description": "Hvilken som helst verdi (linkml:Any)"
+    },
+    "AvgjortAv": {
+      "description": "",
+      "enum": [
+        "regel",
+        "jev",
+        "opus"
+      ],
+      "title": "AvgjortAv",
+      "type": "string"
+    },
+    "Begrep": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "alt_labels": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "bredere": {
+          "pattern": "^kj:[A-Z][A-Za-z]+$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "pattern": "^kj:[A-Z][A-Za-z]+$",
+          "type": "string"
+        },
+        "pakrevd_i": {
+          "items": {
+            "$ref": "#/$defs/Kontraktstype"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "pref_label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "pref_label"
+      ],
+      "title": "Begrep",
+      "type": "object"
+    },
+    "Beslutning": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "konfidens": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "latens_ms": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "modell": {
+          "type": "string"
+        },
+        "sannsynligheter": {
+          "items": {
+            "$ref": "#/$defs/Sannsynlighet"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "terskel": {
+          "type": "number"
+        },
+        "type": {
+          "$ref": "#/$defs/Beslutningstype"
+        },
+        "utfall": {
+          "$ref": "#/$defs/Utfall"
+        },
+        "valgt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Anything"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "konfidens",
+        "utfall",
+        "terskel",
+        "modell"
+      ],
+      "title": "Beslutning",
+      "type": "object"
+    },
+    "Beslutningstype": {
+      "description": "",
+      "enum": [
+        "KLASSIFISER_BEGREP",
+        "VELG_LEDD",
+        "VURDER_SAMSVAR",
+        "STOTTER_PASTAND",
+        "REGULERER_BEGREP"
+      ],
+      "title": "Beslutningstype",
+      "type": "string"
+    },
+    "Betingelse": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "felt": {
+          "type": "string"
+        },
+        "operator": {
+          "pattern": "^(<|<=|==|>=|>|!=)$",
+          "type": "string"
+        },
+        "verdi": {
+          "$ref": "#/$defs/Anything"
+        }
+      },
+      "required": [
+        "felt",
+        "operator",
+        "verdi"
+      ],
+      "title": "Betingelse",
+      "type": "object"
+    },
+    "Eskalering": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "begrunnelse": {
+          "type": "string"
+        },
+        "sitater": {
+          "items": {
+            "$ref": "#/$defs/Sitat"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "usikker": {
+          "type": "boolean"
+        },
+        "vurdering": {
+          "$ref": "#/$defs/Vurdering"
+        }
+      },
+      "required": [
+        "vurdering",
+        "begrunnelse",
+        "usikker"
+      ],
+      "title": "Eskalering",
+      "type": "object"
+    },
+    "EvalRapport": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "eskaleringsandel": {
+          "type": "number"
+        },
+        "falske_alarmer": {
+          "type": "integer"
+        },
+        "feil_henvisninger_per_100": {
+          "type": "number"
+        },
+        "funnet": {
+          "type": "integer"
+        },
+        "kjort": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "kontrakter": {
+          "type": "integer"
+        },
+        "kostnad_per_kontrakt_usd": {
+          "type": "number"
+        },
+        "per_steg": {
+          "items": {
+            "$ref": "#/$defs/StegMaal"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "plantede_feil": {
+          "type": "integer"
+        },
+        "tid_per_kontrakt_s": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "kjort",
+        "kontrakter",
+        "plantede_feil",
+        "funnet",
+        "falske_alarmer",
+        "feil_henvisninger_per_100",
+        "eskaleringsandel",
+        "kostnad_per_kontrakt_usd",
+        "tid_per_kontrakt_s"
+      ],
+      "title": "EvalRapport",
+      "type": "object"
+    },
+    "Fremdrift": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "ferdige": {
+          "type": "integer"
+        },
+        "klausuler": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "klausuler",
+        "ferdige"
+      ],
+      "title": "Fremdrift",
+      "type": "object"
+    },
+    "Funn": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "alvorlighet": {
+          "$ref": "#/$defs/Alvorlighet"
+        },
+        "avgjort_av": {
+          "$ref": "#/$defs/AvgjortAv"
+        },
+        "begrep": {
+          "pattern": "^kj:[A-Z][A-Za-z]+$",
+          "type": "string"
+        },
+        "begrunnelse": {
+          "type": "string"
+        },
+        "forslag_tekst": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+          "type": "string"
+        },
+        "kjoring_id": {
+          "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+          "type": "string"
+        },
+        "klausul_id": {
+          "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}/\\d+(\\.\\d+)*$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "promptversjon": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "regelbrudd": {
+          "items": {
+            "$ref": "#/$defs/Regelbrudd"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "sitater": {
+          "items": {
+            "$ref": "#/$defs/Sitat"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/Funnstatus"
+        },
+        "type": {
+          "$ref": "#/$defs/Funntype"
+        },
+        "vurdering": {
+          "$ref": "#/$defs/Vurdering"
+        }
+      },
+      "required": [
+        "id",
+        "kjoring_id",
+        "type",
+        "begrep",
+        "vurdering",
+        "alvorlighet",
+        "begrunnelse",
+        "avgjort_av",
+        "status"
+      ],
+      "title": "Funn",
+      "type": "object"
+    },
+    "FunnUtkast": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "alvorlighet": {
+          "$ref": "#/$defs/Alvorlighet"
+        },
+        "begrunnelse": {
+          "type": "string"
+        },
+        "forslag_tekst": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pastander": {
+          "items": {
+            "$ref": "#/$defs/Pastand"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "begrunnelse",
+        "alvorlighet"
+      ],
+      "title": "FunnUtkast",
+      "type": "object"
+    },
+    "Funnstatus": {
+      "description": "",
+      "enum": [
+        "verifisert",
+        "uverifisert",
+        "godkjent",
+        "avvist"
+      ],
+      "title": "Funnstatus",
+      "type": "string"
+    },
+    "Funntype": {
+      "description": "",
+      "enum": [
+        "strid",
+        "avvik",
+        "mangel"
+      ],
+      "title": "Funntype",
+      "type": "string"
+    },
+    "Funnvurdering": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "kommentar": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "pattern": "^(godkjent|avvist)$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "Funnvurdering",
+      "type": "object"
+    },
+    "Kandidat": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "graf_sti": {
+          "items": {
+            "pattern": "^LOV-\\d{4}-\\d{2}-\\d{2}-\\d+/§\\d+(-\\d+)?[a-z]?/\\d+$",
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "kilder": {
+          "items": {
+            "$ref": "#/$defs/Treffkilde"
+          },
+          "type": "array"
+        },
+        "ledd": {
+          "$ref": "#/$defs/Ledd"
+        },
+        "score": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "ledd",
+        "kilder",
+        "score"
+      ],
+      "title": "Kandidat",
+      "type": "object"
+    },
+    "Kjoring": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "feil": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ferdig": {
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fremdrift": {
+          "$ref": "#/$defs/Fremdrift"
+        },
+        "id": {
+          "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+          "type": "string"
+        },
+        "kontrakt_id": {
+          "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+          "type": "string"
+        },
+        "kostnad_usd": {
+          "type": "number"
+        },
+        "startet": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/Kjoringsstatus"
+        }
+      },
+      "required": [
+        "id",
+        "kontrakt_id",
+        "status",
+        "fremdrift",
+        "startet",
+        "kostnad_usd"
+      ],
+      "title": "Kjoring",
+      "type": "object"
+    },
+    "KjoringStartet": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "kjoring_id": {
+          "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kjoring_id"
+      ],
+      "title": "KjoringStartet",
+      "type": "object"
+    },
+    "Kjoringsstatus": {
+      "description": "",
+      "enum": [
+        "mottatt",
+        "parser",
+        "analyserer",
+        "venter_vurdering",
+        "ferdig",
+        "feilet"
+      ],
+      "title": "Kjoringsstatus",
+      "type": "string"
+    },
+    "Klausul": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "anker": {
+          "$ref": "#/$defs/Anker"
+        },
+        "id": {
+          "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}/\\d+(\\.\\d+)*$",
+          "type": "string"
+        },
+        "nummer": {
+          "type": "string"
+        },
+        "overskrift": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sti": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "tekst": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "nummer",
+        "tekst",
+        "anker"
+      ],
+      "title": "Klausul",
+      "type": "object"
+    },
+    "Kontrakt": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "filnavn": {
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+          "type": "string"
+        },
+        "klausuler": {
+          "items": {
+            "$ref": "#/$defs/Klausul"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/Kontraktstype"
+        }
+      },
+      "required": [
+        "id",
+        "filnavn",
+        "sha256",
+        "type"
+      ],
+      "title": "Kontrakt",
+      "type": "object"
+    },
+    "Kontraktstype": {
+      "description": "",
+      "enum": [
+        "buofl_oppforing"
+      ],
+      "title": "Kontraktstype",
+      "type": "string"
+    },
+    "Ledd": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "begreper": {
+          "items": {
+            "pattern": "^kj:[A-Z][A-Za-z]+$",
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "id": {
+          "pattern": "^LOV-\\d{4}-\\d{2}-\\d{2}-\\d+/§\\d+(-\\d+)?[a-z]?/\\d+$",
+          "type": "string"
+        },
+        "ledd_nr": {
+          "type": "integer"
+        },
+        "lov_id": {
+          "pattern": "^LOV-\\d{4}-\\d{2}-\\d{2}-\\d+$",
+          "type": "string"
+        },
+        "lov_kort": {
+          "type": "string"
+        },
+        "paragraf": {
+          "type": "string"
+        },
+        "tekst": {
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "lov_id",
+        "lov_kort",
+        "paragraf",
+        "ledd_nr",
+        "tekst",
+        "url"
+      ],
+      "title": "Ledd",
+      "type": "object"
+    },
+    "Pastand": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "sitat": {
+          "$ref": "#/$defs/Sitat"
+        },
+        "tekst": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tekst",
+        "sitat"
+      ],
+      "title": "Pastand",
+      "type": "object"
+    },
+    "Playbookregel": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "alvorlighet": {
+          "$ref": "#/$defs/Alvorlighet"
+        },
+        "begrep": {
+          "pattern": "^kj:[A-Z][A-Za-z]+$",
+          "type": "string"
+        },
+        "beskrivelse": {
+          "type": "string"
+        },
+        "betingelse": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Betingelse"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "forankret_i": {
+          "pattern": "^LOV-\\d{4}-\\d{2}-\\d{2}-\\d+/§\\d+(-\\d+)?[a-z]?/\\d+$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "pattern": "^[RP]-[A-Z]+-\\d{2}$",
+          "type": "string"
+        },
+        "instruksjon": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "begrep",
+        "beskrivelse",
+        "alvorlighet"
+      ],
+      "title": "Playbookregel",
+      "type": "object"
+    },
+    "Regelbrudd": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "begrep": {
+          "pattern": "^kj:[A-Z][A-Za-z]+$",
+          "type": "string"
+        },
+        "felt": {
+          "type": "string"
+        },
+        "krav": {
+          "type": "string"
+        },
+        "ledd_id": {
+          "pattern": "^LOV-\\d{4}-\\d{2}-\\d{2}-\\d+/§\\d+(-\\d+)?[a-z]?/\\d+$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "regel_id": {
+          "pattern": "^[RP]-[A-Z]+-\\d{2}$",
+          "type": "string"
+        },
+        "verdi": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Anything"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "regel_id",
+        "begrep",
+        "felt",
+        "krav"
+      ],
+      "title": "Regelbrudd",
+      "type": "object"
+    },
+    "Sannsynlighet": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "alternativ": {
+          "type": "string"
+        },
+        "sannsynlighet": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "alternativ",
+        "sannsynlighet"
+      ],
+      "title": "Sannsynlighet",
+      "type": "object"
+    },
+    "Sitat": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "ledd_id": {
+          "pattern": "^LOV-\\d{4}-\\d{2}-\\d{2}-\\d+/§\\d+(-\\d+)?[a-z]?/\\d+$",
+          "type": "string"
+        },
+        "tekst": {
+          "type": "string"
+        },
+        "verifisering": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Verifisering"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "ledd_id",
+        "tekst"
+      ],
+      "title": "Sitat",
+      "type": "object"
+    },
+    "Sokeforesporsel": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "k": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "lover": {
+          "items": {
+            "pattern": "^LOV-\\d{4}-\\d{2}-\\d{2}-\\d+$",
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "tekst": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tekst"
+      ],
+      "title": "Sokeforesporsel",
+      "type": "object"
+    },
+    "StegMaal": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "dekning": {
+          "type": "number"
+        },
+        "presisjon": {
+          "type": "number"
+        },
+        "steg": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "steg",
+        "presisjon",
+        "dekning"
+      ],
+      "title": "StegMaal",
+      "type": "object"
+    },
+    "Treffkilde": {
+      "description": "",
+      "enum": [
+        "begrep",
+        "bm25",
+        "knn",
+        "graf"
+      ],
+      "title": "Treffkilde",
+      "type": "string"
+    },
+    "Utfall": {
+      "description": "",
+      "enum": [
+        "godta",
+        "eskaler",
+        "avsta"
+      ],
+      "title": "Utfall",
+      "type": "string"
+    },
+    "VerifiserPastand": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "ledd_id": {
+          "pattern": "^LOV-\\d{4}-\\d{2}-\\d{2}-\\d+/§\\d+(-\\d+)?[a-z]?/\\d+$",
+          "type": "string"
+        },
+        "sitat": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tekst": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tekst",
+        "ledd_id"
+      ],
+      "title": "VerifiserPastand",
+      "type": "object"
+    },
+    "Verifisering": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "ordrett": {
+          "type": "boolean"
+        },
+        "status": {
+          "$ref": "#/$defs/Verifiseringsstatus"
+        },
+        "stotter": {
+          "$ref": "#/$defs/Beslutning"
+        }
+      },
+      "required": [
+        "ordrett",
+        "stotter",
+        "status"
+      ],
+      "title": "Verifisering",
+      "type": "object"
+    },
+    "Verifiseringsforesporsel": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "pastander": {
+          "items": {
+            "$ref": "#/$defs/VerifiserPastand"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "pastander"
+      ],
+      "title": "Verifiseringsforesporsel",
+      "type": "object"
+    },
+    "Verifiseringsstatus": {
+      "description": "",
+      "enum": [
+        "verifisert",
+        "uverifisert"
+      ],
+      "title": "Verifiseringsstatus",
+      "type": "string"
+    },
+    "Vurdering": {
+      "description": "",
+      "enum": [
+        "SAMSVAR",
+        "STRIDER_MOT_LOV",
+        "AVVIK_PLAYBOOK",
+        "KAN_IKKE_AVGJORES"
+      ],
+      "title": "Vurdering",
+      "type": "string"
+    }
+  },
+  "$id": "https://juss-demo.local/kontrakter",
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "additionalProperties": true,
+  "metamodel_version": "1.12.0",
+  "title": "kontrakter",
+  "type": "object",
+  "version": "1.0.0"
+}

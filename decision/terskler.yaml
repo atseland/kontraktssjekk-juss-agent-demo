@@ -1,0 +1,8 @@
+# Terskler per Beslutningstype (docs/kontrakter.md §5).
+# MIDLERTIDIGE verdier. eval/ setter dem på valideringsdelen av eval-settet,
+# og de låses (hashen skrives i EvalRapport) før testkjøringen.
+KLASSIFISER_BEGREP: 0.80
+VELG_LEDD: 0.85
+VURDER_SAMSVAR: 0.80
+STOTTER_PASTAND: 0.85
+REGULERER_BEGREP: 0.80

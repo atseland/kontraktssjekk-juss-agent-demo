@@ -1,0 +1,38 @@
+# Arbeidsflyten i review/. LÅST kontrakt.
+# inn/ut er klassenavn i schema.linkml.yaml, "<Navn>[]" for lister, "<type>?" for valgfritt,
+# eller primitiver (str, bool). Fakta er generert fra ontology/.
+workflow:
+  navn: GjennomgangWorkflow
+  id_fra: kjoring_id
+  inn: {kjoring_id: str, fil_ref: str, schema_versjon: str}
+  ut: Kjoring
+  queries: {status: Kjoring}
+  signals: {advokat_vurdering: {funn_id: str, status: str, kommentar: "str?"}}
+
+# nokkel sier hvilket nivå et aktivitetskall gjelder, og dermed idempotensnøkkelen:
+#   kjoring        → "kjoring"
+#   klausul        → "<klausul_id>"
+#   klausul_begrep → "<klausul_id>#<begrep_id>"
+# Nøkkelen i steg_resultat er (kjoring_id, steg, nokkel). review.idempotensnokkel lager den.
+aktiviteter:
+  - {navn: parse_kontrakt,    modul: parse,     nokkel: kjoring,        inn: [str],                                    ut: Kontrakt,       tidsavbrudd_s: 60,  forsok: 3}
+  - {navn: klassifiser,       modul: decision,  nokkel: klausul,        inn: [Klausul],                                ut: Beslutning,     tidsavbrudd_s: 10,  forsok: 5}
+  - {navn: finn_kandidater,   modul: retrieval, nokkel: klausul,        inn: [Klausul, "str[]"],                       ut: "Kandidat[]",   tidsavbrudd_s: 20,  forsok: 3}
+  - {navn: velg_ledd,         modul: decision,  nokkel: klausul,        inn: [Klausul, "Kandidat[]"],                  ut: Beslutning,     tidsavbrudd_s: 10,  forsok: 5}
+  - {navn: hent_fakta,        modul: llm,       nokkel: klausul_begrep, inn: [Klausul, str],                           ut: Fakta,          tidsavbrudd_s: 60,  forsok: 3}
+  - {navn: sjekk_regler,      modul: verify,    nokkel: klausul_begrep, inn: [Fakta, str],                             ut: "Regelbrudd[]", tidsavbrudd_s: 5,   forsok: 3}
+  - {navn: vurder,            modul: decision,  nokkel: klausul,        inn: [Klausul, "Ledd[]", "Playbookregel[]"],   ut: Beslutning,     tidsavbrudd_s: 10,  forsok: 5}
+  - {navn: eskaler,           modul: llm,       nokkel: klausul,        inn: ["Klausul[]", "Ledd[]", str],             ut: Eskalering,     tidsavbrudd_s: 300, forsok: 2}
+  - {navn: skriv_funn,        modul: llm,       nokkel: klausul,        inn: [Klausul, "Ledd[]", str, "Regelbrudd[]"], ut: FunnUtkast,      tidsavbrudd_s: 120, forsok: 3}
+  - {navn: verifiser_sitater, modul: verify,    nokkel: klausul,        inn: [FunnUtkast],                             ut: "Sitat[]",      tidsavbrudd_s: 20,  forsok: 3}
+  - {navn: fullstendighet,    modul: decision,  nokkel: kjoring,        inn: [Kontrakt],                               ut: "Beslutning[]", tidsavbrudd_s: 30,  forsok: 3}
+  - {navn: skriv_docx,        modul: output,    nokkel: kjoring,        inn: [Kontrakt, str, "Funn[]"],                ut: str,            tidsavbrudd_s: 30,  forsok: 3}
+
+idempotens:
+  tabell: steg_resultat
+  nokkel: [kjoring_id, steg, nokkel]
+  eksempler:
+    - {steg: parse_kontrakt, klausul_id: null, begrep: null, nokkel: "kjoring"}
+    - {steg: velg_ledd, klausul_id: "01JF3K7Q2M8V4X6Z9B1C3D5E7G/4.2", begrep: null, nokkel: "01JF3K7Q2M8V4X6Z9B1C3D5E7G/4.2"}
+    - {steg: hent_fakta, klausul_id: "01JF3K7Q2M8V4X6Z9B1C3D5E7G/4.2", begrep: "kj:Dagmulkt", nokkel: "01JF3K7Q2M8V4X6Z9B1C3D5E7G/4.2#kj:Dagmulkt"}
+    - {steg: hent_fakta, klausul_id: "01JF3K7Q2M8V4X6Z9B1C3D5E7G/4.2", begrep: "kj:Overtakelse", nokkel: "01JF3K7Q2M8V4X6Z9B1C3D5E7G/4.2#kj:Overtakelse"}

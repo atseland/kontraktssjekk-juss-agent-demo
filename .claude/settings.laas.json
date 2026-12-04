@@ -1,0 +1,65 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/contracts/**)",
+      "Edit(/tests/porter/**)",
+      "Edit(/docs/moduler.yaml)",
+      "Edit(/scripts/godkjenn-porter)",
+      "Edit(/.githooks/**)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/settings.local.json)",
+      "Edit(~/.config/juss-demo/**)",
+      "Bash(sudo *)",
+      "Bash(chflags *)",
+      "Bash(git config *hooksPath*)",
+      "Bash(git * --no-verify*)",
+      "Bash(git commit -n*)",
+      "Bash(*godkjenn-porter*)",
+      "Bash(make *laas*)",
+      "Bash(make *godkjenn*)",
+      "Bash(*porter-laas*)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": {
+      "allowWrite": [
+        "~/.cache/uv",
+        "~/.local/share/uv",
+        "~/.npm",
+        "~/.pi/agent"
+      ],
+      "denyWrite": [
+        "contracts",
+        "tests/porter",
+        "docs/moduler.yaml",
+        "scripts/godkjenn-porter",
+        ".githooks",
+        ".claude/settings.json",
+        "~/.config/juss-demo"
+      ]
+    },
+    "network": {
+      "allowLocalBinding": true,
+      "allowUnixSockets": [
+        "~/.orbstack/run/docker.sock",
+        "/var/run/docker.sock"
+      ],
+      "allowedDomains": [
+        "pypi.org",
+        "files.pythonhosted.org",
+        "registry.npmjs.org",
+        "github.com",
+        "objects.githubusercontent.com",
+        "huggingface.co",
+        "*.hf.co",
+        "api.opper.ai",
+        "api.lovdata.no",
+        "lovdata.no",
+        "chatgpt.com",
+        "auth.openai.com"
+      ]
+    }
+  }
+}

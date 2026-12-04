@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://juss-demo.local/kontrakter/samtale.schema.json",
+  "title": "WebSocket /ws/samtale (web/ ↔ assistant/). LÅST kontrakt.",
+  "oneOf": [
+    {"$ref": "#/$defs/melding"},
+    {"$ref": "#/$defs/avbryt"},
+    {"$ref": "#/$defs/bekreft"},
+    {"$ref": "#/$defs/tekst_delta"},
+    {"$ref": "#/$defs/verktoy_start"},
+    {"$ref": "#/$defs/verktoy_slutt"},
+    {"$ref": "#/$defs/be_om_bekreftelse"},
+    {"$ref": "#/$defs/melding_ferdig"},
+    {"$ref": "#/$defs/ferdig"}
+  ],
+  "$defs": {
+    "melding": {
+      "description": "klient → tjeneste",
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "samtale_id", "tekst"],
+      "properties": {
+        "type": {"const": "melding"},
+        "samtale_id": {"type": "string", "minLength": 1},
+        "tekst": {"type": "string"},
+        "kjoring_id": {"type": "string"}
+      }
+    },
+    "avbryt": {
+      "description": "klient → tjeneste",
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "samtale_id"],
+      "properties": {"type": {"const": "avbryt"}, "samtale_id": {"type": "string"}}
+    },
+    "bekreft": {
+      "description": "klient → tjeneste",
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "samtale_id", "verktoy_kall_id", "svar"],
+      "properties": {
+        "type": {"const": "bekreft"},
+        "samtale_id": {"type": "string"},
+        "verktoy_kall_id": {"type": "string"},
+        "svar": {"type": "boolean"}
+      }
+    },
+    "tekst_delta": {
+      "description": "tjeneste → klient",
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "tekst"],
+      "properties": {"type": {"const": "tekst_delta"}, "tekst": {"type": "string"}}
+    },
+    "verktoy_start": {
+      "description": "tjeneste → klient",
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "id", "navn", "argumenter"],
+      "properties": {
+        "type": {"const": "verktoy_start"},
+        "id": {"type": "string"},
+        "navn": {"type": "string"},
+        "argumenter": {"type": "object"}
+      }
+    },
+    "verktoy_slutt": {
+      "description": "tjeneste → klient",
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "id", "navn", "resultat_kort"],
+      "properties": {
+        "type": {"const": "verktoy_slutt"},
+        "id": {"type": "string"},
+        "navn": {"type": "string"},
+        "resultat_kort": {"type": "string"},
+        "feil": {"type": "string"}
+      }
+    },
+    "be_om_bekreftelse": {
+      "description": "tjeneste → klient. Sendes før hvert verktøy med endrer: true i assistent.yaml.",
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "verktoy_kall_id", "navn", "beskrivelse"],
+      "properties": {
+        "type": {"const": "be_om_bekreftelse"},
+        "verktoy_kall_id": {"type": "string"},
+        "navn": {"type": "string"},
+        "beskrivelse": {"type": "string"}
+      }
+    },
+    "melding_ferdig": {
+      "description": "tjeneste → klient. Hver [[ledd:ID]] i teksten skal stå i henvisninger, med status fra POST /verifiser.",
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "tekst", "henvisninger"],
+      "properties": {
+        "type": {"const": "melding_ferdig"},
+        "tekst": {"type": "string"},
+        "henvisninger": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["ledd_id", "status"],
+            "properties": {
+              "ledd_id": {"type": "string", "pattern": "^LOV-\\d{4}-\\d{2}-\\d{2}-\\d+/§\\d+(-\\d+)?[a-z]?/\\d+$"},
+              "status": {"enum": ["verifisert", "uverifisert"]}
+            }
+          }
+        }
+      }
+    },
+    "ferdig": {
+      "description": "tjeneste → klient (pi: agent_settled)",
+      "type": "object", "additionalProperties": false,
+      "required": ["type"],
+      "properties": {"type": {"const": "ferdig"}}
+    }
+  },
+  "examples": [
+    {"type": "melding", "samtale_id": "s1", "tekst": "Hva sier loven om dagmulkt?"},
+    {"type": "verktoy_start", "id": "v1", "navn": "sok_i_loven", "argumenter": {"tekst": "dagmulkt"}},
+    {"type": "verktoy_slutt", "id": "v1", "navn": "sok_i_loven", "resultat_kort": "8 ledd"},
+    {"type": "tekst_delta", "tekst": "Dagmulkt reguleres i "},
+    {"type": "melding_ferdig", "tekst": "Dagmulkt reguleres i [[ledd:LOV-1997-06-13-43/§18/2]].",
+     "henvisninger": [{"ledd_id": "LOV-1997-06-13-43/§18/2", "status": "verifisert"}]},
+    {"type": "be_om_bekreftelse", "verktoy_kall_id": "v2", "navn": "vurder_funn", "beskrivelse": "Godkjenn funn 01J…"},
+    {"type": "bekreft", "samtale_id": "s1", "verktoy_kall_id": "v2", "svar": true},
+    {"type": "ferdig"}
+  ]
+}

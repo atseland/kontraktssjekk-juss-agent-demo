@@ -1,0 +1,11 @@
+#!/bin/sh
+# LÅST. Kjører porttestene. Brukes av git-hooks og `make test-porter`.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+export PYTHONDONTWRITEBYTECODE=1
+DEPS="--with pytest --with pyyaml --with jsonschema --with openapi-spec-validator --with linkml-runtime --with temporalio"
+# Når prosjektet har pyproject.toml, kjøres testene i prosjektmiljøet så modulene kan importeres.
+if [ -f pyproject.toml ]; then PROSJEKT=""; else PROSJEKT="--no-project"; fi
+# shellcheck disable=SC2086
+exec uv run --quiet $PROSJEKT --python 3.12 $DEPS \
+  python -m pytest -c tests/porter/pytest.ini --rootdir tests/porter tests/porter -q "$@"

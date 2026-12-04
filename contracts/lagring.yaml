@@ -1,0 +1,49 @@
+# Lagringsmodellen. LÅST kontrakt. Postgres er fasit; OpenSearch og Neo4j kan bygges på nytt fra den.
+postgres:
+  lov:           [id, kort, tittel, url, hentet]
+  ledd:          [id, lov_id, paragraf, ledd_nr, tekst, tekst_norm, url]
+  henvisning:    [fra, til, til_type, type, kilde, sikkerhet]
+  konstant:      [id, verdi, enhet, ledd_id]
+  begrep_ledd:   [begrep_id, ledd_id, kilde]
+  kontrakt:      [id, filnavn, sha256, type]
+  klausul:       [id, kontrakt_id, nummer, overskrift, tekst, sti, fra_avsnitt, til_avsnitt]
+  kjoring:       [id, kontrakt_id, status, startet, ferdig, kostnad_usd, feil]
+  funn:          [id, kjoring_id, klausul_id, type, begrep, vurdering, alvorlighet, begrunnelse, forslag_tekst, avgjort_av, status, promptversjon]
+  sitat:         [funn_id, ledd_id, tekst, ordrett, status]
+  steg_resultat: [kjoring_id, steg, nokkel, payload, opprettet]
+  eval_rapport:  [id, kjort, payload]
+
+primaernokler:
+  lov: [id]
+  ledd: [id]
+  kontrakt: [id]
+  klausul: [id]
+  kjoring: [id]
+  funn: [id]
+  steg_resultat: [kjoring_id, steg, nokkel]   # se idempotens i temporal.yaml
+
+opensearch:
+  indeks: ledd
+  felter:
+    id: keyword
+    lov_kort: keyword
+    paragraf: keyword
+    begreper: keyword
+    tekst: text
+    vektor: knn_vector
+  vektor_dimensjon: 1024
+  analyzer: norwegian
+
+neo4j:
+  noder: [Lov, Paragraf, Ledd, Begrep, Playbookregel]
+  relasjoner:
+    HAR: {fra: [Lov, Paragraf], til: [Paragraf, Ledd]}
+    HENVISER_TIL: {fra: [Ledd], til: [Ledd, Paragraf]}
+    REGULERER: {fra: [Ledd], til: [Begrep]}
+    BREDERE: {fra: [Begrep], til: [Begrep]}
+    GJELDER: {fra: [Playbookregel], til: [Begrep]}
+
+id_eksempler:
+  - {lov_id: LOV-1997-06-13-43, paragraf: "18", ledd: 2, ledd_id: "LOV-1997-06-13-43/§18/2"}
+  - {lov_id: LOV-1992-07-03-93, paragraf: "4-19", ledd: 1, ledd_id: "LOV-1992-07-03-93/§4-19/1"}
+  - {lov_id: LOV-1997-06-13-43, paragraf: "1a", ledd: 1, ledd_id: "LOV-1997-06-13-43/§1a/1"}

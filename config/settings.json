@@ -1,0 +1,40 @@
+{
+  "$schema": "./settings.schema.json",
+  "opper": {
+    "base_url": "https://api.opper.ai",
+    "nokkel": {"miljovariabel": "OPPER_API_KEY", "keychain_tjeneste": "opper"}
+  },
+  "modeller": {
+    "beslutning": "typesafe/jev-1.14.0",
+    "rerank": "berget/bge-reranker-v2-m3",
+    "embedding": "deepinfra/BAAI/bge-m3",
+    "fakta": "anthropic/claude-haiku-5-5",
+    "skriv": "anthropic/claude-sonnet-5-5",
+    "eskaler": "anthropic/claude-sonnet-5-5"
+  },
+  "assistent": {
+    "provider": "openai-codex",
+    "modell": "gpt-6.2-sol",
+    "thinking": "medium",
+    "auth": {"kilde": "codex-profil", "fil": "~/.codex/auth.json"}
+  },
+  "tjenester": {
+    "postgres_url": "postgresql://juss:juss@localhost:55432/juss",
+    "opensearch_url": "http://localhost:59200",
+    "neo4j_url": "bolt://localhost:57687",
+    "neo4j_bruker": "neo4j",
+    "neo4j_passord": "jusslokal",
+    "temporal_adresse": "localhost:57233",
+    "temporal_navnerom": "default",
+    "temporal_koe": "gjennomgang",
+    "langfuse_url": "http://localhost:53000",
+    "langfuse_public_key": "pk-lf-juss-lokal",
+    "langfuse_secret_key": "sk-lf-juss-lokal",
+    "api_url": "http://localhost:8000",
+    "lovdata_url": "https://api.lovdata.no"
+  },
+  "budsjett": {
+    "cache": true,
+    "maks_usd_per_kjoring": 0.5
+  }
+}

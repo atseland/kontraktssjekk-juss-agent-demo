@@ -1,0 +1,160 @@
+# Lokal infrastruktur for Kontraktssjekk (OrbStack eller Docker).
+#   docker compose up -d                       Postgres, OpenSearch, Neo4j, Temporal
+#   docker compose --profile langfuse up -d    + Langfuse (ClickHouse, Redis, MinIO)
+# Adressene står i config/settings.json. Passordene her er bare for lokal bruk.
+# Portene er 5xxxx og bundet til 127.0.0.1, så de ikke kolliderer med andre prosjekter
+# (5432) eller web/ (3000).
+name: juss
+
+x-langfuse-env: &langfuse-env
+  DATABASE_URL: postgresql://juss:juss@postgres:5432/langfuse
+  SALT: juss-lokal-salt
+  ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+  TELEMETRY_ENABLED: "false"
+  CLICKHOUSE_URL: http://clickhouse:8123
+  CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+  CLICKHOUSE_USER: clickhouse
+  CLICKHOUSE_PASSWORD: clickhouse
+  CLICKHOUSE_CLUSTER_ENABLED: "false"
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  REDIS_AUTH: jusslokal
+  LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+  LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+  LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: minio
+  LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: jusslokal
+  LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
+  LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+  LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
+  LANGFUSE_S3_MEDIA_UPLOAD_REGION: auto
+  LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: minio
+  LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: jusslokal
+  LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://minio:9000
+  LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: "true"
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: juss
+      POSTGRES_PASSWORD: juss
+      POSTGRES_DB: juss
+    ports: ["127.0.0.1:55432:5432"]
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U juss -d juss"]
+      interval: 5s
+      retries: 20
+
+  opensearch:
+    image: opensearchproject/opensearch:2
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: -Xms1g -Xmx1g
+    ports: ["127.0.0.1:59200:9200"]
+    volumes: [opensearch:/usr/share/opensearch/data]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      retries: 30
+
+  neo4j:
+    image: neo4j:5-community
+    environment:
+      NEO4J_AUTH: neo4j/jusslokal
+      NEO4J_PLUGINS: '["n10s"]'
+      NEO4J_dbms_unmanaged__extension__classes: n10s.endpoint=/rdf
+    ports: ["127.0.0.1:57474:7474", "127.0.0.1:57687:7687"]
+    volumes: [neo4j:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:7474 || exit 1"]
+      interval: 10s
+      retries: 30
+
+  temporal:
+    image: temporalio/temporal:latest
+    user: root   # imaget sin bruker kan ikke skrive til volumet
+    command: ["server", "start-dev", "--ip", "0.0.0.0", "--db-filename", "/data/temporal.db"]
+    ports: ["127.0.0.1:57233:7233", "127.0.0.1:58233:8233"]   # 58233: Temporal UI
+    volumes: [temporal:/data]
+
+  # --- Langfuse (profil: langfuse) ---
+  langfuse:
+    profiles: [langfuse]
+    image: langfuse/langfuse:3
+    depends_on:
+      postgres: {condition: service_healthy}
+      clickhouse: {condition: service_healthy}
+      redis: {condition: service_started}
+      minio: {condition: service_started}
+    environment:
+      <<: *langfuse-env
+      HOSTNAME: 0.0.0.0   # Next.js lytter ellers bare på containerens vertsnavn
+      NEXTAUTH_URL: http://localhost:53000
+      NEXTAUTH_SECRET: juss-lokal-nextauth
+      LANGFUSE_INIT_ORG_ID: juss
+      LANGFUSE_INIT_ORG_NAME: Juss-demo
+      LANGFUSE_INIT_PROJECT_ID: kontraktssjekk
+      LANGFUSE_INIT_PROJECT_NAME: Kontraktssjekk
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: pk-lf-juss-lokal
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: sk-lf-juss-lokal
+      LANGFUSE_INIT_USER_EMAIL: admin@juss.local
+      LANGFUSE_INIT_USER_NAME: admin
+      LANGFUSE_INIT_USER_PASSWORD: jusslokal
+    ports: ["127.0.0.1:53000:3000"]
+    healthcheck:   # webtjenesten kjører migreringene; workeren venter på den
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/public/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      retries: 60
+
+  langfuse-worker:
+    profiles: [langfuse]
+    image: langfuse/langfuse-worker:3
+    depends_on:
+      langfuse: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+      clickhouse: {condition: service_healthy}
+      redis: {condition: service_started}
+      minio: {condition: service_started}
+    environment: *langfuse-env
+    restart: unless-stopped
+
+  clickhouse:
+    profiles: [langfuse]
+    image: clickhouse/clickhouse-server:25.8
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: clickhouse
+    volumes: [clickhouse:/var/lib/clickhouse]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8123/ping || exit 1"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    profiles: [langfuse]
+    image: redis:7-alpine
+    command: ["redis-server", "--requirepass", "jusslokal"]
+
+  minio:
+    profiles: [langfuse]
+    image: cgr.dev/chainguard/minio:latest
+    entrypoint: sh
+    command: ["-c", "mkdir -p /data/langfuse && minio server /data --address :9000 --console-address :9001"]
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: jusslokal
+    volumes: [minio:/data]
+
+volumes:
+  postgres:
+  opensearch:
+  neo4j:
+  temporal:
+  clickhouse:
+  minio:

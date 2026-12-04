@@ -1,0 +1,514 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://juss-demo.local/kontrakter/decide.schema.json",
+  "title": "Opper /v3/compat/decisions: det vi sender og det vi tåler å få tilbake. LÅST kontrakt.",
+  "$defs": {
+    "foresporsel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "input",
+        "questions"
+      ],
+      "properties": {
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input": {
+          "type": "string",
+          "minLength": 1
+        },
+        "questions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "name",
+                  "instructions"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "predicate"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "instructions": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "name",
+                  "instructions",
+                  "choices"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "choice"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "instructions": {
+                    "type": "string"
+                  },
+                  "choices": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 255,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "value"
+                      ],
+                      "properties": {
+                        "value": {
+                          "type": [
+                            "string",
+                            "boolean"
+                          ]
+                        },
+                        "description": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "svar": {
+      "type": "object",
+      "required": [
+        "answers"
+      ],
+      "properties": {
+        "answers": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "type",
+                  "probability"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "predicate"
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "probability": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "type",
+                  "choice",
+                  "confidence",
+                  "probabilities"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "choice"
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "choice": {
+                    "type": [
+                      "string",
+                      "boolean"
+                    ]
+                  },
+                  "confidence": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "probabilities": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "value",
+                        "probability"
+                      ],
+                      "properties": {
+                        "value": {
+                          "type": [
+                            "string",
+                            "boolean"
+                          ]
+                        },
+                        "probability": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "refusal"
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "x-testtilfeller": [
+    {
+      "navn": "predicate over terskel gir godta",
+      "type": "STOTTER_PASTAND",
+      "terskel": 0.85,
+      "svar": {
+        "answers": [
+          {
+            "type": "predicate",
+            "name": "stotter",
+            "probability": 0.94
+          }
+        ]
+      },
+      "forventet": {
+        "valgt": true,
+        "konfidens": 0.94,
+        "utfall": "godta"
+      }
+    },
+    {
+      "navn": "lav sannsynlighet for ja er høy konfidens for nei",
+      "type": "STOTTER_PASTAND",
+      "terskel": 0.85,
+      "svar": {
+        "answers": [
+          {
+            "type": "predicate",
+            "name": "stotter",
+            "probability": 0.03
+          }
+        ]
+      },
+      "forventet": {
+        "valgt": false,
+        "konfidens": 0.97,
+        "utfall": "godta"
+      }
+    },
+    {
+      "navn": "predicate under terskel gir eskaler",
+      "type": "REGULERER_BEGREP",
+      "terskel": 0.85,
+      "svar": {
+        "answers": [
+          {
+            "type": "predicate",
+            "name": "regulerer",
+            "probability": 0.62
+          }
+        ]
+      },
+      "forventet": {
+        "valgt": true,
+        "konfidens": 0.62,
+        "utfall": "eskaler"
+      }
+    },
+    {
+      "navn": "refusal gir avsta",
+      "type": "STOTTER_PASTAND",
+      "terskel": 0.85,
+      "svar": {
+        "answers": [
+          {
+            "type": "refusal",
+            "name": "stotter"
+          }
+        ]
+      },
+      "forventet": {
+        "valgt": null,
+        "konfidens": 0.0,
+        "utfall": "avsta"
+      }
+    },
+    {
+      "navn": "choice over terskel gir godta",
+      "type": "VURDER_SAMSVAR",
+      "terskel": 0.8,
+      "svar": {
+        "answers": [
+          {
+            "type": "choice",
+            "name": "vurdering",
+            "choice": "STRIDER_MOT_LOV",
+            "confidence": 0.91,
+            "probabilities": [
+              {
+                "value": "STRIDER_MOT_LOV",
+                "probability": 0.91
+              },
+              {
+                "value": "SAMSVAR",
+                "probability": 0.05
+              },
+              {
+                "value": "AVVIK_PLAYBOOK",
+                "probability": 0.03
+              },
+              {
+                "value": "KAN_IKKE_AVGJORES",
+                "probability": 0.01
+              }
+            ]
+          }
+        ]
+      },
+      "forventet": {
+        "valgt": "STRIDER_MOT_LOV",
+        "konfidens": 0.91,
+        "utfall": "godta"
+      }
+    },
+    {
+      "navn": "avstå-alternativet vinner gir avsta uansett konfidens",
+      "type": "VURDER_SAMSVAR",
+      "terskel": 0.8,
+      "svar": {
+        "answers": [
+          {
+            "type": "choice",
+            "name": "vurdering",
+            "choice": "KAN_IKKE_AVGJORES",
+            "confidence": 0.95,
+            "probabilities": [
+              {
+                "value": "KAN_IKKE_AVGJORES",
+                "probability": 0.95
+              },
+              {
+                "value": "SAMSVAR",
+                "probability": 0.05
+              }
+            ]
+          }
+        ]
+      },
+      "forventet": {
+        "valgt": "KAN_IKKE_AVGJORES",
+        "konfidens": 0.95,
+        "utfall": "avsta"
+      }
+    },
+    {
+      "navn": "choice under terskel gir eskaler",
+      "type": "VURDER_SAMSVAR",
+      "terskel": 0.8,
+      "svar": {
+        "answers": [
+          {
+            "type": "choice",
+            "name": "vurdering",
+            "choice": "AVVIK_PLAYBOOK",
+            "confidence": 0.55,
+            "probabilities": [
+              {
+                "value": "AVVIK_PLAYBOOK",
+                "probability": 0.55
+              },
+              {
+                "value": "SAMSVAR",
+                "probability": 0.45
+              }
+            ]
+          }
+        ]
+      },
+      "forventet": {
+        "valgt": "AVVIK_PLAYBOOK",
+        "konfidens": 0.55,
+        "utfall": "eskaler"
+      }
+    },
+    {
+      "navn": "flere ledd: alle sikre gir godta med de valgte i spørsmålsrekkefølge",
+      "type": "VELG_LEDD",
+      "terskel": 0.85,
+      "svar": {
+        "answers": [
+          {
+            "type": "predicate",
+            "name": "LOV-1997-06-13-43/§18/2",
+            "probability": 0.96
+          },
+          {
+            "type": "predicate",
+            "name": "LOV-1997-06-13-43/§18/1",
+            "probability": 0.02
+          },
+          {
+            "type": "predicate",
+            "name": "LOV-1997-06-13-43/§19/1",
+            "probability": 0.91
+          }
+        ]
+      },
+      "forventet": {
+        "valgt": [
+          "LOV-1997-06-13-43/§18/2",
+          "LOV-1997-06-13-43/§19/1"
+        ],
+        "konfidens": 0.91,
+        "utfall": "godta",
+        "sannsynligheter": [
+          {
+            "alternativ": "LOV-1997-06-13-43/§18/2",
+            "sannsynlighet": 0.96
+          },
+          {
+            "alternativ": "LOV-1997-06-13-43/§18/1",
+            "sannsynlighet": 0.02
+          },
+          {
+            "alternativ": "LOV-1997-06-13-43/§19/1",
+            "sannsynlighet": 0.91
+          }
+        ]
+      }
+    },
+    {
+      "navn": "flere ledd: ett usikkert gir eskaler",
+      "type": "VELG_LEDD",
+      "terskel": 0.85,
+      "svar": {
+        "answers": [
+          {
+            "type": "predicate",
+            "name": "LOV-1997-06-13-43/§18/2",
+            "probability": 0.96
+          },
+          {
+            "type": "predicate",
+            "name": "LOV-1997-06-13-43/§18/1",
+            "probability": 0.6
+          }
+        ]
+      },
+      "forventet": {
+        "valgt": [
+          "LOV-1997-06-13-43/§18/2",
+          "LOV-1997-06-13-43/§18/1"
+        ],
+        "konfidens": 0.6,
+        "utfall": "eskaler"
+      }
+    },
+    {
+      "navn": "flere ledd: ingen ja gir avsta",
+      "type": "VELG_LEDD",
+      "terskel": 0.85,
+      "svar": {
+        "answers": [
+          {
+            "type": "predicate",
+            "name": "LOV-1997-06-13-43/§18/2",
+            "probability": 0.03
+          },
+          {
+            "type": "predicate",
+            "name": "LOV-1997-06-13-43/§18/1",
+            "probability": 0.1
+          }
+        ]
+      },
+      "forventet": {
+        "valgt": [],
+        "konfidens": 0.9,
+        "utfall": "avsta"
+      }
+    },
+    {
+      "navn": "flere ledd: refusal på ett spørsmål gir eskaler",
+      "type": "VELG_LEDD",
+      "terskel": 0.85,
+      "svar": {
+        "answers": [
+          {
+            "type": "predicate",
+            "name": "LOV-1997-06-13-43/§18/2",
+            "probability": 0.97
+          },
+          {
+            "type": "refusal",
+            "name": "LOV-1997-06-13-43/§18/1"
+          }
+        ]
+      },
+      "forventet": {
+        "valgt": [
+          "LOV-1997-06-13-43/§18/2"
+        ],
+        "konfidens": 0.0,
+        "utfall": "eskaler"
+      }
+    }
+  ],
+  "x-regler": {
+    "ett_predicate": "valgt = p >= 0.5, konfidens = max(p, 1-p)",
+    "flere_predicate": "Gjelder KLASSIFISER_BEGREP og VELG_LEDD (ett spørsmål per alternativ, name = alternativets ID). valgt = navnene med p >= 0.5 i spørsmålsrekkefølge. konfidens = minste max(p, 1-p) over alle svar; refusal teller som 0. Ingen valgt og ingen refusal gir avsta.",
+    "choice": "valgt = choice, konfidens = confidence, sannsynligheter fra probabilities",
+    "refusal": "Ett spørsmål med refusal gir valgt = null, konfidens = 0, avsta",
+    "utfall": "avsta-regelen først; ellers konfidens >= terskel gir godta, ellers eskaler",
+    "sannsynligheter": "Når forventet har sannsynligheter, skal Beslutning ha nøyaktig dem i samme rekkefølge"
+  }
+}

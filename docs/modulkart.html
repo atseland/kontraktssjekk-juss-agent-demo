@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontraktssjekk modulkart</title>
+<style>
+  :root { --gap: 8px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); color: var(--foreground); font-size: 13px; line-height: 1.45; }
+  h2 { font-size: 14px; margin: 16px 0 6px; font-weight: 600; }
+  h2:first-child { margin-top: 0; }
+  .hint { color: var(--muted-foreground); font-size: 12px; margin: 0 0 10px; }
+  code, .path { font-family: var(--font-mono); font-size: 11.5px; }
+
+  /* Lagkart */
+  .map { display: grid; grid-template-columns: 1fr 132px; gap: var(--gap); }
+  .layers { display: flex; flex-direction: column; gap: 4px; }
+  .layer { display: grid; grid-template-columns: 92px 1fr; gap: var(--gap); align-items: stretch; }
+  .lname { font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted-foreground); padding-top: 9px; }
+  .mods { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+  .arrow { text-align: center; color: var(--muted-foreground); font-size: 11px; height: 12px; line-height: 12px; margin-left: 100px; }
+
+  .mod { border: 1px solid var(--border); border-radius: var(--radius); padding: 7px 9px; background: var(--card); cursor: pointer; transition: opacity .15s, border-color .15s, box-shadow .15s; position: relative; }
+  .mod .path { font-weight: 600; color: var(--foreground); display: block; }
+  .mod .what { color: var(--muted-foreground); font-size: 11.5px; display: block; }
+  .mod::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: var(--c, var(--border)); }
+  .k-ui    { --c: var(--chart-1); }
+  .k-orch  { --c: var(--chart-2); }
+  .k-dom   { --c: var(--chart-3); }
+  .k-know  { --c: var(--chart-4); }
+  .k-infra { --c: var(--chart-5); }
+  .k-ext   { --c: var(--chart-6); }
+  .mod.ext { border-style: dashed; background: transparent; }
+
+  .map.focus .mod { opacity: .28; }
+  .map.focus .mod.sel { opacity: 1; border-color: var(--ring); box-shadow: 0 0 0 1px var(--ring); }
+  .map.focus .mod.dep { opacity: 1; border-color: var(--c); }
+  .map.focus .mod.use { opacity: 1; border-style: dotted; border-color: var(--c); }
+
+  .side { display: flex; flex-direction: column; }
+  .side .mod { flex: 1; }
+  .side .lname { padding-top: 0; margin-bottom: 4px; }
+
+  .detail { margin-top: 10px; border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; min-height: 92px; background: var(--card); }
+  .detail h3 { margin: 0 0 4px; font-size: 13px; font-family: var(--font-mono); }
+  .detail p { margin: 0 0 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .chip { font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); font-family: var(--font-mono); }
+  .chip.d { border-color: var(--primary); }
+  .lbl { font-size: 11px; color: var(--muted-foreground); margin-right: 4px; align-self: center; }
+
+  .kontr { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; }
+  .kontr ul { margin: 4px 0 6px; padding-left: 16px; }
+  .kontr li { margin-bottom: 2px; }
+  .kontr code { white-space: normal; }
+  /* Flyter */
+  .flows { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .flow { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .flow h3 { margin: 0 0 8px; font-size: 12.5px; }
+  .flow ol { margin: 0; padding-left: 18px; }
+  .flow li { margin-bottom: 2px; }
+  .tag { font-family: var(--font-mono); font-size: 10.5px; padding: 0 5px; border-radius: 4px; background: var(--secondary); color: var(--secondary-foreground); white-space: nowrap; }
+
+  /* Tabeller */
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted-foreground); font-size: 11px; text-transform: uppercase; letter-spacing: .03em; }
+  td code { white-space: nowrap; }
+  .tw { overflow-x: auto; }
+
+  .rules { margin: 0; padding-left: 18px; }
+  .rules li { margin-bottom: 4px; }
+
+  @media (max-width: 560px) {
+    .mods[style] { grid-template-columns: repeat(2,1fr) !important; }
+    .map { grid-template-columns: 1fr; }
+    .layer { grid-template-columns: 1fr; gap: 2px; }
+    .lname { padding-top: 4px; }
+    .arrow { margin-left: 0; }
+    .flows { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<h2>Lagkart</h2>
+<p class="hint">Avhengigheter peker bare nedover. Klikk på en modul for å se hva den bruker (heltrukken kant), hvem som bruker den (prikket kant) og kontraktene den har.</p>
+
+<div class="map" id="map">
+  <div class="layers">
+    <div class="layer"><div class="lname">Presentasjon</div><div class="mods">
+      <div class="mod k-ui" data-id="web"><span class="path">web/</span><span class="what">Next.js: samtale, opplasting, funn ved siden av kilde, eval-visning</span></div>
+    </div></div>
+    <div class="arrow">↓ WebSocket (samtale) · REST (opplasting, .docx)</div>
+    <div class="layer"><div class="lname">Assistent</div><div class="mods">
+      <div class="mod k-ui" data-id="assistant"><span class="path">assistant/</span><span class="what">pi-agent (Node): GPT 6.2 Sol medium, verktøy mot api/, henvisninger kontrolleres</span></div>
+    </div></div>
+    <div class="arrow">↓ REST (OpenAPI), verktøykall</div>
+    <div class="layer"><div class="lname">API</div><div class="mods">
+      <div class="mod k-ui" data-id="api"><span class="path">api/</span><span class="what">FastAPI: starter arbeidsflyt, leverer funn og .docx</span></div>
+    </div></div>
+    <div class="arrow">↓ starter arbeidsflyt</div>
+    <div class="layer"><div class="lname">Orkestrering</div><div class="mods">
+      <div class="mod k-orch" data-id="review"><span class="path">review/</span><span class="what">Temporal: arbeidsflyt per kontrakt og aktiviteter for steg 1–7, eskalering, kø for manuell vurdering</span></div>
+    </div></div>
+    <div class="arrow">↓ aktiviteter</div>
+    <div class="layer"><div class="lname">Domene</div><div class="mods" style="grid-template-columns:repeat(3,1fr)">
+      <div class="mod k-dom" data-id="parse"><span class="path">parse/</span><span class="what">Docling → klausuler</span></div>
+      <div class="mod k-dom" data-id="retrieval"><span class="path">retrieval/</span><span class="what">Hybridsøk, graf og reranking</span></div>
+      <div class="mod k-dom" data-id="decision"><span class="path">decision/</span><span class="what">Jev via Opper, terskler</span></div>
+      <div class="mod k-dom" data-id="llm"><span class="path">llm/</span><span class="what">Claude: skriver og resonnerer</span></div>
+      <div class="mod k-dom" data-id="verify"><span class="path">verify/</span><span class="what">Kildekontroll og SHACL-regler</span></div>
+      <div class="mod k-dom" data-id="output"><span class="path">output/</span><span class="what">.docx med kommentarer</span></div>
+    </div></div>
+    <div class="arrow">↓ typer og regler</div>
+    <div class="layer"><div class="lname">Kunnskap</div><div class="mods">
+      <div class="mod k-know" data-id="ontology"><span class="path">ontology/</span><span class="what">LinkML og SKOS: begreper, slots, skranker</span></div>
+      <div class="mod k-know" data-id="schema"><span class="path">schema/</span><span class="what">Generert: Pydantic, TS-typer, SHACL</span></div>
+      <div class="mod k-know" data-id="playbook"><span class="path">playbook/</span><span class="what">Byråets standpunkter (YAML)</span></div>
+      <div class="mod k-know" data-id="ingest"><span class="path">ingest/</span><span class="what">Offline: Lovdata → lager, henvisninger</span></div>
+    </div></div>
+    <div class="arrow">↓ lagring</div>
+    <div class="layer"><div class="lname">Infrastruktur</div><div class="mods">
+      <div class="mod k-infra" data-id="pg"><span class="path">Postgres</span><span class="what">Lovtekst, funn, kjøringer</span></div>
+      <div class="mod k-infra" data-id="os"><span class="path">OpenSearch</span><span class="what">BM25 + kNN</span></div>
+      <div class="mod k-infra" data-id="neo"><span class="path">Neo4j</span><span class="what">Graf og ontologi</span></div>
+      <div class="mod k-infra" data-id="temporal"><span class="path">Temporal</span><span class="what">Arbeidsflytmotor</span></div>
+      <div class="mod k-infra" data-id="langfuse"><span class="path">Langfuse</span><span class="what">Sporing</span></div>
+    </div></div>
+    <div class="arrow">↓ HTTP: løypa via Opper, assistenten via Codex-OAuth</div>
+    <div class="layer"><div class="lname">Eksternt</div><div class="mods">
+      <div class="mod k-ext ext" data-id="codex"><span class="path">GPT 6.2 Sol</span><span class="what">Codex-OAuth (lokalt)</span></div>
+      <div class="mod k-ext ext" data-id="lovdata"><span class="path">Lovdata API</span><span class="what">Gjeldende lover</span></div>
+      <div class="mod k-ext ext" data-id="jev"><span class="path">Jev</span><span class="what">Opper · decisions</span></div>
+      <div class="mod k-ext ext" data-id="claude"><span class="path">Claude</span><span class="what">Opper · messages</span></div>
+      <div class="mod k-ext ext" data-id="emb"><span class="path">bge-m3 + reranker</span><span class="what">Opper · embeddings, rerank</span></div>
+    </div></div>
+  </div>
+
+  <div class="side">
+    <div class="lname">Sidevogn</div>
+    <div class="mod k-orch" data-id="eval"><span class="path">eval/</span><span class="what">Syntetiske kontrakter og fasit. Kjører arbeidsflyten på hele settet, kalibrerer Jev-terskler og måler feilaktige henvisninger, funnrate, kostnad og tid.</span></div>
+  </div>
+</div>
+
+<div class="detail" id="detail"><p class="hint" style="margin:0">Velg en modul over.</p></div>
+
+<h2>To flyter gjennom kodebasen</h2>
+<div class="flows">
+  <div class="flow">
+    <h3>A · Bygging av kunnskap (offline, én gang)</h3>
+    <ol>
+      <li>Hent lovene fra Lovdata (XML) <span class="tag">ingest/</span></li>
+      <li>Del opp i lov → kapittel → paragraf → ledd med ELI-ID-er og lagre i Postgres <span class="tag">ingest/</span></li>
+      <li>Parse henvisninger (regex, med Haiku som reserve) <span class="tag">ingest/</span></li>
+      <li>Generer typer og regler fra ontologien <span class="tag">ontology/ → schema/</span></li>
+      <li>Last ontologi og ledd inn i grafen, med kantene REGULERER og HENVISER_TIL <span class="tag">Neo4j</span></li>
+      <li>Indekser ledd med BM25 og embeddings <span class="tag">OpenSearch</span></li>
+    </ol>
+  </div>
+  <div class="flow">
+    <h3>B · Gjennomgang av kontrakt (runtime, per opplasting)</h3>
+    <ol>
+      <li>Last opp kontrakten og start arbeidsflyt, direkte eller via assistenten <span class="tag">web/ → assistant/ → api/ → review/</span></li>
+      <li>Del opp i klausuler <span class="tag">parse/</span></li>
+      <li>Klassifiser klausulene etter begrep <span class="tag">decision/</span></li>
+      <li>Finn kandidatledd, rerank til topp 30, velg relevante ledd <span class="tag">retrieval/ → decision/</span></li>
+      <li>Vurder klausulen. Ved usikkerhet: eskaler til Opus <span class="tag">verify/ · decision/ · llm/</span></li>
+      <li>Skriv begrunnelse og ny tekst, og kontroller sitatene <span class="tag">llm/ → verify/</span></li>
+      <li>Sjekk om påkrevde klausuler mangler, og lag .docx <span class="tag">decision/ → output/</span></li>
+    </ol>
+  </div>
+</div>
+
+<h2>Steg i arbeidsflyten → modul</h2>
+<div class="tw"><table>
+  <thead><tr><th>#</th><th>Aktivitet</th><th>Modul</th><th>Inn → ut</th><th>Backend</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Klassifiser klausul</td><td><code>decision/</code></td><td>Klausultekst → <code>Begrep[]</code> + konfidens</td><td>Jev, alternativer fra <code>schema/</code></td></tr>
+    <tr><td>2</td><td>Finn kandidatledd</td><td><code>retrieval/</code></td><td>Klausul + begrep → 60 ledd → rerank → topp 30</td><td>Neo4j, OpenSearch, bge-reranker</td></tr>
+    <tr><td>3</td><td>Velg relevante ledd</td><td><code>decision/</code></td><td>Topp 30 → ett predikat per ledd (≤ 32 per kall)</td><td>Jev</td></tr>
+    <tr><td>4</td><td>Hent tall og fakta, sjekk regler</td><td><code>llm/</code> → <code>verify/</code></td><td>Klausul → <code>Dagmulkt{…}</code> → brudd på regler</td><td>Haiku, pySHACL</td></tr>
+    <tr><td>5</td><td>Vurder samsvar</td><td><code>decision/</code> (→ <code>llm/</code>)</td><td>Klausul + ledd + playbook → utfall</td><td>Jev, eskalert til Opus</td></tr>
+    <tr><td>6</td><td>Skriv og kontroller</td><td><code>llm/</code> → <code>verify/</code></td><td>Funn → begrunnelse + sitat → verifisert eller ikke</td><td>Sonnet, Postgres, Jev</td></tr>
+    <tr><td>7</td><td>Fullstendighet og utdata</td><td><code>decision/</code> → <code>output/</code></td><td>Kontrakt × påkrevde begreper → .docx</td><td>Jev, python-docx</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Grensesnitt (byttbare i skalering)</h2>
+<div class="tw"><table>
+  <thead><tr><th>Grensesnitt</th><th>Eies av</th><th>PoC</th><th>Senere</th></tr></thead>
+  <tbody>
+    <tr><td><code>SearchBackend</code></td><td><code>retrieval/</code></td><td>OpenSearch</td><td>Azure AI Search</td></tr>
+    <tr><td><code>GraphStore</code></td><td><code>retrieval/</code></td><td>Neo4j Community</td><td>Neo4j AuraDB</td></tr>
+    <tr><td><code>DecisionBackend</code></td><td><code>decision/</code></td><td>Jev via Opper</td><td>microsoft-decision-1 (Azure EU) eller selvhostet</td></tr>
+    <tr><td><code>Reranker</code></td><td><code>retrieval/</code></td><td>bge-reranker-v2-m3 via Opper</td><td>Samme, EU-endepunkt (Berget)</td></tr>
+    <tr><td><code>AssistentModell</code></td><td><code>assistant/</code></td><td>GPT 6.2 Sol medium (Codex-OAuth, pi)</td><td>Velges ved publisering</td></tr>
+    <tr><td><code>LLMClient</code></td><td><code>llm/</code></td><td>Claude via Opper</td><td>Claude via EU-endepunkt eller Microsoft Foundry</td></tr>
+    <tr><td><code>DocumentParser</code></td><td><code>parse/</code></td><td>Docling</td><td>+ Azure Document Intelligence</td></tr>
+    <tr><td><code>OutputWriter</code></td><td><code>output/</code></td><td>python-docx (kommentarer)</td><td>Word-tillegg (sporede endringer)</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Regler for kodebasen</h2>
+<ul class="rules">
+  <li><b>Ontologien er eneste kilde til begreper.</b> Begreper, felter og alternativer genereres inn i <code>schema/</code> og defineres aldri for hånd i andre moduler.</li>
+  <li><b>Jev får bare rå tekst</b>, altså klausuler og lovledd. Den får aldri LLM-sammendrag, fordi Jev ikke kan oppdage feil i tilstanden den får.</li>
+  <li><b>Domenemoduler kjenner ikke hverandre.</b> Bare <code>review/</code> setter dem sammen, så hvert steg kan testes og byttes for seg.</li>
+  <li><b>Hvert sitat peker på en <code>ledd_id</code></b> i Postgres. Funn uten verifisert kilde merkes og vises aldri som sikre.</li>
+  <li><b>Assistenten lager ikke funn.</b> Den forklarer og navigerer med verktøy mot <code>api/</code>. Alle lovhenvisninger i svarene kontrolleres av <code>verify/</code> før de vises.</li>
+  <li><b>Alle eksterne kall går gjennom et grensesnitt</b> og spores i Langfuse. Kostnad og tid per steg måles i <code>eval/</code>.</li>
+</ul>
+
+<script>
+  const deps = {
+    web: ["assistant", "api"],
+    assistant: ["api", "codex"],
+    api: ["review", "retrieval", "verify", "schema", "pg"],
+    review: ["parse", "retrieval", "decision", "llm", "verify", "output", "temporal", "langfuse"],
+    parse: ["schema"],
+    retrieval: ["schema", "os", "neo", "pg", "emb"],
+    decision: ["schema", "playbook", "jev", "langfuse"],
+    llm: ["schema", "playbook", "claude", "langfuse"],
+    verify: ["schema", "pg", "decision"],
+    output: ["schema"],
+    ontology: [],
+    schema: ["ontology"],
+    playbook: ["ontology"],
+    ingest: ["schema", "pg", "os", "neo", "lovdata", "emb", "ontology"],
+    eval: ["review", "schema", "pg", "langfuse"],
+    pg: [], os: [], neo: [], temporal: [], langfuse: [], lovdata: [], jev: [], claude: [], emb: [], codex: []
+  };
+  const info = {
+    assistant: "Samtaleagenten brukeren snakker med. pi-agent bygget inn med SDK-en (createAgentSession) i en Node-tjeneste. Modell lokalt: openai-codex/gpt-6.2-sol med thinking medium, via Codex-abonnementet (OAuth). Har bare egne verktøy mot api/. Kodeverktøyene i pi er slått av. Lager aldri funn selv, og alle henvisninger i svarene kontrolleres før de vises.",
+    codex: "GPT 6.2 Sol via ChatGPT/Codex-abonnementet, innlogget med pi auth login openai-codex. Brukes bare lokalt. Ved publisering velges en annen modell.",
+    web: "Brukergrensesnitt. Laster opp kontrakt, viser funn ved siden av lovteksten, laster ned .docx og viser eval-resultater. Snakker bare med api/.",
+    api: "Tynt lag. Tar imot opplasting, starter Temporal-arbeidsflyt, gir status og resultater. Typene kommer fra schema/.",
+    review: "Kjernen i orkestreringen. Én Temporal-arbeidsflyt per kontrakt, der hvert steg er en aktivitet som kan prøves på nytt. Her ligger eskaleringslogikken og køen for manuell vurdering.",
+    parse: "Docling gjør .docx eller .pdf om til en nummerert liste med klausuler (Klausul[]), med hierarki og posisjon slik at kommentarer kan plasseres riktig i Word.",
+    retrieval: "Finner kandidatledd: begrepsoppslag i grafen, hybridsøk (BM25 og kNN slått sammen med RRF), ett steg langs HENVISER_TIL, og til slutt reranking (bge-reranker-v2-m3 via Opper) til topp 30. Beslutter ingenting.",
+    decision: "Python-modul som kaller Opper Decisions API (/v3/compat/decisions) med Jev. Lager predicate- og choice-spørsmål fra schema/ og playbook/, og bruker kalibrerte terskler per beslutningstype for å godta, eskalere eller avstå. Modellen er konfigurasjon, så andre beslutningsmodeller kan sammenlignes.",
+    llm: "Alle Claude-kall via Opper (Anthropic-kompatibelt endepunkt) med versjonerte prompts: uthenting av fakta (Haiku), begrunnelse og ny tekst (Sonnet), eskalerte saker med extended thinking (Opus). Utdata valideres mot Pydantic.",
+    verify: "Kildekontroll: sitatet må finnes ordrett i leddet i Postgres, og Jev må bekrefte at leddet støtter påstanden. Kjører også SHACL-regler, for eksempel lovens minstesats.",
+    output: "Skriver .docx med en kommentar per funn, forankret til riktig klausul. Senere: sporede endringer via Word-tillegg.",
+    ontology: "Kilde til domenet. LinkML-klasser (Dagmulkt, Garanti, Forskudd …), SKOS-etiketter på bokmål og nynorsk, og hvilke begreper en kontrakt må regulere.",
+    schema: "Generert kode, ikke redigert for hånd: Pydantic-modeller, TS-typer for decision/ og web/, JSON Schema og SHACL-shapes. Gjør at hele kodebasen har samme vokabular.",
+    playbook: "Byråets standpunkter i YAML, hver regel koblet til et ontologibegrep. Kan redigeres av jurister uten kodeendring.",
+    ingest: "Offline jobb: henter lover fra Lovdata, deler dem opp til ledd med ELI-ID-er, parser henvisninger og fyller Postgres, OpenSearch og Neo4j.",
+    eval: "Kjører hele arbeidsflyten mot syntetiske kontrakter med fasit. Kalibrerer Jev-terskler, sammenligner med én stor LLM og leverer tallene til eval-visningen i web/.",
+    pg: "Fasit for lovtekst (ledd_id → tekst), kontrakter, funn og kjøringer.",
+    os: "Søkeindeks over ledd med norsk analyzer og vektorfelt.",
+    neo: "Lovgraf og ontologi (lastet med n10s) i samme graf.",
+    temporal: "Kjører arbeidsflytene: tåler feil, prøver på nytt og kan gjenopptas.",
+    langfuse: "Sporing av hvert modellkall: prompt, kostnad, tid. Brukes av eval/.",
+    lovdata: "Åpent API med gjeldende lover og forskrifter.",
+    jev: "typesafe/jev-1.14.0 via Opper: gir en sannsynlighet per spørsmål eller alternativ, cirka 0,2 s per kall, $0.042 per million input-tokens.",
+    claude: "Haiku, Sonnet og Opus 5.5 via Opper, for tekst og resonnering.",
+    emb: "bge-m3 (1024 dimensjoner) for kNN-søk og bge-reranker-v2-m3 for reranking, begge via Opper."
+  };
+
+  const kontrakter = {
+    assistant: ["← web/: WebSocket /ws/samtale (melding, avbryt, bekreft → tekst_delta, verktoy_start/slutt, melding_ferdig, ferdig)", "Verktøy: start_gjennomgang* · hent_status · list_funn · vis_klausul · sla_opp_ledd · sok_i_loven · vurder_funn* · hent_docx (* = krever bekreftelse)", "Henvisninger [[ledd:ID]] → POST /verifiser før visning", "Modell fra config/modeller.yaml (assistent.modell, assistent.thinking)"],
+    codex: ["pi auth login openai-codex → ~/.pi/agent/auth.json", "--model openai-codex/gpt-6.2-sol --thinking medium"],
+    web: ["→ assistant/: WebSocket /ws/samtale", "→ api/: REST (OpenAPI-genererte typer), problem+json ved feil", "Poller GET /kjoringer/{id} for fremdrift"],
+    api: ["← web/: POST /kontrakter → 202 {kjoring_id}", "GET /kjoringer/{id} → Kjoring · /funn → Funn[] · /docx", "PATCH /funn/{id} → signal advokat_vurdering", "POST /sok → retrieval/ · POST /verifiser → verify/ (for assistenten)", "→ review/: start GjennomgangWorkflow(id = kjoring_id), query status()"],
+    review: ["GjennomgangWorkflow(GjennomgangInput) → GjennomgangResultat", "12 aktiviteter, idempotente på (kjoring, klausul, steg)", "Ruting: regelbrudd → strid · godta → Jev · eskaler → Opus · uverifisert → venter_vurdering"],
+    parse: ["DocumentParser.parse(fil, filnavn) → Kontrakt", "Klausul{id, nummer, tekst, sti[], anker}"],
+    retrieval: ["Retriever.finn_kandidater(klausul, begreper, maks=30) → Kandidat[]", "Reranker.rerank(spørring, kandidater, topp=30) → Opper /v3/rerank", "SearchBackend.sok(tekst, begreper, lover, k)", "GraphStore.ledd_for_begrep · utvid · pakrevde_begreper"],
+    decision: ["DecisionClient → POST Opper /v3/compat/decisions {model, input, questions[]}", "predicate (ja-sannsynlighet) · choice (≤ 255) · refusal → avstå", "Typer: KLASSIFISER_BEGREP · VELG_LEDD · VURDER_SAMSVAR · STOTTER_PASTAND · REGULERER_BEGREP", "Beslutning{valgt, sannsynligheter, konfidens, utfall, terskel}", "Kun rå kildetekst i input"],
+    llm: ["hent_fakta(klausul, begrep) → Fakta (Haiku)", "skriv_funn(…) → FunnUtkast (Sonnet)", "eskaler(klausuler, ledd, spørsmål) → Eskalering (Opus)", "Utdata valideres mot Pydantic; sitater kun til gitte ledd_id"],
+    verify: ["sjekk_regler(fakta, begrep) → Regelbrudd[]", "verifiser(sitat, påstand) → Verifisering", "verifisert = ordrett ∧ Jev støtter (godta)"],
+    output: ["OutputWriter.skriv(kontrakt, kildefil, funn[]) → .docx", "Kommentar forankret på Klausul.anker"],
+    ontology: ["LinkML + SKOS → make schema", "Semver = schema_versjon i alle payloads"],
+    schema: ["Generert: Pydantic, TS, JSON Schema, SHACL", "Felles typer: Ledd, Klausul, Kandidat, Beslutning, Fakta, Funn, Sitat, Kjoring"],
+    playbook: ["Regel{id, begrep, alvorlighet, betingelse | instruksjon, forankret_i?}", "Valideres ved oppstart mot ontologien"],
+    ingest: ["Postgres: lov, ledd, henvisning, konstant, begrep_ledd", "OpenSearch: indeks ledd (norsk analyzer + SKOS-synonymer, knn)", "Neo4j: HAR · HENVISER_TIL · REGULERER · BREDERE · GJELDER", "make reindex bygger søk og graf fra Postgres"],
+    eval: ["fasit.yaml: kontrakt → forventede {klausul, begrep, vurdering, ledd}", "Starter GjennomgangWorkflow direkte", "EvalRapport → Postgres → GET /eval/siste", "Skriver decision/terskler.yaml"],
+    pg: ["Fasit for ledd_id → tekst", "steg_resultat(kjoring, klausul, steg, payload jsonb)"],
+    os: ["Indeks ledd: id, lov_kort, paragraf, begreper, tekst, vektor"],
+    neo: ["(:Lov)-[:HAR]->(:Paragraf)-[:HAR]->(:Ledd)-[:REGULERER]->(:Begrep)"],
+    temporal: ["Workflow-ID = kjoring_id"],
+    langfuse: ["Sporing per kall; promptversjon lagres på Funn"],
+    lovdata: ["Gjeldende lover (XML) → ingest/"],
+    jev: ["Opper /v3/compat/decisions, model typesafe/jev-1.14.0"],
+    claude: ["Opper /v3/compat/v1/messages (Anthropic-SDK med base_url)"],
+    emb: ["Opper /v3/compat/embeddings (bge-m3)", "Opper /v3/rerank (bge-reranker-v2-m3)"]
+  };
+  const map = document.getElementById("map");
+  const detail = document.getElementById("detail");
+  const mods = [...map.querySelectorAll(".mod")];
+  const label = id => map.querySelector(`[data-id="${id}"] .path`).textContent;
+  const users = id => Object.keys(deps).filter(k => deps[k].includes(id));
+  let current = null;
+  function select(id) {
+    if (current === id) { current = null; map.classList.remove("focus"); mods.forEach(m => m.classList.remove("sel","dep","use")); detail.innerHTML = '<p class="hint" style="margin:0">Velg en modul over.</p>'; return; }
+    current = id;
+    const d = deps[id] || [], u = users(id);
+    map.classList.add("focus");
+    mods.forEach(m => {
+      const k = m.dataset.id;
+      m.classList.toggle("sel", k === id);
+      m.classList.toggle("dep", d.includes(k));
+      m.classList.toggle("use", u.includes(k));
+    });
+    const chips = (arr, cls) => arr.length ? arr.map(x => `<span class="chip ${cls}">${label(x)}</span>`).join("") : '<span class="lbl">ingen</span>';
+    detail.innerHTML = `<h3>${label(id)}</h3><p>${info[id]}</p>
+      <div class="chips"><span class="lbl">Bruker:</span>${chips(d, "d")}</div>
+      <div class="chips"><span class="lbl">Brukes av:</span>${chips(u, "")}</div>
+      <div class="kontr"><span class="lbl">Kontrakter</span><ul>${(kontrakter[id]||[]).map(x => `<li><code>${x}</code></li>`).join("")}</ul>
+      <span class="lbl">Fullstendig beskrivelse: docs/kontrakter.md</span></div>`;
+  }
+  mods.forEach(m => m.addEventListener("click", () => select(m.dataset.id)));
+  select("review");
+</script>
+</body>
+</html>

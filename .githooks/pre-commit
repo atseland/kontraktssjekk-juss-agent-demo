@@ -1,0 +1,3 @@
+#!/bin/sh
+# LÅST. Porttestene må passere.
+exec "$(git rev-parse --show-toplevel)/.githooks/kjor-porter"

@@ -1,0 +1,304 @@
+#!/usr/bin/env python3
+"""Eierens verktøy for porttestene og låsen. LÅST fil.
+
+Kjøres bare av eieren, i en ekte terminal (agenter er nektet å kjøre den):
+  scripts/godkjenn-porter              vis endringer og forslag, godkjenn, skriv LAAS og lås (sudo)
+  scripts/godkjenn-porter --laas-opp   lås opp filene for redigering for hånd (sudo)
+  scripts/godkjenn-porter --laas-paa   slå på agentsperrer og git-hooks, så godkjenn og lås
+  scripts/godkjenn-porter --laas-av    slå av hele låsen: chflags, agentsperrer og git-hooks
+
+Inngangene ligger her og ikke i Makefile, fordi Makefile ikke er låst.
+
+Låsen har fire deler:
+  1. tests/porter/LAAS: sha256 for hver låst fil
+  2. ~/.config/juss-demo/porter-laas.sha256: sha256 av LAAS, utenfor repoet
+  3. ~/.config/juss-demo/godkjent/: kopi av sist godkjente innhold, så diffen viser
+     nøyaktig hva som er endret siden sist
+  4. chflags schg: filene kan ikke endres uten sudo, heller ikke av agenter
+
+Godkjenningen er bundet til innholdet du så: skriptet beregner hashene av den planlagte
+tilstanden før du svarer, og avbryter hvis resultatet etterpå ikke er det samme.
+Feiler noe underveis, legges det gamle innholdet tilbake og alt låses igjen.
+"""
+import datetime
+import difflib
+import getpass
+import hashlib
+import os
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROT / "tests" / "porter"))
+import _laas as L  # noqa: E402
+
+FORSLAG = ROT / "tests" / "porter-forslag"
+GODKJENT = L.GODKJENT
+INNSTILLINGER = ROT / ".claude" / "settings.json"
+INNSTILLINGER_MAL = ROT / ".claude" / "settings.laas.json"
+
+
+# --- terminal ---
+
+class Terminal:
+    """Egen strøm for lesing og skriving: /dev/tty kan ikke åpnes som "r+" i Python."""
+
+    def __init__(self):
+        if not sys.stdin.isatty():
+            sys.exit("Må kjøres interaktivt i en terminal av eieren. Avbryter.")
+        try:
+            self.inn = open("/dev/tty", "r", encoding="utf-8")
+            self.ut = open("/dev/tty", "w", encoding="utf-8")
+        except OSError:
+            sys.exit("Må kjøres interaktivt i en terminal av eieren. Avbryter.")
+
+    def spor(self, tekst):
+        self.ut.write(tekst)
+        self.ut.flush()
+        return self.inn.readline().strip()
+
+
+# --- chflags ---
+
+def laaste_objekter():
+    filer = [ROT / s for s in L.laaste_stier() if (ROT / s).exists()]
+    if L.LAAS.exists():
+        filer.append(L.LAAS)
+    kataloger = [ROT / k for k in L.LAASTE_KATALOGER if (ROT / k).is_dir()]
+    utenfor = [L.REFERANSE] if L.REFERANSE.exists() else []
+    if GODKJENT.is_dir():
+        utenfor += [p for p in GODKJENT.rglob("*")] + [GODKJENT]
+    return filer, kataloger, utenfor
+
+
+def chflags(flagg, stier):
+    stier = [str(s) for s in stier]
+    if stier:
+        subprocess.run(["sudo", "chflags", flagg, *stier], check=True)
+
+
+def laas_opp():
+    filer, kataloger, utenfor = laaste_objekter()
+    chflags("noschg", kataloger + filer + utenfor)
+
+
+def laas():
+    filer, kataloger, utenfor = laaste_objekter()
+    chflags("schg", filer + utenfor + kataloger)
+
+
+def fortsatt_laast():
+    filer, kataloger, utenfor = laaste_objekter()
+    alle = filer + kataloger + utenfor + ([INNSTILLINGER] if INNSTILLINGER.exists() else [])
+    return [p for p in alle if os.lstat(p).st_flags & stat.SF_IMMUTABLE]
+
+
+# --- forslag og diff ---
+
+def forslag():
+    """[(rel, innhold)] fra tests/porter-forslag/. Leses inn i minnet med en gang."""
+    if not FORSLAG.is_dir():
+        return []
+    ut = []
+    for p in sorted(FORSLAG.rglob("*")):
+        if p.is_file() and p.name not in (".gitkeep", ".DS_Store") and "__pycache__" not in p.parts:
+            rel = p.relative_to(FORSLAG).as_posix()
+            innenfor = rel in L.LAASTE_FILER or any(rel.startswith(k + "/") for k in L.LAASTE_KATALOGER)
+            if not innenfor:
+                print(f"  ! ignorerer {rel}: ikke en låst sti")
+                continue
+            ut.append((rel, p.read_bytes()))
+    return ut
+
+
+def planlagt_tilstand(fs):
+    """{rel: innhold} slik de låste filene blir etter godkjenning."""
+    tilstand = {s: (ROT / s).read_bytes() for s in L.laaste_stier() if (ROT / s).is_file()}
+    for rel, innhold in fs:
+        tilstand[rel] = innhold
+    return tilstand
+
+
+def hashes(tilstand):
+    return {s: hashlib.sha256(b).hexdigest() for s, b in tilstand.items()}
+
+
+def sammendrag(h):
+    return hashlib.sha256("".join(f"{v}  {k}\n" for k, v in sorted(h.items())).encode()).hexdigest()
+
+
+def godkjent_innhold():
+    if not GODKJENT.is_dir():
+        return {}
+    return {p.relative_to(GODKJENT).as_posix(): p.read_bytes() for p in GODKJENT.rglob("*") if p.is_file()}
+
+
+def lag_diff(gammel, ny):
+    linjer, endret = [], []
+    for s in sorted(set(gammel) | set(ny)):
+        a, b = gammel.get(s), ny.get(s)
+        if a == b:
+            continue
+        endret.append(("ny" if a is None else "fjernet" if b is None else "endret", s))
+        al = a.decode("utf-8", "replace").splitlines(keepends=True) if a is not None else []
+        bl = b.decode("utf-8", "replace").splitlines(keepends=True) if b is not None else []
+        linjer += difflib.unified_diff(al, bl, f"godkjent/{s}" if a is not None else "/dev/null",
+                                       f"ny/{s}" if b is not None else "/dev/null")
+        if linjer and not linjer[-1].endswith("\n"):
+            linjer.append("\n")
+    return endret, "".join(linjer)
+
+
+def vis(tekst):
+    if not tekst:
+        return
+    personsoker = os.environ.get("PAGER", "less -R")
+    try:
+        subprocess.run(personsoker, shell=True, input=tekst, text=True, check=False)
+    except OSError:
+        print(tekst)
+
+
+# --- godkjenning ---
+
+def forbered_godkjent_kopi(tilstand):
+    """Skriver kopien til en midlertidig katalog. bytt_godkjent_kopi tar den i bruk."""
+    GODKJENT.parent.mkdir(parents=True, exist_ok=True)
+    ny = Path(tempfile.mkdtemp(prefix="godkjent.", dir=GODKJENT.parent))
+    for s, b in tilstand.items():
+        (ny / s).parent.mkdir(parents=True, exist_ok=True)
+        (ny / s).write_bytes(b)
+    return ny
+
+
+def bytt_godkjent_kopi(ny):
+    gammel = GODKJENT.with_name("godkjent.gammel")
+    if gammel.exists():
+        shutil.rmtree(gammel)
+    if GODKJENT.exists():
+        GODKJENT.rename(gammel)
+    ny.rename(GODKJENT)
+    if gammel.exists():
+        shutil.rmtree(gammel)
+
+
+def godkjenn(term):
+    fs = forslag()
+    tilstand = planlagt_tilstand(fs)
+    plan = hashes(tilstand)
+    endret, diff = lag_diff(godkjent_innhold(), tilstand)
+
+    print("== Forslag i tests/porter-forslag/ ==")
+    print("\n".join(f"  {rel}" for rel, _ in fs) or "  (ingen)")
+    print("\n== Endringer siden sist godkjent (inkludert forslagene) ==")
+    if not GODKJENT.is_dir():
+        print("  (ingen tidligere godkjenning: alt vises som nytt)")
+    print("\n".join(f"  {art}: {s}" for art, s in endret) or "  (ingen)")
+
+    referanse_ok = L.les_referanse() == (L.sha256(L.LAAS) if L.LAAS.exists() else None)
+    if not endret and referanse_ok and L.les_laas() == plan:
+        print("\nIngenting å godkjenne. Sørger for at alt er låst.")
+        laas()
+        return
+
+    if diff and term.spor("\nVis hele diffen? [J/n]: ").lower() != "n":
+        vis(diff)
+
+    print(f"\nDu godkjenner tilstanden {sammendrag(plan)[:16]} ({len(plan)} filer).")
+    if term.spor("Skriv GODKJENN for å godkjenne og låse: ") != "GODKJENN":
+        sys.exit("Ikke godkjent. Ingenting er endret.")
+
+    backup = {rel: ((ROT / rel).read_bytes() if (ROT / rel).is_file() else None) for rel, _ in fs}
+    gammel_laas = L.LAAS.read_bytes() if L.LAAS.is_file() else None
+    gammel_ref = L.REFERANSE.read_bytes() if L.REFERANSE.is_file() else None
+
+    print("Låser opp (sudo) …")
+    laas_opp()
+    ny_kopi = None
+    try:
+        for rel, innhold in fs:
+            (ROT / rel).parent.mkdir(parents=True, exist_ok=True)
+            (ROT / rel).write_bytes(innhold)
+        faktisk = L.beregn()
+        if faktisk != plan:
+            avvik = sorted(s for s in set(faktisk) | set(plan) if faktisk.get(s) != plan.get(s))
+            raise RuntimeError(f"Filene endret seg etter at du så dem: {', '.join(avvik)}")
+        tid = datetime.datetime.now().isoformat(timespec="seconds")
+        ny_kopi = forbered_godkjent_kopi(tilstand)
+        L.skriv_laas(plan, getpass.getuser(), tid)
+        L.REFERANSE.parent.mkdir(parents=True, exist_ok=True)
+        L.REFERANSE.write_text(L.sha256(L.LAAS) + "\n", encoding="utf-8")
+        bytt_godkjent_kopi(ny_kopi)  # sist: feiler noe før dette, er den gamle kopien urørt
+    except BaseException as e:
+        print(f"\nFEIL: {e}\nLegger tilbake det gamle innholdet …", file=sys.stderr)
+        if ny_kopi is not None and ny_kopi.exists():
+            shutil.rmtree(ny_kopi, ignore_errors=True)
+        for rel, innhold in backup.items():
+            if innhold is None:
+                (ROT / rel).unlink(missing_ok=True)
+            else:
+                (ROT / rel).write_bytes(innhold)
+        for sti, innhold in ((L.LAAS, gammel_laas), (L.REFERANSE, gammel_ref)):
+            if innhold is None:
+                sti.unlink(missing_ok=True)
+            else:
+                sti.write_bytes(innhold)
+        print("Låser igjen (sudo) …", file=sys.stderr)
+        laas()
+        sys.exit("Godkjenningen er avbrutt. Forslagene ligger fortsatt i tests/porter-forslag/.")
+
+    for rel, _ in fs:
+        (FORSLAG / rel).unlink()
+        print(f"  tatt inn: {rel}")
+    print("Låser (sudo) …")
+    laas()
+    print(f"Godkjent {tid}. {len(plan)} filer er låst. Tilstand {sammendrag(plan)[:16]}.")
+
+
+# --- av og på ---
+
+def laas_av(term):
+    if term.spor("Slå av hele låsen (chflags, agentsperrer og git-hooks)? Skriv JA: ") != "JA":
+        sys.exit("Avbrutt.")
+    print("Fjerner chflags (sudo) …")
+    laas_opp()
+    if INNSTILLINGER.exists():
+        chflags("noschg", [INNSTILLINGER])
+    igjen = fortsatt_laast()
+    if igjen:
+        sys.exit("Fortsatt låst:\n" + "\n".join(f"  {p}" for p in igjen))
+    INNSTILLINGER.unlink(missing_ok=True)
+    subprocess.run(["git", "config", "--unset", "core.hooksPath"], cwd=ROT, check=False)
+    hooks = subprocess.run(["git", "config", "core.hooksPath"], cwd=ROT, capture_output=True, text=True).stdout
+    if hooks.strip() or INNSTILLINGER.exists():
+        sys.exit("Klarte ikke å slå av agentsperrene eller git-hookene.")
+    print("Låsen er av. Slå den på med `scripts/godkjenn-porter --laas-paa`.")
+
+
+def laas_paa(term):
+    shutil.copy2(INNSTILLINGER_MAL, INNSTILLINGER)
+    subprocess.run(["git", "config", "core.hooksPath", ".githooks"], cwd=ROT, check=True)
+    godkjenn(term)
+
+
+def main():
+    term = Terminal()
+    if "--laas-opp" in sys.argv:
+        if term.spor("Låse opp porttestene for redigering? Skriv JA: ") != "JA":
+            sys.exit("Avbrutt.")
+        laas_opp()
+        print("Låst opp. Kjør `scripts/godkjenn-porter` når du er ferdig.")
+    elif "--laas-av" in sys.argv:
+        laas_av(term)
+    elif "--laas-paa" in sys.argv:
+        laas_paa(term)
+    else:
+        godkjenn(term)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Genererer schema/ fra contracts/schema.linkml.yaml og ontology/kontraktsjuss.linkml.yaml.
+
+Hver generert fil får stempellinja `kontrakt-sha256: <sha256 av kilden>` øverst.
+Porttest G9 sjekker stempelet, så en generert fil som ikke er laget fra gjeldende
+kilde, gir feil. Ikke rediger filene i schema/ for hånd; kjør `make schema`.
+"""
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import yaml
+
+ROT = Path(__file__).resolve().parents[1]
+KONTRAKT = ROT / "contracts" / "schema.linkml.yaml"
+ONTOLOGI = ROT / "ontology" / "kontraktsjuss.linkml.yaml"
+SCHEMA = ROT / "schema"
+
+
+def sha(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def gen(kommando: list[str]) -> str:
+    res = subprocess.run(kommando, capture_output=True, text=True, cwd=ROT)
+    if res.returncode != 0:
+        sys.exit(f"{' '.join(kommando)} feilet:\n{res.stderr[-3000:]}")
+    return res.stdout
+
+
+def med_feltmoenstre(kilde: Path) -> Path:
+    """Kopi av skjemaet der mønsteret til hver type er kopiert ned på feltene som bruker den.
+
+    gen-pydantic håndhever bare mønstre som står på feltet, ikke på typen. Uten dette ville
+    f.eks. en Ledd med id "§18 andre ledd" blitt godtatt.
+    """
+    data = yaml.safe_load(kilde.read_text(encoding="utf-8"))
+    moenstre = {n: t["pattern"] for n, t in (data.get("types") or {}).items() if t.get("pattern")}
+    for klasse in (data.get("classes") or {}).values():
+        for felt in ((klasse or {}).get("attributes") or {}).values():
+            if felt is not None and felt.get("range") in moenstre and "pattern" not in felt:
+                felt["pattern"] = moenstre[felt["range"]]
+    ut = Path(tempfile.mkdtemp(prefix="schema.")) / kilde.name
+    ut.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    return ut
+
+
+def skriv(rel: str, innhold: str, kilde: Path, kommentar: str):
+    sti = SCHEMA / rel
+    sti.parent.mkdir(parents=True, exist_ok=True)
+    stempel = f"{kommentar} GENERERT av scripts/generer-schema fra {kilde.relative_to(ROT)}. Ikke rediger.\n" \
+              f"{kommentar} kontrakt-sha256: {sha(kilde)}\n"
+    sti.write_text(stempel + innhold, encoding="utf-8")
+    print(f"  {sti.relative_to(ROT)}")
+
+
+def jsonschema(kilde: Path) -> str:
+    """JSON har ingen kommentarer, så stempelet legges i et felt."""
+    data = json.loads(gen(["gen-json-schema", "--not-closed", str(med_feltmoenstre(kilde))]))
+    if "Anything" in data.get("$defs", {}):
+        data["$defs"]["Anything"] = {"description": "Hvilken som helst verdi (linkml:Any)"}
+    data = {"$comment": f"GENERERT av scripts/generer-schema fra {kilde.relative_to(ROT)}. Ikke rediger.",
+            "kontrakt-sha256": sha(kilde), **data}
+    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+
+
+def main():
+    print("Genererer schema/ …")
+    for pakke in ["", "python"]:
+        init = SCHEMA / pakke / "__init__.py"
+        init.parent.mkdir(parents=True, exist_ok=True)
+        if not init.exists():
+            init.write_text('"""Genererte typer. Se scripts/generer-schema."""\n', encoding="utf-8")
+
+    skriv("python/kontrakt.py", gen(["gen-pydantic", str(med_feltmoenstre(KONTRAKT))]), KONTRAKT, "#")
+    skriv("python/fakta.py", gen(["gen-pydantic", str(med_feltmoenstre(ONTOLOGI))]), ONTOLOGI, "#")
+    skriv("ts/kontrakt.ts", gen(["gen-typescript", str(KONTRAKT)]), KONTRAKT, "//")
+    skriv("shacl/kontrakt.shacl.ttl", gen(["gen-shacl", str(KONTRAKT)]), KONTRAKT, "#")
+    skriv("shacl/fakta.shacl.ttl", gen(["gen-shacl", str(ONTOLOGI)]), ONTOLOGI, "#")
+    sti = SCHEMA / "jsonschema" / "kontrakt.schema.json"
+    sti.parent.mkdir(parents=True, exist_ok=True)
+    sti.write_text(jsonschema(KONTRAKT), encoding="utf-8")
+    print(f"  {sti.relative_to(ROT)}")
+
+
+if __name__ == "__main__":
+    main()

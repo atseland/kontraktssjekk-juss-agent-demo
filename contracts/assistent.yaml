@@ -1,0 +1,17 @@
+# Verktøyene til assistenten (pi-agent). LÅST kontrakt.
+# Hvert verktøy kaller nøyaktig én operasjon i api.openapi.yaml.
+# endrer: true betyr at assistenten må sende be_om_bekreftelse og få bekreft{svar: true} først.
+pi:
+  noTools: true          # pi sine innebygde verktøy (read, bash, edit, write) er av
+verktoy:
+  - {navn: start_gjennomgang, operasjon: "POST /kontrakter",            endrer: true}
+  - {navn: hent_status,       operasjon: "GET /kjoringer/{id}",         endrer: false}
+  - {navn: list_funn,         operasjon: "GET /kjoringer/{id}/funn",    endrer: false}
+  - {navn: vis_klausul,       operasjon: "GET /kjoringer/{id}/kontrakt", endrer: false}
+  - {navn: sla_opp_ledd,      operasjon: "GET /ledd",                   endrer: false}
+  - {navn: sok_i_loven,       operasjon: "POST /sok",                   endrer: false}
+  - {navn: vurder_funn,       operasjon: "PATCH /funn/{id}",            endrer: true}
+  - {navn: hent_docx,         operasjon: "GET /kjoringer/{id}/docx",    endrer: false}
+henvisning:
+  format: "\\[\\[ledd:(LOV-\\d{4}-\\d{2}-\\d{2}-\\d+/§\\d+(-\\d+)?[a-z]?/\\d+)\\]\\]"
+  verifiseres_med: "POST /verifiser"

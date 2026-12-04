@@ -1,0 +1,8 @@
+#!/bin/sh
+# Skriver Opper-nøkkelen til stdout: fra OPPER_API_KEY, ellers fra macOS-nøkkelringen.
+# Bruk: OPPER_API_KEY="$(scripts/opper-nokkel)" <kommando>
+set -e
+if [ -n "${OPPER_API_KEY:-}" ]; then printf '%s' "$OPPER_API_KEY"; exit 0; fi
+tjeneste="$(python3 -c 'import json;print(json.load(open("config/settings.json"))["opper"]["nokkel"]["keychain_tjeneste"])' 2>/dev/null || echo opper)"
+security find-generic-password -s "$tjeneste" -w 2>/dev/null || {
+  echo "Fant ikke Opper-nøkkelen i nøkkelringen (tjeneste: $tjeneste)." >&2; exit 1; }
