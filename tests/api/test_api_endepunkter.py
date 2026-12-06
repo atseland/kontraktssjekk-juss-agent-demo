@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import httpx
 import pytest
-from conftest import (
+from api_hjelp import (
     FUNN_1,
     FUNN_2,
     KJORING_FERDIG,
