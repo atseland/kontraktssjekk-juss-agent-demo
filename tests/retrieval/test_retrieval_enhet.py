@@ -2,6 +2,7 @@
 import json
 
 import httpx
+import pytest
 
 from retrieval import (
     MAKS_KANDIDATER,
@@ -143,3 +144,10 @@ def test_ledd_fra_indeks_avleder_lov_og_url():
     leddet = ledd_fra_indeks({"id": "LOV-1992-07-03-93/§4-19/1", "lov_kort": "avhl", "tekst": "x", "begreper": []})
     assert (leddet.lov_id, leddet.paragraf, leddet.ledd_nr) == ("LOV-1992-07-03-93", "4-19", 1)
     assert leddet.url == "https://lovdata.no/lov/1992-07-03-93/§4-19"
+
+
+def test_ledd_som_postgres_ikke_har_gir_feil():
+    r = lag_retriever(FalskSok(), FalskGraf(begrep_ledd={"kj:Garanti": [f"{LOV}/§12/3"]}), FalskReranker())
+    r._ledd_oppslag = lambda ider: {}
+    with pytest.raises(LookupError):
+        r.finn_kandidater(KLAUSUL, ["kj:Garanti"])

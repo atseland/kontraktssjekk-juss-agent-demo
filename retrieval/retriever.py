@@ -92,8 +92,11 @@ class Kandidatretriever:
             legg_til(t.ledd.id, [_verdi(k) for k in t.kilder])
 
         ledd.update(self._slaa_opp([i for i in kilder if i not in ledd]))
+        if mangler := [i for i in kilder if i not in ledd]:
+            # Grafen kjenner ledd som Postgres ikke har: lagrene er ute av takt (kjør ingest på nytt).
+            raise LookupError(f"Ledd fra grafen finnes ikke i Postgres: {mangler[:5]}")
         pool = [Kandidat(ledd=ledd[i], kilder=sorted(kilder[i], key=KILDE_ORDEN.index), score=score.get(i, 0.0),
-                         graf_sti=stier.get(i)) for i in kilder if i in ledd]
+                         graf_sti=stier.get(i)) for i in kilder]
         return list(self.rerank.rerank(sporring, pool, maks))[:maks]
 
 

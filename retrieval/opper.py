@@ -34,7 +34,7 @@ class OpperHttp:
 
     def __init__(self, *, base_url: str | None = None, nokkel: Callable[[], str] = opper_nokkel,
                  transport: httpx.BaseTransport | None = None, teller: Kostnadsteller | None = None,
-                 tidsavbrudd_s: float = 15.0) -> None:
+                 tidsavbrudd_s: float = 6.0) -> None:
         self._base_url = base_url or innstillinger()["opper"]["base_url"]
         self._nokkel = nokkel
         self._transport = transport

@@ -1,6 +1,6 @@
 """retrieval/ mot de levende lagrene (bare lesing). Hoppes over når tjenestene ikke svarer.
 
-Ingen av testene her kaller Opper; det gjør kvalitetsprøven i README.
+Ingen av testene her kaller Opper; det gjør kvalitetsprøven (`uv run python -m retrieval.royktest`).
 """
 import socket
 from urllib.parse import urlparse

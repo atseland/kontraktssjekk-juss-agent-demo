@@ -22,6 +22,7 @@ hent_ledd("LOV-1997-06-13-43/§18/2")         # Ledd fra Postgres; for verify.la
 | `ledd.py` | `hent_ledd`, `hent_ledd_mange` (Postgres), `ledd_fra_indeks` |
 | `opper.py` | `OpperHttp` (lat httpx-klient, nøkkel via `config.opper_nokkel()`), `Kostnadsteller` |
 | `falsk.py` | `FalskSok`, `FalskGraf`, `FalskReranker`, `FalskRetriever` |
+| `royktest.py` | Kvalitetsprøven under, mot de levende lagrene og Opper |
 
 ## Valg
 
@@ -56,8 +57,11 @@ Plass blant de 30, alle lover / bare buofl:
 | U3 10.1 reklamasjon | kj:Mangel | § 30 (1) | 1 / 1 |
 | U3 11.2 avbestillingsgebyr 10 % | kj:Avbestilling | § 52 (2) og (3) | 5 og 13 / 4 og 13 |
 
-Uten begrep (`begreper=[]`) ble plassene de samme (± 1). Kostnad ca. $0.0009 per `finn_kandidater` (nesten alt er
-rerank av 60 ledd), 0,3–2,4 s per kall.
+§ 18 (2) har satsen, minstesatsen og taket på 100 dager, som U1 10.3 handler om; §§ 18 (1) og (3) var plass 1 og 2.
+Uten begrep (`begreper=[]`) ble plassene de samme (± 1). Kostnad ca. $0.0013 per `finn_kandidater` (nesten alt er
+rerank av 60 ledd), 0,2–2,9 s per kall. Med tre begreper (Mangel, Erstatning, Overtakelse) fyller begrepsleddene 40
+av 60 plasser; 7 av de 30 ut kom bare fra søket, og § 15 (2) var fortsatt nummer 1. Det lengste leddet (2 250 tegn)
+går gjennom rerank uten feil. Kjør på nytt med `uv run python -m retrieval.royktest` (ca. $0.035).
 
 ## Ikke gjort / kjente svakheter
 
