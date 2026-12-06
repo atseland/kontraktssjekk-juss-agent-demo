@@ -130,6 +130,8 @@ classes:
       maks_dager: {range: integer, minimum_value: 0}
       fast_belop_kr: {range: float, minimum_value: 0, description: "Dagmulkt som fast kronebeløp per dag"}
       utelukker_erstatning: {range: boolean, description: "Klausulen sier at dagmulkt er eneste sanksjon ved forsinkelse"}
+      vederlag_kr: {range: float, minimum_value: 0, description: "Avtalt vederlag i kroner, hvis klausulen eller kontrakten oppgir det. Trengs for grensene som avhenger av vederlaget."}
+      omfatter_rett_til_grunn: {range: boolean, description: "Avtalen omfatter rett til grunn (buofl § 1 første ledd bokstav b). Gir andre minstegrenser i §§ 12 og 18."}
 
   GarantiFakta:
     is_a: Fakta
@@ -139,6 +141,8 @@ classes:
       ar_etter_overtakelse: {range: float, minimum_value: 0}
       stilles_naar: {description: "Når garantien skal stilles, med klausulens ord"}
       garantiform: {description: "F.eks. selvskyldnergaranti fra bank eller depositum"}
+      vederlag_kr: {range: float, minimum_value: 0, description: "Avtalt vederlag i kroner, hvis klausulen eller kontrakten oppgir det. Trengs for grensene som avhenger av vederlaget."}
+      omfatter_rett_til_grunn: {range: boolean, description: "Avtalen omfatter rett til grunn (buofl § 1 første ledd bokstav b). Gir andre minstegrenser i §§ 12 og 18."}
 
   ForskuddFakta:
     is_a: Fakta

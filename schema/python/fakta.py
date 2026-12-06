@@ -1,5 +1,5 @@
 # GENERERT av scripts/generer-schema fra ontology/kontraktsjuss.linkml.yaml. Ikke rediger.
-# kontrakt-sha256: 5f8abdc2706cb45401fe7b712d21c0d3ce2a7a396ac9eed66d8ddf4979b1aa4b
+# kontrakt-sha256: 27722f6c36f0ddcf72e9e05d0be0c2cac58095a0ef8d8460c7721510613da5e6
 from __future__ import annotations
 
 import re
@@ -180,6 +180,8 @@ class DagmulktFakta(Fakta):
     maks_dager: Optional[int] = Field(default=None, ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['DagmulktFakta']} })
     fast_belop_kr: Optional[float] = Field(default=None, description="""Dagmulkt som fast kronebeløp per dag""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['DagmulktFakta']} })
     utelukker_erstatning: Optional[bool] = Field(default=None, description="""Klausulen sier at dagmulkt er eneste sanksjon ved forsinkelse""", json_schema_extra = { "linkml_meta": {'domain_of': ['DagmulktFakta']} })
+    vederlag_kr: Optional[float] = Field(default=None, description="""Avtalt vederlag i kroner, hvis klausulen eller kontrakten oppgir det. Trengs for grensene som avhenger av vederlaget.""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['DagmulktFakta', 'GarantiFakta']} })
+    omfatter_rett_til_grunn: Optional[bool] = Field(default=None, description="""Avtalen omfatter rett til grunn (buofl § 1 første ledd bokstav b). Gir andre minstegrenser i §§ 12 og 18.""", json_schema_extra = { "linkml_meta": {'domain_of': ['DagmulktFakta', 'GarantiFakta']} })
     klausul_id: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Fakta']} })
     begrep: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Fakta']} })
     sitat: str = Field(default=..., description="""Ordrett tekst fra klausulen som faktaene er hentet fra. verify/ sjekker at den finnes i klausulen.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Fakta']} })
@@ -219,6 +221,8 @@ class GarantiFakta(Fakta):
     ar_etter_overtakelse: Optional[float] = Field(default=None, ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['GarantiFakta']} })
     stilles_naar: Optional[str] = Field(default=None, description="""Når garantien skal stilles, med klausulens ord""", json_schema_extra = { "linkml_meta": {'domain_of': ['GarantiFakta']} })
     garantiform: Optional[str] = Field(default=None, description="""F.eks. selvskyldnergaranti fra bank eller depositum""", json_schema_extra = { "linkml_meta": {'domain_of': ['GarantiFakta']} })
+    vederlag_kr: Optional[float] = Field(default=None, description="""Avtalt vederlag i kroner, hvis klausulen eller kontrakten oppgir det. Trengs for grensene som avhenger av vederlaget.""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['DagmulktFakta', 'GarantiFakta']} })
+    omfatter_rett_til_grunn: Optional[bool] = Field(default=None, description="""Avtalen omfatter rett til grunn (buofl § 1 første ledd bokstav b). Gir andre minstegrenser i §§ 12 og 18.""", json_schema_extra = { "linkml_meta": {'domain_of': ['DagmulktFakta', 'GarantiFakta']} })
     klausul_id: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Fakta']} })
     begrep: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Fakta']} })
     sitat: str = Field(default=..., description="""Ordrett tekst fra klausulen som faktaene er hentet fra. verify/ sjekker at den finnes i klausulen.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Fakta']} })

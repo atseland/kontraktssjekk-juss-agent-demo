@@ -1,0 +1,53 @@
+# Fasit for modulkartet: hvilke moduler som finnes, hvem som får kalle hvem,
+# og hvilke porter (grenser med kontrakt) som er gatet av tester.
+# LÅST: endres bare via tests/porter-forslag/ og `scripts/godkjenn-porter` (eieren).
+
+versjon: 1
+
+moduler:
+  # --- kode ---
+  web:       {type: kode, sprak: ts, kan_kalle: [assistant, api]}
+  assistant: {type: kode, sprak: ts, kan_kalle: [api, codex]}
+  api:       {type: kode, sprak: py, kan_kalle: [review, retrieval, verify, schema, pg]}
+  review:    {type: kode, sprak: py, kan_kalle: [parse, retrieval, decision, llm, verify, output, temporal, langfuse]}
+  parse:     {type: kode, sprak: py, kan_kalle: [schema]}
+  retrieval: {type: kode, sprak: py, kan_kalle: [schema, os, neo, pg, emb]}
+  decision:  {type: kode, sprak: py, kan_kalle: [schema, playbook, jev, langfuse]}
+  llm:       {type: kode, sprak: py, kan_kalle: [schema, playbook, claude, langfuse]}
+  verify:    {type: kode, sprak: py, kan_kalle: [schema, pg, decision, playbook]}
+  output:    {type: kode, sprak: py, kan_kalle: [schema]}
+  schema:    {type: kode, sprak: py, kan_kalle: [ontology]}
+  ingest:    {type: kode, sprak: py, kan_kalle: [schema, pg, os, neo, lovdata, emb, ontology]}
+  eval:      {type: kode, sprak: py, kan_kalle: [review, schema, pg, langfuse]}
+  # --- data ---
+  ontology:  {type: data, kan_kalle: []}
+  playbook:  {type: data, kan_kalle: [ontology, schema]}
+  # --- infrastruktur ---
+  pg:        {type: infrastruktur, kan_kalle: []}
+  os:        {type: infrastruktur, kan_kalle: []}
+  neo:       {type: infrastruktur, kan_kalle: []}
+  temporal:  {type: infrastruktur, kan_kalle: []}
+  langfuse:  {type: infrastruktur, kan_kalle: []}
+  # --- eksternt ---
+  lovdata:   {type: ekstern, kan_kalle: []}
+  jev:       {type: ekstern, kan_kalle: []}
+  claude:    {type: ekstern, kan_kalle: []}
+  emb:       {type: ekstern, kan_kalle: []}
+  codex:     {type: ekstern, kan_kalle: []}
+
+# Porttyper: A arkitektur · B skjema-snapshot · C protokoll-samsvar
+#            D forbruker/leverandør · E invarianter
+# status: aktiv (test finnes og kjører) | planlagt (skrives sammen med modulen)
+porter:
+  - {id: G0,  fra: "*",       til: "*",        typer: [A],    status: aktiv,    test: test_g0_arkitektur.py}
+  - {id: G1,  fra: web,       til: api,        typer: [B, D], status: aktiv,    test: test_g1_web_api.py}
+  - {id: G2,  fra: web,       til: assistant,  typer: [B, E], status: aktiv,    test: test_g2_web_assistant.py}
+  - {id: G3,  fra: assistant, til: api,        typer: [D, E], status: aktiv,    test: test_g3_assistant_api.py}
+  - {id: G4,  fra: api,       til: review,     typer: [B, E], status: aktiv,    test: test_g4_api_review.py}
+  - {id: G5,  fra: review,    til: "domene",   typer: [A, C], status: aktiv,    test: test_g5_review_domene.py}
+  - {id: G6,  fra: decision,  til: jev,        typer: [C, E], status: aktiv,    test: test_g6_decision_jev.py}
+  - {id: G7,  fra: retrieval, til: "lagre",    typer: [B, C], status: aktiv,    test: test_g7_retrieval_lagre.py}
+  - {id: G8,  fra: llm,       til: claude,     typer: [C],    status: aktiv,    test: test_g8_llm_claude.py}
+  - {id: G9,  fra: ontology,  til: schema,     typer: [B],    status: aktiv,    test: test_g9_ontology_schema.py}
+  - {id: G10, fra: ingest,    til: "lagre",    typer: [B],    status: aktiv,    test: test_g10_ingest_lagre.py}
+  - {id: G11, fra: verify,    til: decision,   typer: [C, E], status: aktiv,    test: test_g11_verify_decision.py}
