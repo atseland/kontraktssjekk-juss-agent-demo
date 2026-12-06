@@ -19,6 +19,8 @@ playbookbrudd(brudd)  # P-…: review/ gir AVVIK_PLAYBOOK
 
 ## Regler (`regler.py`)
 
+Valgene i denne fila (Python-tabell i stedet for SHACL, prinsippet for manglende fakta, gjeldende G, og at Jev ikke spørres ved tekstbom) er forslag fra agenten som bygde modulen, ikke eierens beslutninger.
+
 **Valg: Python-regler i en tabell, ikke SHACL.** Kontrakten sier at SHACL-regler sjekker faktaene. Reglene trenger likevel logikk som SHACL bare kan uttrykke med SPARQL: grenser som avhenger av et annet felt (rett til grunn), G fra en konstant, og «uavgjort» når et faktum mangler. En tabell med én funksjon per regel er kortere, lett å teste og gir sporbar `regel_id`, `felt`, `verdi`, `krav` og `ledd_id`. Typene er allerede sjekket av Pydantic (Fakta-klassene i `schema/python/fakta.py`), så den genererte `schema/shacl/fakta.shacl.ttl` brukes ikke her.
 
 **Manglende fakta:** en regel gir bare brudd når verdien bryter loven uansett hva de manglende faktaene er. Et falskt lovbrudd er dyrere enn et tapt, fordi `review/` da hopper over Jev.

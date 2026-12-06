@@ -60,6 +60,13 @@ def _passer(klasse: type[F.Fakta], felt: str, verdi) -> bool:
         return True
     except ValidationError:
         pass
+    # Enum-verdier står som tekst i YAML.
+    if isinstance(verdi, str):
+        try:
+            adapter.validate_python(verdi)
+            return True
+        except ValidationError:
+            return False
     # YAML skriver 10 som heltall også når feltet er float.
     if isinstance(verdi, int) and not isinstance(verdi, bool):
         try:

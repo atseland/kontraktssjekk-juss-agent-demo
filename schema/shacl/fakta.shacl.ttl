@@ -1,5 +1,5 @@
 # GENERERT av scripts/generer-schema fra ontology/kontraktsjuss.linkml.yaml. Ikke rediger.
-# kontrakt-sha256: 27722f6c36f0ddcf72e9e05d0be0c2cac58095a0ef8d8460c7721510613da5e6
+# kontrakt-sha256: 32bb1a77e2d9edb424a784f5cadf602c7ca7192a4398fee3c159f9db17dc7a15
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -8,17 +8,17 @@
 kj:AvbestillingFakta a sh:NodeShape ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n61 ;
-	sh:property _:c14n105 , _:c14n120 , _:c14n126 , _:c14n14 , _:c14n71 , _:c14n97 ;
+	sh:property _:c14n106 , _:c14n120 , _:c14n126 , _:c14n14 , _:c14n71 , _:c14n98 ;
 	sh:targetClass kj:AvbestillingFakta .
 kj:BetalingFakta a sh:NodeShape ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n130 ;
-	sh:property _:c14n127 , _:c14n28 , _:c14n31 , _:c14n86 , _:c14n99 ;
+	sh:property _:c14n100 , _:c14n127 , _:c14n28 , _:c14n31 , _:c14n87 ;
 	sh:targetClass kj:BetalingFakta .
 kj:DagmulktFakta a sh:NodeShape ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n131 ;
-	sh:property _:c14n10 , _:c14n112 , _:c14n2 , _:c14n32 , _:c14n39 , _:c14n60 , _:c14n81 , _:c14n87 , _:c14n9 , _:c14n93 ;
+	sh:property _:c14n10 , _:c14n112 , _:c14n2 , _:c14n32 , _:c14n39 , _:c14n60 , _:c14n81 , _:c14n88 , _:c14n9 , _:c14n94 ;
 	sh:targetClass kj:DagmulktFakta .
 kj:EndringFakta a sh:NodeShape ;
 	sh:closed true ;
@@ -27,34 +27,34 @@ kj:EndringFakta a sh:NodeShape ;
 	sh:targetClass kj:EndringFakta .
 kj:ErstatningFakta a sh:NodeShape ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n96 ;
+	sh:ignoredProperties _:c14n97 ;
 	sh:property _:c14n11 , _:c14n110 , _:c14n22 , _:c14n42 , _:c14n64 , _:c14n77 , _:c14n78 ;
 	sh:targetClass kj:ErstatningFakta .
 kj:Fakta a sh:NodeShape ;
 	rdfs:comment "Det llm/ henter ut av én klausul for ett begrep. Felt som klausulen ikke regulerer, er tomme." ;
 	sh:closed false ;
 	sh:ignoredProperties _:c14n129 ;
-	sh:property _:c14n106 , _:c14n136 , _:c14n50 ;
+	sh:property _:c14n107 , _:c14n136 , _:c14n51 ;
 	sh:targetClass kj:Fakta .
 kj:ForskuddFakta a sh:NodeShape ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n47 ;
-	sh:property _:c14n114 , _:c14n128 , _:c14n38 , _:c14n6 , _:c14n75 , _:c14n95 ;
+	sh:ignoredProperties _:c14n48 ;
+	sh:property _:c14n114 , _:c14n128 , _:c14n38 , _:c14n6 , _:c14n75 , _:c14n96 ;
 	sh:targetClass kj:ForskuddFakta .
 kj:GarantiFakta a sh:NodeShape ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n116 ;
-	sh:property _:c14n104 , _:c14n123 , _:c14n18 , _:c14n24 , _:c14n29 , _:c14n56 , _:c14n72 , _:c14n73 , _:c14n92 , _:c14n98 ;
+	sh:property _:c14n105 , _:c14n123 , _:c14n18 , _:c14n24 , _:c14n29 , _:c14n56 , _:c14n72 , _:c14n73 , _:c14n93 , _:c14n99 ;
 	sh:targetClass kj:GarantiFakta .
 kj:MangelFakta a sh:NodeShape ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n8 ;
-	sh:property _:c14n107 , _:c14n35 , _:c14n51 , _:c14n54 , _:c14n58 , _:c14n89 , _:c14n91 ;
+	sh:property _:c14n35 , _:c14n43 , _:c14n52 , _:c14n54 , _:c14n58 , _:c14n90 , _:c14n92 ;
 	sh:targetClass kj:MangelFakta .
 kj:OvertakelseFakta a sh:NodeShape ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n82 ;
-	sh:property _:c14n109 , _:c14n3 , _:c14n52 , _:c14n7 , _:c14n80 , _:c14n84 ;
+	sh:ignoredProperties _:c14n83 ;
+	sh:property _:c14n109 , _:c14n3 , _:c14n7 , _:c14n80 , _:c14n82 , _:c14n85 ;
 	sh:targetClass kj:OvertakelseFakta .
 kj:PrisoverslagFakta a sh:NodeShape ;
 	sh:closed true ;
@@ -63,13 +63,13 @@ kj:PrisoverslagFakta a sh:NodeShape ;
 	sh:targetClass kj:PrisoverslagFakta .
 kj:PrisstigningFakta a sh:NodeShape ;
 	sh:closed true ;
-	sh:ignoredProperties _:c14n88 ;
-	sh:property _:c14n12 , _:c14n17 , _:c14n44 , _:c14n59 , _:c14n83 , _:c14n94 ;
+	sh:ignoredProperties _:c14n89 ;
+	sh:property _:c14n12 , _:c14n17 , _:c14n45 , _:c14n59 , _:c14n84 , _:c14n95 ;
 	sh:targetClass kj:PrisstigningFakta .
 kj:TilbakeholdFakta a sh:NodeShape ;
 	sh:closed true ;
 	sh:ignoredProperties _:c14n125 ;
-	sh:property _:c14n102 , _:c14n103 , _:c14n21 , _:c14n25 , _:c14n46 ;
+	sh:property _:c14n103 , _:c14n104 , _:c14n21 , _:c14n25 , _:c14n47 ;
 	sh:targetClass kj:TilbakeholdFakta .
 _:c14n0 rdf:first kj:maks_tilbakehold_kr ;
 	rdf:rest _:c14n41 .
@@ -86,50 +86,51 @@ _:c14n10 sh:datatype xsd:boolean ;
 	sh:nodeKind sh:Literal ;
 	sh:order 6 ;
 	sh:path kj:omfatter_rett_til_grunn .
-_:c14n100 rdf:first kj:gebyr_fast_kr ;
-	rdf:rest _:c14n66 .
-_:c14n101 rdf:first "fast_belop" ;
-	rdf:rest rdf:nil .
-_:c14n102 sh:datatype xsd:string ;
+_:c14n100 sh:datatype xsd:string ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path kj:klausul_id ;
 	sh:pattern "^[0-7][0-9A-HJKMNP-TV-Z]{25}/\\d+(\\.\\d+)*$" .
+_:c14n101 rdf:first kj:gebyr_fast_kr ;
+	rdf:rest _:c14n66 .
+_:c14n102 rdf:first "fast_belop" ;
+	rdf:rest rdf:nil .
 _:c14n103 sh:datatype xsd:string ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:nodeKind sh:Literal ;
+	sh:order 2 ;
+	sh:path kj:klausul_id ;
+	sh:pattern "^[0-7][0-9A-HJKMNP-TV-Z]{25}/\\d+(\\.\\d+)*$" .
+_:c14n104 sh:datatype xsd:string ;
 	sh:description "Ordrett tekst fra klausulen som faktaene er hentet fra. verify/ sjekker at den finnes i klausulen." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path kj:sitat .
-_:c14n104 sh:datatype xsd:string ;
+_:c14n105 sh:datatype xsd:string ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:nodeKind sh:Literal ;
 	sh:order 7 ;
 	sh:path kj:klausul_id ;
 	sh:pattern "^[0-7][0-9A-HJKMNP-TV-Z]{25}/\\d+(\\.\\d+)*$" .
-_:c14n105 sh:datatype xsd:float ;
+_:c14n106 sh:datatype xsd:float ;
 	sh:maxCount 1 ;
 	sh:minInclusive 0 ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path kj:gebyr_fast_kr .
-_:c14n106 sh:datatype xsd:string ;
+_:c14n107 sh:datatype xsd:string ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path kj:klausul_id ;
 	sh:pattern "^[0-7][0-9A-HJKMNP-TV-Z]{25}/\\d+(\\.\\d+)*$" .
-_:c14n107 sh:datatype xsd:float ;
-	sh:maxCount 1 ;
-	sh:minInclusive 0 ;
-	sh:nodeKind sh:Literal ;
-	sh:order 0 ;
-	sh:path kj:reklamasjonsfrist_ar .
 _:c14n108 rdf:first kj:ar_etter_overtakelse ;
 	rdf:rest _:c14n13 .
 _:c14n109 sh:datatype xsd:string ;
@@ -168,7 +169,7 @@ _:c14n114 sh:datatype xsd:boolean ;
 	sh:order 0 ;
 	sh:path kj:forskudd_kreves .
 _:c14n115 rdf:first "samla_vederlag" ;
-	rdf:rest _:c14n49 .
+	rdf:rest _:c14n50 .
 _:c14n116 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
 _:c14n117 sh:datatype xsd:float ;
@@ -185,7 +186,7 @@ _:c14n118 sh:datatype xsd:string ;
 	sh:order 4 ;
 	sh:path kj:sitat .
 _:c14n119 rdf:first kj:reklamasjonsfrist_ar ;
-	rdf:rest _:c14n90 .
+	rdf:rest _:c14n91 .
 _:c14n12 sh:datatype xsd:string ;
 	sh:maxCount 1 ;
 	sh:nodeKind sh:Literal ;
@@ -204,7 +205,7 @@ _:c14n121 sh:datatype xsd:string ;
 	sh:path kj:klausul_id ;
 	sh:pattern "^[0-7][0-9A-HJKMNP-TV-Z]{25}/\\d+(\\.\\d+)*$" .
 _:c14n122 rdf:first kj:grunnlag ;
-	rdf:rest _:c14n45 .
+	rdf:rest _:c14n46 .
 _:c14n123 sh:datatype xsd:boolean ;
 	sh:description "Avtalen omfatter rett til grunn (buofl § 1 første ledd bokstav b). Gir andre minstegrenser i §§ 12 og 18." ;
 	sh:maxCount 1 ;
@@ -371,7 +372,7 @@ _:c14n32 sh:datatype xsd:integer ;
 _:c14n33 rdf:first kj:entreprenor_kan_endre_ensidig ;
 	rdf:rest _:c14n53 .
 _:c14n34 rdf:first kj:fraskriver_mangler ;
-	rdf:rest _:c14n43 .
+	rdf:rest _:c14n44 .
 _:c14n35 sh:datatype xsd:boolean ;
 	sh:maxCount 1 ;
 	sh:nodeKind sh:Literal ;
@@ -409,50 +410,51 @@ _:c14n42 sh:datatype xsd:string ;
 	sh:order 4 ;
 	sh:path kj:klausul_id ;
 	sh:pattern "^[0-7][0-9A-HJKMNP-TV-Z]{25}/\\d+(\\.\\d+)*$" .
-_:c14n43 rdf:first kj:fraskriver_tingskade ;
+_:c14n43 sh:datatype xsd:float ;
+	sh:description "Absolutt frist i år etter overtakelsen for å gjøre en mangel gjeldende (buofl § 30 første ledd). Ikke en frist regnet fra når mangelen ble oppdaget." ;
+	sh:maxCount 1 ;
+	sh:minInclusive 0 ;
+	sh:nodeKind sh:Literal ;
+	sh:order 0 ;
+	sh:path kj:reklamasjonsfrist_ar .
+_:c14n44 rdf:first kj:fraskriver_tingskade ;
 	rdf:rest _:c14n63 .
-_:c14n44 sh:datatype xsd:string ;
+_:c14n45 sh:datatype xsd:string ;
 	sh:description "Ordrett tekst fra klausulen som faktaene er hentet fra. verify/ sjekker at den finnes i klausulen." ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:nodeKind sh:Literal ;
 	sh:order 5 ;
 	sh:path kj:sitat .
-_:c14n45 rdf:first kj:indeks ;
+_:c14n46 rdf:first kj:indeks ;
 	rdf:rest _:c14n70 .
-_:c14n46 sh:datatype xsd:string ;
+_:c14n47 sh:datatype xsd:string ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path kj:begrep ;
 	sh:pattern "^kj:[A-Z][A-Za-z]+$" .
-_:c14n47 rdf:first rdf:type ;
+_:c14n48 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n48 rdf:first kj:prosent_for_overtakelse ;
+_:c14n49 rdf:first kj:prosent_for_overtakelse ;
 	rdf:rest _:c14n119 .
-_:c14n49 rdf:first "del_av_vederlag" ;
-	rdf:rest _:c14n101 .
 _:c14n5 rdf:first kj:fraskriver_indirekte_tap ;
 	rdf:rest _:c14n34 .
-_:c14n50 sh:datatype xsd:string ;
+_:c14n50 rdf:first "del_av_vederlag" ;
+	rdf:rest _:c14n102 .
+_:c14n51 sh:datatype xsd:string ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path kj:begrep ;
 	sh:pattern "^kj:[A-Z][A-Za-z]+$" .
-_:c14n51 sh:datatype xsd:boolean ;
+_:c14n52 sh:datatype xsd:boolean ;
 	sh:maxCount 1 ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path kj:selges_som_den_er .
-_:c14n52 sh:datatype xsd:integer ;
-	sh:maxCount 1 ;
-	sh:minInclusive 0 ;
-	sh:nodeKind sh:Literal ;
-	sh:order 0 ;
-	sh:path kj:varsel_dager .
 _:c14n53 rdf:first kj:er_prisoverslag ;
 	rdf:rest _:c14n67 .
 _:c14n54 sh:datatype xsd:string ;
@@ -471,7 +473,7 @@ _:c14n56 sh:datatype xsd:float ;
 	sh:order 0 ;
 	sh:path kj:prosent_for_overtakelse .
 _:c14n57 rdf:first kj:prosent_etter_overtakelse ;
-	rdf:rest _:c14n48 .
+	rdf:rest _:c14n49 .
 _:c14n58 sh:datatype xsd:string ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -504,7 +506,7 @@ _:c14n61 rdf:first rdf:type ;
 _:c14n62 rdf:first kj:utelukker_erstatning ;
 	rdf:rest _:c14n134 .
 _:c14n63 rdf:first kj:garantiform ;
-	rdf:rest _:c14n100 .
+	rdf:rest _:c14n101 .
 _:c14n64 sh:datatype xsd:string ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -538,7 +540,7 @@ _:c14n7 sh:datatype xsd:string ;
 	sh:path kj:klausul_id ;
 	sh:pattern "^[0-7][0-9A-HJKMNP-TV-Z]{25}/\\d+(\\.\\d+)*$" .
 _:c14n70 rdf:first kj:kan_nekte_ved_mangler ;
-	rdf:rest _:c14n85 .
+	rdf:rest _:c14n86 .
 _:c14n71 sh:datatype xsd:string ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -606,15 +608,15 @@ _:c14n81 sh:datatype xsd:float ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path kj:sats_promille .
-_:c14n82 rdf:first rdf:type ;
-	rdf:rest rdf:nil .
-_:c14n83 sh:datatype xsd:string ;
+_:c14n82 sh:datatype xsd:integer ;
+	sh:description "Dager varsel ved innkalling til overtakelsesforretning (buofl § 15 første ledd)" ;
 	sh:maxCount 1 ;
-	sh:minCount 1 ;
+	sh:minInclusive 0 ;
 	sh:nodeKind sh:Literal ;
-	sh:order 4 ;
-	sh:path kj:begrep ;
-	sh:pattern "^kj:[A-Z][A-Za-z]+$" .
+	sh:order 0 ;
+	sh:path kj:varsel_dager .
+_:c14n83 rdf:first rdf:type ;
+	rdf:rest rdf:nil .
 _:c14n84 sh:datatype xsd:string ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
@@ -622,85 +624,85 @@ _:c14n84 sh:datatype xsd:string ;
 	sh:order 4 ;
 	sh:path kj:begrep ;
 	sh:pattern "^kj:[A-Z][A-Za-z]+$" .
-_:c14n85 rdf:first kj:krever_betaling_for_overtakelse ;
+_:c14n85 sh:datatype xsd:string ;
+	sh:maxCount 1 ;
+	sh:minCount 1 ;
+	sh:nodeKind sh:Literal ;
+	sh:order 4 ;
+	sh:path kj:begrep ;
+	sh:pattern "^kj:[A-Z][A-Za-z]+$" .
+_:c14n86 rdf:first kj:krever_betaling_for_overtakelse ;
 	rdf:rest _:c14n20 .
-_:c14n86 sh:datatype xsd:boolean ;
+_:c14n87 sh:datatype xsd:boolean ;
 	sh:maxCount 1 ;
 	sh:nodeKind sh:Literal ;
 	sh:order 1 ;
 	sh:path kj:krever_betaling_for_overtakelse .
-_:c14n87 sh:datatype xsd:float ;
+_:c14n88 sh:datatype xsd:float ;
 	sh:description "Avtalt vederlag i kroner, hvis klausulen eller kontrakten oppgir det. Trengs for grensene som avhenger av vederlaget." ;
 	sh:maxCount 1 ;
 	sh:minInclusive 0 ;
 	sh:nodeKind sh:Literal ;
 	sh:order 5 ;
 	sh:path kj:vederlag_kr .
-_:c14n88 rdf:first rdf:type ;
+_:c14n89 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n89 sh:datatype xsd:boolean ;
-	sh:maxCount 1 ;
-	sh:nodeKind sh:Literal ;
-	sh:order 3 ;
-	sh:path kj:fraskriver_mangler .
 _:c14n9 sh:datatype xsd:boolean ;
 	sh:description "Klausulen sier at dagmulkt er eneste sanksjon ved forsinkelse" ;
 	sh:maxCount 1 ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path kj:utelukker_erstatning .
-_:c14n90 rdf:first kj:sats_promille ;
+_:c14n90 sh:datatype xsd:boolean ;
+	sh:maxCount 1 ;
+	sh:nodeKind sh:Literal ;
+	sh:order 3 ;
+	sh:path kj:fraskriver_mangler .
+_:c14n91 rdf:first kj:sats_promille ;
 	rdf:rest _:c14n113 .
-_:c14n91 sh:datatype xsd:string ;
+_:c14n92 sh:datatype xsd:string ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path kj:klausul_id ;
 	sh:pattern "^[0-7][0-9A-HJKMNP-TV-Z]{25}/\\d+(\\.\\d+)*$" .
-_:c14n92 sh:datatype xsd:string ;
+_:c14n93 sh:datatype xsd:string ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:nodeKind sh:Literal ;
 	sh:order 8 ;
 	sh:path kj:begrep ;
 	sh:pattern "^kj:[A-Z][A-Za-z]+$" .
-_:c14n93 sh:in _:c14n115 ;
+_:c14n94 sh:in _:c14n115 ;
 	sh:maxCount 1 ;
 	sh:order 1 ;
 	sh:path kj:grunnlag .
-_:c14n94 sh:datatype xsd:boolean ;
+_:c14n95 sh:datatype xsd:boolean ;
 	sh:maxCount 1 ;
 	sh:nodeKind sh:Literal ;
 	sh:order 0 ;
 	sh:path kj:prisstigning_tillatt .
-_:c14n95 sh:datatype xsd:string ;
+_:c14n96 sh:datatype xsd:string ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:nodeKind sh:Literal ;
 	sh:order 3 ;
 	sh:path kj:klausul_id ;
 	sh:pattern "^[0-7][0-9A-HJKMNP-TV-Z]{25}/\\d+(\\.\\d+)*$" .
-_:c14n96 rdf:first rdf:type ;
+_:c14n97 rdf:first rdf:type ;
 	rdf:rest rdf:nil .
-_:c14n97 sh:datatype xsd:string ;
+_:c14n98 sh:datatype xsd:string ;
 	sh:maxCount 1 ;
 	sh:minCount 1 ;
 	sh:nodeKind sh:Literal ;
 	sh:order 4 ;
 	sh:path kj:begrep ;
 	sh:pattern "^kj:[A-Z][A-Za-z]+$" .
-_:c14n98 sh:datatype xsd:float ;
+_:c14n99 sh:datatype xsd:float ;
 	sh:maxCount 1 ;
 	sh:minInclusive 0 ;
 	sh:nodeKind sh:Literal ;
 	sh:order 2 ;
 	sh:path kj:ar_etter_overtakelse .
-_:c14n99 sh:datatype xsd:string ;
-	sh:maxCount 1 ;
-	sh:minCount 1 ;
-	sh:nodeKind sh:Literal ;
-	sh:order 2 ;
-	sh:path kj:klausul_id ;
-	sh:pattern "^[0-7][0-9A-HJKMNP-TV-Z]{25}/\\d+(\\.\\d+)*$" .
 

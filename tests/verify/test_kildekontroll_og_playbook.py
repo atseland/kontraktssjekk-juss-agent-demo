@@ -111,6 +111,13 @@ def test_playbookbrudd_skilles_fra_lovbrudd():
     assert v.sjekk_regler(fakta, "kj:Dagmulkt") == []
 
 
+def test_enumfelt_godtar_gyldig_verdi_og_avviser_ukjent():
+    ok = {"felt": "grunnlag", "operator": "==", "verdi": "samla_vederlag"}
+    assert valider([_regel(betingelse=ok)])
+    with pytest.raises(PlaybookFeil):
+        valider([_regel(betingelse={**ok, "verdi": "halve_vederlaget"})])
+
+
 def test_standardplaybooken_brukes_av_lag_verifier():
     fakta = {"klausul_id": "01JF3K0000000000000000000A/4.2", "begrep": "kj:Avbestilling", "sitat": "…",
              "gebyr_prosent": 5.0}

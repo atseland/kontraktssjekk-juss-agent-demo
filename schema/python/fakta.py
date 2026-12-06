@@ -1,5 +1,5 @@
 # GENERERT av scripts/generer-schema fra ontology/kontraktsjuss.linkml.yaml. Ikke rediger.
-# kontrakt-sha256: 27722f6c36f0ddcf72e9e05d0be0c2cac58095a0ef8d8460c7721510613da5e6
+# kontrakt-sha256: 32bb1a77e2d9edb424a784f5cadf602c7ca7192a4398fee3c159f9db17dc7a15
 from __future__ import annotations
 
 import re
@@ -330,7 +330,7 @@ class BetalingFakta(Fakta):
 class OvertakelseFakta(Fakta):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://juss-demo.local/kj'})
 
-    varsel_dager: Optional[int] = Field(default=None, ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['OvertakelseFakta']} })
+    varsel_dager: Optional[int] = Field(default=None, description="""Dager varsel ved innkalling til overtakelsesforretning (buofl § 15 første ledd)""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['OvertakelseFakta']} })
     overtakelse_ved_innflytting: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['OvertakelseFakta']} })
     kan_nekte_ved_mangler: Optional[bool] = Field(default=None, description="""Om forbrukeren kan nekte overtakelse ved mangler som gir rimelig grunn""", json_schema_extra = { "linkml_meta": {'domain_of': ['OvertakelseFakta']} })
     klausul_id: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Fakta']} })
@@ -367,7 +367,7 @@ class OvertakelseFakta(Fakta):
 class MangelFakta(Fakta):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://juss-demo.local/kj'})
 
-    reklamasjonsfrist_ar: Optional[float] = Field(default=None, ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['MangelFakta']} })
+    reklamasjonsfrist_ar: Optional[float] = Field(default=None, description="""Absolutt frist i år etter overtakelsen for å gjøre en mangel gjeldende (buofl § 30 første ledd). Ikke en frist regnet fra når mangelen ble oppdaget.""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['MangelFakta']} })
     krever_skriftlig_reklamasjon: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['MangelFakta']} })
     selges_som_den_er: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['MangelFakta']} })
     fraskriver_mangler: Optional[bool] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['MangelFakta']} })

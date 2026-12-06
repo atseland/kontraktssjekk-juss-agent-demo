@@ -161,14 +161,14 @@ classes:
   OvertakelseFakta:
     is_a: Fakta
     attributes:
-      varsel_dager: {range: integer, minimum_value: 0}
+      varsel_dager: {range: integer, minimum_value: 0, description: "Dager varsel ved innkalling til overtakelsesforretning (buofl § 15 første ledd)"}
       overtakelse_ved_innflytting: {range: boolean}
       kan_nekte_ved_mangler: {range: boolean, description: "Om forbrukeren kan nekte overtakelse ved mangler som gir rimelig grunn"}
 
   MangelFakta:
     is_a: Fakta
     attributes:
-      reklamasjonsfrist_ar: {range: float, minimum_value: 0}
+      reklamasjonsfrist_ar: {range: float, minimum_value: 0, description: "Absolutt frist i år etter overtakelsen for å gjøre en mangel gjeldende (buofl § 30 første ledd). Ikke en frist regnet fra når mangelen ble oppdaget."}
       krever_skriftlig_reklamasjon: {range: boolean}
       selges_som_den_er: {range: boolean}
       fraskriver_mangler: {range: boolean}

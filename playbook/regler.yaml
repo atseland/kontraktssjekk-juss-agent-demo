@@ -32,7 +32,7 @@
   begrep: kj:Forskudd
   beskrivelse: "Alt forskudd og alle avdrag før overtakelse skal være sikret med selvskyldnergaranti, også når verdien av utført arbeid dekker det som er betalt."
   alvorlighet: middels
-  betingelse: {felt: sikkerhet_for_forskudd, operator: "==", verdi: true}
+  instruksjon: "Avvik hvis klausulen krever forskudd eller avdrag før overtakelse uten at entreprenøren stiller selvskyldnergaranti for det som betales."
   forankret_i: LOV-1997-06-13-43/§47/3
 
 - id: P-MA-01
