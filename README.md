@@ -133,7 +133,7 @@ Agenter følger reglene i [AGENTS.md](AGENTS.md). Forslag til endringer legges i
 
 8 syntetiske kontrakter med 28 bevisst plantede feil. Hovedmålet er **feilaktige henvisninger per 100 funn**. I tillegg måles funnrate, falske alarmer, andel eskalert, kostnad og tid per kontrakt, og resultatet sammenlignes med én stor LLM som gjør alt.
 
-Kontraktene og fasiten er beskrevet i [docs/eval-kontrakter.md](docs/eval-kontrakter.md). Eieren lager dem, og de låses før agentene ser dem. Utviklingssettet i `samples/contracts/` er noe annet: der er fasiten åpen, og feilene er andre.
+Kontraktene og fasiten ligger utenfor repoet, hos eieren, så agentene som bygger løypa ikke ser dem. Eieren legger dem i `eval/contracts/` og låser dem når løypa skal måles. Utviklingssettet i `samples/contracts/` er noe annet: der er fasiten åpen, og feilene er andre.
 
 ## Plan
 

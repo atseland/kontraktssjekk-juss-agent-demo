@@ -7,7 +7,7 @@ Kontrakter å bygge og teste pipelinen på, med en fasit som alle kan se. Settet
 | `scenarier.yaml` | Hva hver kontrakt skal handle om, og postene som er plantet i den. Dette er kilden. |
 | `<id>.docx` / `<id>.pdf` | Kontrakten, slik `parse/` får den. |
 | `<id>.md` | Den samme kontrakten i Markdown, for lesing og diff. |
-| `fasit.yaml` | Én post per plantet feil, lokkedue eller grensetilfelle, med punktnummer og et ordrett utdrag. Formatet er det samme som i eval-fasiten (`docs/eval-kontrakter.md`). |
+| `fasit.yaml` | Én post per plantet feil, lokkedue eller grensetilfelle, med punktnummer og et ordrett utdrag. Formatet er det samme som i eval-fasiten. |
 | `rapport.md` | Resultatet av en uavhengig kontroll: en egen codex-kjøring som ikke så fasiten, har lest kontraktene. |
 
 ## Kontraktene

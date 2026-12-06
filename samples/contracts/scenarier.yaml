@@ -1,6 +1,6 @@
 # Utviklingssett: syntetiske kontrakter med åpen fasit.
 # Generert av scripts/generer-kontrakter (codex exec). Agentene som bygger pipelinen, kan se alt her.
-# Feilene er med vilje andre enn i eval-settet (docs/eval-kontrakter.md), så fasiten der ikke lekker.
+# Feilene er med vilje andre enn i eval-settet, så fasiten der ikke lekker.
 #
 # Per post:
 #   forventet: funn | ingen_funn (lokkedue) | eskalering (grensetilfelle) | utenfor_omfang
