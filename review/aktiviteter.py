@@ -177,11 +177,19 @@ def parse_kontrakt(avh: Avhengigheter, steg: Steg) -> Resultat:
     sti = _fil(steg.data["fil_ref"])
     if not sti.is_file():
         raise ApplicationError(f"Fant ikke fila {sti}", type="UgyldigInndata", non_retryable=True)
-    kontrakt = avh.parser.parse(sti.read_bytes(), sti.name)
+    kontrakt = med_kontrakt_id(avh.parser.parse(sti.read_bytes(), sti.name), steg.kjoring_id)
     data = _dump(kontrakt)
     avh.lager.lagre_kontrakt(data)
     klausuler = [{"id": k.id, "nummer": k.nummer, "analyser": skal_analyseres(k)} for k in kontrakt.klausuler or []]
     return Resultat({"kontrakt_id": kontrakt.id, "klausuler": klausuler, "budsjett_usd": avh.budsjett_usd}, data)
+
+
+def med_kontrakt_id(kontrakt: Any, ny_id: str) -> Any:
+    """Kontrakten får kjøringens ID (én kontrakt per kjøring). Da har Kjoring.kontrakt_id en gyldig
+    verdi fra første øyeblikk, også før parsingen er ferdig eller når den feiler. KlausulId følger med."""
+    gammel = kontrakt.id
+    klausuler = [k.model_copy(update={"id": ny_id + k.id[len(gammel):]}) for k in kontrakt.klausuler or []]
+    return kontrakt.model_copy(update={"id": ny_id, "klausuler": klausuler})
 
 
 def skal_analyseres(klausul: Any) -> bool:

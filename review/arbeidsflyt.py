@@ -55,6 +55,8 @@ class GjennomgangWorkflow:
     @workflow.run
     async def run(self, inp: GjennomgangInput) -> dict:
         self._k["id"] = inp.kjoring_id
+        # Kontrakten får samme ID som kjøringen (parse_kontrakt setter den), så Kjoring er gyldig fra start.
+        self._k["kontrakt_id"] = inp.kjoring_id
         self._k["startet"] = workflow.now().isoformat()
         self._kjoring_id = inp.kjoring_id
         try:
