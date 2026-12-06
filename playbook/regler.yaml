@@ -1,0 +1,64 @@
+# FORSLAG TIL EIERENS PLAYBOOK, laget av en agent. Dette er IKKE byråets faktiske standpunkter.
+# Reglene viser formatet (docs/kontrakter.md §7) og er eksempler på standpunkter som er
+# strengere enn lovens minimum. Eieren eller en jurist i byrået må gå gjennom og erstatte dem.
+#
+# Hver regel har enten en maskinell `betingelse` (sjekkes i verify/ og gir Regelbrudd med
+# regel_id P-…) eller en `instruksjon` i fritekst (vurderes av Jev i decision/).
+# `betingelse` sier hva som skal holde. Mangler feltet i faktaene, gir regelen ikke brudd.
+# `felt` må finnes i Fakta-klassen for begrepet i ontology/kontraktsjuss.linkml.yaml.
+
+- id: P-DM-01
+  begrep: kj:Dagmulkt
+  beskrivelse: "Dagmulkt skal være minst 1 promille av samla vederlag per dag, også når avtalen omfatter rett til grunn (loven tillater 0,75 promille da)."
+  alvorlighet: middels
+  betingelse: {felt: sats_promille, operator: ">=", verdi: 1}
+  forankret_i: LOV-1997-06-13-43/§18/2
+
+- id: P-GA-01
+  begrep: kj:Garanti
+  beskrivelse: "Garantien før og ved overtakelse skal dekke minst 10 % av vederlaget, også når avtalen omfatter rett til grunn (loven tillater 3 % da)."
+  alvorlighet: hoy
+  betingelse: {felt: prosent_for_overtakelse, operator: ">=", verdi: 10}
+  forankret_i: LOV-1997-06-13-43/§12/4
+
+- id: P-GA-02
+  begrep: kj:Garanti
+  beskrivelse: "Garantien skal være en selvskyldnergaranti fra bank eller forsikringsselskap. Depositum hos entreprenøren eller morselskapsgaranti godtas ikke."
+  alvorlighet: hoy
+  instruksjon: "Avvik hvis klausulen åpner for annen garantiform enn selvskyldnergaranti fra et finansforetak, eller lar entreprenøren velge garantiform."
+  forankret_i: LOV-1997-06-13-43/§12/8
+
+- id: P-FO-01
+  begrep: kj:Forskudd
+  beskrivelse: "Alt forskudd og alle avdrag før overtakelse skal være sikret med selvskyldnergaranti, også når verdien av utført arbeid dekker det som er betalt."
+  alvorlighet: middels
+  instruksjon: "Avvik hvis klausulen krever forskudd eller avdrag før overtakelse uten at entreprenøren stiller selvskyldnergaranti for det som betales."
+  forankret_i: LOV-1997-06-13-43/§47/3
+
+- id: P-MA-01
+  begrep: kj:Mangel
+  beskrivelse: "Reklamasjon skal ikke ha formkrav. Klausuler som krever skriftlig reklamasjon for at den skal gjelde, skal endres."
+  alvorlighet: lav
+  betingelse: {felt: krever_skriftlig_reklamasjon, operator: "==", verdi: false}
+  forankret_i: LOV-1997-06-13-43/§30/1
+
+- id: P-PO-01
+  begrep: kj:Prisoverslag
+  beskrivelse: "Et prisoverslag skal ha en avtalt grense for overskridelse på høyst 10 %."
+  alvorlighet: middels
+  betingelse: {felt: maks_overskridelse_prosent, operator: "<=", verdi: 10}
+  forankret_i: LOV-1997-06-13-43/§41/3
+
+- id: P-AV-01
+  begrep: kj:Avbestilling
+  beskrivelse: "Avbestillingsgebyr (normalskadebot) skal ikke overstige 2 % av vederlaget."
+  alvorlighet: middels
+  betingelse: {felt: gebyr_prosent, operator: "<=", verdi: 2}
+  forankret_i: LOV-1997-06-13-43/§54/1
+
+- id: P-PS-01
+  begrep: kj:Prisstigning
+  beskrivelse: "Indeksregulering godtas bare med navngitt indeks, fast startmåned og et tak på samlet prisstigning."
+  alvorlighet: lav
+  instruksjon: "Avvik hvis klausulen gir entreprenøren rett til prisstigning uten å navngi indeksen, uten fast startmåned eller uten et tak på samlet tillegg."
+  forankret_i: LOV-1997-06-13-43/§41/6
