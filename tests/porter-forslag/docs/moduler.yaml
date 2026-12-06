@@ -9,7 +9,7 @@ moduler:
   web:       {type: kode, sprak: ts, kan_kalle: [assistant, api]}
   assistant: {type: kode, sprak: ts, kan_kalle: [api, codex]}
   api:       {type: kode, sprak: py, kan_kalle: [review, retrieval, verify, schema, pg]}
-  review:    {type: kode, sprak: py, kan_kalle: [parse, retrieval, decision, llm, verify, output, temporal, langfuse]}
+  review:    {type: kode, sprak: py, kan_kalle: [parse, retrieval, decision, llm, verify, output, schema, playbook, temporal, langfuse, pg]}
   parse:     {type: kode, sprak: py, kan_kalle: [schema]}
   retrieval: {type: kode, sprak: py, kan_kalle: [schema, os, neo, pg, emb]}
   decision:  {type: kode, sprak: py, kan_kalle: [schema, playbook, jev, langfuse]}
