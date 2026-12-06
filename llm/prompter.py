@@ -7,7 +7,7 @@ Docs (§9) sier at promptene skal versjoneres i Langfuse; inntil videre står de
 from __future__ import annotations
 
 PROMPTVERSJONER = {
-    "fakta": "fakta-2",
+    "fakta": "fakta-3",
     "skriv": "skriv-2",
     "eskaler": "eskaler-1",
 }
@@ -24,7 +24,7 @@ Du får klausulen og hvilket begrep faktaene gjelder. Svar bare ved å kalle ver
 Regler:
 - Fyll bare ut et felt når klausulen selv sier det. Står det ikke i klausulen, skal feltet være null.
 - Ikke gjett, ikke bruk det loven sier, og ikke regn om (et kronebeløp er ikke en promillesats).
-- Oppgir klausulen både en sats og et kronebeløp (f.eks. «1 promille, som utgjør 210 kr per dag»), fyll ut
+- Oppgir klausulen både en sats og et kronebeløp (f.eks. «et forskudd på 10 %, det vil si 380 000 kr»), fyll ut
   begge feltene. Det er ikke å regne om; begge står i klausulen.
 - Tall skrives som tall: «1 promille» gir 1, «10 %» gir 10, «fem år» gir 5.
 - Ja/nei-felt er true eller false bare når klausulen tar stilling til spørsmålet. Ellers null.
