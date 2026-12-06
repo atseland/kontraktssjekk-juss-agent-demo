@@ -11,6 +11,8 @@ lovbrudd(brudd)       # R-…: review/ gir STRIDER_MOT_LOV
 playbookbrudd(brudd)  # P-…: review/ gir AVVIK_PLAYBOOK
 ```
 
+`lag_drifts_verifier(ledd)` (`drift.py`) lager den ekte verifieren med `decision.JevKlient`. Den finnes for `api/` (`POST /verifiser`), som ikke kan kalle `decision/` selv. Forslag fra agenten som bygde `api/`.
+
 ## Kildekontroll (`kildekontroll.py`, `normalisering.py`)
 
 - `ordrett`: sitatet er en delstreng av `ledd.tekst` etter normalisering: NFKC, små bokstaver, ett mellomrom, uten anførselstegn, alle bindestreker og tankestreker som `-`, uten mellomrom foran skilletegn (Lovdata-uttrekket har «§§ 10 og 11 ,»), og uten skilletegn i start og slutt av sitatet. Utelatelser («…», «[…]») inne i sitatet støttes ikke og gir uverifisert.
