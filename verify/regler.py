@@ -102,7 +102,10 @@ def _dm_del_av_vederlag(f: Les):
 
 
 def _dm_fast_under_g(f: Les):
+    # Beløpet per dag er enten oppgitt i kroner, eller satsen av det samla vederlaget når begge er kjent.
     b = f("fast_belop_kr")
+    if b is None and f("grunnlag") == "samla_vederlag" and f("sats_promille") is not None and f("vederlag_kr"):
+        b = f("sats_promille") / 1000 * f("vederlag_kr")
     return Treff() if b is not None and b < 0.005 * GRUNNBELOP.kr else None
 
 

@@ -29,6 +29,10 @@ TILFELLER = [
      {"sats_promille": 1.0, "grunnlag": "samla_vederlag", "omfatter_rett_til_grunn": False},
      {"grunnlag": "del_av_vederlag"}),
     ("R-DM-03", "kj:Dagmulkt", {"fast_belop_kr": 500.0}, {"fast_belop_kr": 1000.0}, {}),
+    # Satsen av samla vederlag gir beløpet per dag når vederlaget er kjent.
+    ("R-DM-03", "kj:Dagmulkt", {"sats_promille": 1.0, "grunnlag": "samla_vederlag", "vederlag_kr": 200_000},
+     {"sats_promille": 1.0, "grunnlag": "samla_vederlag", "vederlag_kr": 1_000_000},
+     {"sats_promille": 1.0, "grunnlag": "samla_vederlag"}),
     ("R-DM-04", "kj:Dagmulkt", {"fast_belop_kr": 3000.0, "vederlag_kr": 5_000_000},
      {"fast_belop_kr": 5000.0, "vederlag_kr": 5_000_000}, {"fast_belop_kr": 3000.0}),
     ("R-DM-05", "kj:Dagmulkt", {"maks_dager": 60}, {"maks_dager": 100}, {}),
