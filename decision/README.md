@@ -22,7 +22,7 @@ k.teller.sum_usd                # kostnad fra x-opper-cost, cachetreff teller 0
 k.teller.generasjons_ider       # x-generation-id per kall
 ```
 
-- **Spørsmålene:** `klassifiser` stiller ett predicate per begrep med etikett, alias og lov. `velg_ledd` stiller ett per unikt kandidatledd. `vurder` er ett choice over de fire `Vurdering`-verdiene, og playbookreglene står i beskrivelsen av `AVVIK_PLAYBOOK`, fordi regler i selve instruksjonen ga AVVIK også når regelen var oppfylt. I `stotter` står påstanden i instruksjonen, så `input` er bare leddet. `regulerer` sender hele kontrakten (U1 er ca. 7 400 tokens, $0.0003).
+- **Spørsmålene:** `klassifiser` stiller ett predicate per begrep med etikett, alias og lov. `velg_ledd` stiller ett per unikt kandidatledd. `vurder` er ett choice over de fire `Vurdering`-verdiene, og playbookreglene står i beskrivelsen av `AVVIK_PLAYBOOK` (avvik fra oppdraget, som sa instruksjonen). I røyktesten ga regler i instruksjonen AVVIK 0,27–0,53 uansett om regelen var brutt; i beskrivelsen skilte Jev litt (brutt 0,13–0,25, oppfylt 0,07–0,10), men AVVIK vant aldri. Regler som kan sjekkes maskinelt, hører hjemme i `verify/`. I `stotter` står påstanden i instruksjonen, så `input` er bare leddet. `regulerer` sender hele kontrakten (U1 er ca. 7 400 tokens, $0.0003).
 - **Uten noe å spørre om:** tom kandidatliste eller kontrakt uten klausuler gir `avsta` uten kall.
 - **Feil:** HTTP-feil kastes videre, så Temporal kan prøve på nytt. Et spørsmål uten svar regnes som `refusal`.
 - **Cache:** nøkkelen er `(modell, sha256 av forespørselen)`. Standard er i minnet; Postgres kobles til ved å implementere `SvarCache` og gi den med `JevKlient(cache=…)`. Er `budsjett.cache` av, caches ingenting.

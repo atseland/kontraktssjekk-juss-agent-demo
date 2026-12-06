@@ -94,7 +94,7 @@ class JevKlient:
         """Ett predicate per begrep i ontologien. valgt = BegrepId-ene klausulen gjelder."""
         nr = _klausulmerke(klausul)
         sporsmal = [{"type": "predicate", "name": b.id,
-                     "instructions": f"Regulerer klausulen [{nr}] begrepet {_begrepstekst(b)} "
+                     "instructions": f"Regulerer klausulen [{nr}] begrepet {_begrepstekst(b)}? "
                                      "Svar ja bare hvis klausulen selv fastsetter vilkår om dette, "
                                      "ikke hvis den bare nevner det i forbifarten."}
                     for b in self.begreper]
@@ -122,8 +122,9 @@ class JevKlient:
     def vurder(self, klausul: Klausul, ledd: list[Ledd], regler: list[Playbookregel]) -> Beslutning:
         """Choice over de fire Vurdering-verdiene. Input er bare klausul og lovledd.
 
-        Playbookreglene står i beskrivelsen av AVVIK_PLAYBOOK, med vilkåret «bryter». Røyktesten
-        viste at regler i selve instruksjonen trakk mot AVVIK_PLAYBOOK også når regelen var oppfylt.
+        Playbookreglene står i beskrivelsen av AVVIK_PLAYBOOK, med vilkåret «bryter». I røyktesten ga
+        regler i instruksjonen AVVIK ≈ 0,3–0,5 enten regelen var brutt eller ikke; i beskrivelsen skilte
+        Jev litt (brutt 0,13–0,25, oppfylt 0,07–0,10). Jev håndhever ikke playbookregler pålitelig.
         """
         nr = _klausulmerke(klausul)
         kilde = Kildetekst.fra_klausul(klausul)
@@ -161,7 +162,7 @@ class JevKlient:
         for k in klausuler[1:]:
             kilde = kilde + Kildetekst.fra_klausul(k)
         sporsmal = [{"type": "predicate", "name": "regulerer",
-                     "instructions": f"Regulerer kontrakten begrepet {_begrepstekst(begrep)}"}]
+                     "instructions": f"Regulerer kontrakten begrepet {_begrepstekst(begrep)}?"}]
         return self._beslutt("REGULERER_BEGREP", kilde, sporsmal)
 
     # --- intern -----------------------------------------------------------------------
