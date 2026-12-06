@@ -39,7 +39,7 @@ from .modeller import (
     Verifisering,
     Verifiseringsforesporsel,
 )
-from .sok import K_MAKS, K_STANDARD, OpenSearchBm25Sok, Sokemotor
+from .sok import K_MAKS, K_STANDARD, RetrievalSok, Sokemotor
 
 log = logging.getLogger("api")
 
@@ -76,7 +76,7 @@ class Avhengigheter:
         if self.leddkilde is None:
             self.leddkilde = PostgresLeddkilde(self.db)
         if self.sokemotor is None:
-            self.sokemotor = OpenSearchBm25Sok(t["opensearch_url"], self.leddkilde)
+            self.sokemotor = RetrievalSok()
         return self
 
 

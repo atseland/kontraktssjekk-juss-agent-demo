@@ -4,7 +4,6 @@ Alle svar valideres mot komponentskjemaene i contracts/api.openapi.yaml.
 """
 from __future__ import annotations
 
-import httpx
 import pytest
 from api_hjelp import (
     FUNN_1,
@@ -22,8 +21,7 @@ from api_hjelp import (
 from psycopg.types.json import Jsonb
 
 from api.arbeidsflyt import ArbeidsflytIkkeFunnet, ArbeidsflytUtilgjengelig
-from api.ledd import PostgresLeddkilde
-from api.sok import OpenSearchBm25Sok
+from api.sok import RetrievalSok
 from schema.python.kontrakt import Beslutning
 from verify import lag_verifier
 
@@ -242,30 +240,21 @@ def test_eval_siste(klient, sql):
     assert data["per_steg"] == [{"steg": "velg_ledd", "presisjon": 0.9, "dekning": 0.8}]
 
 
-# --- POST /sok (midlertidig BM25) ---------------------------------------------------------------
+# --- POST /sok (retrieval/) --------------------------------------------------------------------
 
-def test_sok(lag_klient, db_url):
-    sporringer = []
-
-    def opensearch(req: httpx.Request) -> httpx.Response:
-        import json
-        sporringer.append(json.loads(req.content))
-        return httpx.Response(200, json={"hits": {"hits": [
-            {"_source": {"id": LEDD_18_2}, "_score": 7.5},
-            {"_source": {"id": "LOV-1997-06-13-43/§77/1"}, "_score": 3.0},   # finnes ikke i Postgres
-        ]}})
-
-    from api.db import Database
-    leddkilde = PostgresLeddkilde(Database(db_url, max_size=1))
-    sok = OpenSearchBm25Sok("http://os.test", leddkilde, transport=httpx.MockTransport(opensearch))
-    klient = lag_klient(sokemotor=sok)
+def test_sok(lag_klient):
+    from retrieval import FalskSok
+    from schema.python.kontrakt import Kandidat as SKandidat
+    from schema.python.kontrakt import Ledd as SLedd
+    ledd = SLedd(id=LEDD_18_2, lov_id="LOV-1997-06-13-43", lov_kort="buofl", paragraf="18", ledd_nr=2,
+                 tekst="Dagmulkta skal ...", url="https://lovdata.no/lov/1997-06-13-43/§18", begreper=["kj:Dagmulkt"])
+    backend = FalskSok([SKandidat(ledd=ledd, kilder=["bm25", "knn"], score=0.7)])
+    klient = lag_klient(sokemotor=RetrievalSok(backend))
     svar = klient.post("/sok", json={"tekst": "dagmulkt", "lover": ["LOV-1997-06-13-43"], "k": 5})
     assert svar.status_code == 200, svar.text
     valider("Kandidat", svar.json(), liste=True)
-    assert [(k["ledd"]["id"], k["kilder"], k["score"]) for k in svar.json()] == [(LEDD_18_2, ["bm25"], 7.5)]
-    assert sporringer[0]["size"] == 5
-    assert sporringer[0]["query"]["bool"]["filter"][0]["bool"]["should"] == [
-        {"prefix": {"id": "LOV-1997-06-13-43/"}}]
+    assert [(k["ledd"]["id"], k["kilder"], k["score"]) for k in svar.json()] == [(LEDD_18_2, ["bm25", "knn"], 0.7)]
+    assert backend.kall == [("sok", ("dagmulkt", [], ["LOV-1997-06-13-43"], 5))]
 
 
 def test_sok_ugyldig_k(klient):

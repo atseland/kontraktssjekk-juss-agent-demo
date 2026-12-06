@@ -5,7 +5,7 @@ Forslag fra agenten som bygde `review/`. Ikke godkjent. Bygger på samme forslag
 **Endring** (`tests/porter-forslag/docs/moduler.yaml`):
 - `review.kan_kalle`: legg til `schema`, `playbook` og `pg`.
 
-`docs/modulkart.html` (`const deps`, linja `review: [...]`) må endres likt i samme godkjenning, ellers feiler G0 (`test_modulkartet_er_i_takt_med_fasiten`). Den er ikke endret nå, fordi G0 da ville feilet mot dagens `moduler.yaml`.
+`docs/modulkart.html` (`const deps`, linja `review: [...]`) må endres likt i samme godkjenning, ellers feiler G0 (`test_modulkartet_er_i_takt_med_fasiten`). Den er ikke endret nå, fordi G0 da ville feilet mot dagens `moduler.yaml`, og godkjenn-porter tar bare låste filer. Agenten endrer den rett etter godkjenningen.
 
 **Hvorfor:**
 - **schema:** Arbeidsflyten lagrer bare ID-er (docs §3), og aktivitetene leser Kontrakt, kandidater, fakta og utkast fra `steg_resultat`. For å gi dem videre til domenemodulene må `review/` gjenskape typene (`Klausul`, `Kandidat`, `FunnUtkast`, `Funn` …) fra JSON. De står i `schema/python/kontrakt.py`. Alle domenemodulene og `api/` har `schema`; det er bare `review/` som mangler.

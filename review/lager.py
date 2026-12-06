@@ -5,7 +5,7 @@ lese kjøringer og funn. `MinneLager` brukes i testene.
 
 AVVIK: `pg` står ikke i review sin kan_kalle i docs/moduler.yaml, men docs §3 sier at aktivitetene
 skriver steg_resultat. review bruker derfor psycopg direkte; forslaget om å legge pg til review står i
-docs/kontraktsendringer/002-review-avhengigheter.md.
+docs/kontraktsendringer/003-review-avhengigheter.md.
 
 Tillegg til lagring.yaml i kjoring (også i ingest/skjema.sql): klausuler, ferdige (fremdrift) og
 docx_ref (sti til .docx med kommentarer).

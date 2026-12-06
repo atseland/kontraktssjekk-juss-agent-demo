@@ -18,7 +18,6 @@ uv run pytest tests/review                             # hele workflowen med fak
 | `avhengigheter.py` | Domenemodulene aktivitetene bruker; settes av worker, kjor eller test |
 | `worker.py`, `kjor.py` | Prosessene |
 | `typer.py` | Typene fra `schema/` (midlertidig avvik, se under) |
-| `midlertidig_retriever.py` | BM25 i OpenSearch til `retrieval/` er ferdig |
 | `historikk/*.json` | Eksporterte workflow-historikker. G4 spiller dem av. |
 
 ## Slik virker det
@@ -57,11 +56,11 @@ Har kjøringen uverifiserte funn, blir den `venter_vurdering` (docx er da skreve
 
 ## Avvik og valg (agentens, ikke eierens)
 
-- **schema og pg:** `review` har ikke `schema` eller `pg` i `kan_kalle`. `typer.py` henter typene med `importlib`, og `lager.py` bruker psycopg. Forslag: [docs/kontraktsendringer/002](../docs/kontraktsendringer/002-review-avhengigheter.md).
+- **schema og pg:** `review` har ikke `schema` eller `pg` i `kan_kalle`. `typer.py` henter typene med `importlib`, og `lager.py` bruker psycopg. Forslag: [docs/kontraktsendringer/003](../docs/kontraktsendringer/003-review-avhengigheter.md).
 - **Ett funn per klausul:** `skriv_funn` og `verifiser_sitater` har nøkkel per klausul i kontrakten, så en klausul med flere begreper får én samlet vurdering, med begrepet til første regelbrudd (eller det sikreste begrepet).
 - **`vurder` med `avsta`** eskaleres som `eskaler`.
 - **`usikker` fra `eskaler` brukes ikke:** vurderingen fra Opus gjelder, også når den sier `usikker`. Funnet blir likevel `uverifisert` hvis sitatene ikke holder.
 - **`kontrakt_id` = `kjoring_id`:** `parse_kontrakt` gir kontrakten og klausul-ID-ene samme ULID som kjøringen, så `Kjoring` er gyldig fra første tilstand og én kontrakt hører til én kjøring.
 - **Signalet og `funn.status`:** `advokat_vurdering` skrives til Postgres først når alle uverifiserte funn er vurdert (siste `skriv_docx`). En kjøring uten uverifiserte funn er lukket med en gang. `api/` må derfor skrive `funn.status` selv og tåle at workflowen er avsluttet.
-- **Retriever:** `review.worker.lag_retriever` bruker en ferdig Retriever fra `retrieval/` hvis modulen eksporterer `lag_standard_retriever()` (eller `lag_ekte_retriever`), ellers den midlertidige BM25-varianten.
+- **Retriever:** `review.worker.lag_retriever` bruker `retrieval.lag_ekte_retriever()`.
 - Langfuse-sporing og Opper-økt per kjøring er ikke bygget.

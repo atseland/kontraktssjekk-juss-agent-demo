@@ -6,7 +6,7 @@ Forslag fra agenten som bygde `verify/` og `playbook/`. Ikke godkjent.
 - `verify.kan_kalle`: legg til `playbook`.
 - `playbook.kan_kalle`: legg til `schema`.
 
-`docs/modulkart.html` (`const deps`) må endres likt i samme godkjenning, ellers feiler G0 (`test_modulkartet_er_i_takt_med_fasiten`). Den er ikke endret nå, fordi G0 da ville feilet mot dagens `moduler.yaml`.
+`docs/modulkart.html` (`const deps`) må endres likt i samme godkjenning, ellers feiler G0 (`test_modulkartet_er_i_takt_med_fasiten`). Den er ikke endret nå, fordi G0 da ville feilet mot dagens `moduler.yaml`, og godkjenn-porter tar bare låste filer. Agenten endrer den rett etter godkjenningen.
 
 **Hvorfor:**
 - Oppgaven og `docs/kontrakter.md` §7 sier at maskinelle playbook-betingelser sjekkes i `verify/`. Da må `verify/` lese playbooken. `lag_verifier(beslutning, ledd)` kan ikke ta playbooken som parameter, fordi G11 sjekker parameterlisten.

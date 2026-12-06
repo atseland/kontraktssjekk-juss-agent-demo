@@ -20,7 +20,7 @@ Innstillingene leses fra `config/` (`tjenester.postgres_url`, `temporal_*`, `ope
 | `arbeidsflyt.py` | `Arbeidsflyt`: start `GjennomgangWorkflow`, query `status`, signal `advokat_vurdering`. `FalskArbeidsflyt` for tester |
 | `lagring.py` | SQL for kjøringer, funn, kontrakter, docx-referanse og eval |
 | `ledd.py` | `Leddkilde`: ledd med nabo-ledd og henvisninger fra Postgres |
-| `sok.py` | `Sokemotor`: **midlertidig** BM25 mot OpenSearch, til `retrieval/` er klar |
+| `sok.py` | `Sokemotor`: hybridsøket i `retrieval/` |
 
 ## Oppførsel som ikke står i kontrakten
 

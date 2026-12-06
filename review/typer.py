@@ -3,7 +3,7 @@
 AVVIK, midlertidig: `schema` står ikke i review sin kan_kalle i docs/moduler.yaml, så port G0
 stopper `from schema.python.kontrakt import …` i review/. review må likevel gjenskape typene fra
 steg_resultat for å gi dem videre til domenemodulene. Forslaget i
-docs/kontraktsendringer/002-review-avhengigheter.md legger schema (og pg) til review.
+docs/kontraktsendringer/003-review-avhengigheter.md legger schema (og pg) til review.
 Når det er godkjent, byttes importlib-linja ut med en vanlig import. Dette er det eneste
 stedet review henter schema.
 """

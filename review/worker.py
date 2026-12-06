@@ -22,18 +22,10 @@ MAKS_AKTIVITETER = 16
 
 
 def lag_retriever(lager: PgLager):
-    """Den ekte Retrieveren fra retrieval/ hvis den finnes, ellers den midlertidige BM25-varianten."""
-    import retrieval
+    """Den ekte Retrieveren fra retrieval/ (begrep + hybridsøk + graf → rerank)."""
+    from retrieval import lag_ekte_retriever
 
-    for navn in ("lag_standard_retriever", "lag_ekte_retriever", "standard_retriever"):
-        fabrikk = getattr(retrieval, navn, None)
-        if callable(fabrikk):
-            log.info("Bruker retrieval.%s()", navn)
-            return fabrikk()
-    from review.midlertidig_retriever import MidlertidigBM25Retriever
-
-    log.warning("retrieval/ har ingen ferdig Retriever: bruker MIDLERTIDIG BM25-retriever (uten kNN, graf og rerank)")
-    return MidlertidigBM25Retriever(innstillinger()["tjenester"]["opensearch_url"], lager)
+    return lag_ekte_retriever()
 
 
 def lag_ekte_avhengigheter(lager: PgLager) -> Avhengigheter:
