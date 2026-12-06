@@ -1,6 +1,7 @@
 """verify/: kildekontroll av lovsitater og regelsjekk av fakta. Se verify/README.md."""
 from __future__ import annotations
 
+from .drift import lag_drifts_verifier
 from .kildekontroll import FalskVerifier, Kildekontroll, lag_verifier
 from .normalisering import normaliser, ordrett
 from .regler import LOVREGLER, lovbrudd, playbookbrudd, sjekk_lovregler, sjekk_playbook
@@ -26,6 +27,7 @@ __all__ = [
     "LOVREGLER",
     "FalskVerifier",
     "Kildekontroll",
+    "lag_drifts_verifier",
     "lag_verifier",
     "lovbrudd",
     "normaliser",
