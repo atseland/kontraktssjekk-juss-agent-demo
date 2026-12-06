@@ -1,0 +1,20 @@
+# Leveranser som er meldt ferdige. LÅST.
+# Når en leveranse står her, er manglende modul, eksport, fil eller opptak en vanlig feil
+# i porttestene, ikke xfail. Agenter foreslår tillegg i tests/porter-forslag/tests/porter/implementert.yaml.
+#
+# Gyldige nøkler:
+#   moduler: api, review, parse, retrieval, decision, llm, verify, output, ingest, schema
+#   stier:   web/src/kontrakt/api.ts, web/src/kontrakt/samtale.ts, assistant/verktoy.json,
+#            assistant/package.json, assistant/test/opptak, review/historikk,
+#            schema/python/kontrakt.py, schema/python/fakta.py, schema/ts/kontrakt.ts,
+#            schema/jsonschema/kontrakt.schema.json, schema/shacl/kontrakt.shacl.ttl,
+#            ontology/kontraktsjuss.linkml.yaml, ingest/skjema.sql
+leveranser:
+  - schema
+  - schema/python/kontrakt.py
+  - schema/python/fakta.py
+  - schema/ts/kontrakt.ts
+  - schema/jsonschema/kontrakt.schema.json
+  - schema/shacl/kontrakt.shacl.ttl
+  - ontology/kontraktsjuss.linkml.yaml
+  - retrieval
