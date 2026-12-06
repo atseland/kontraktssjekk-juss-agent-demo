@@ -4,14 +4,12 @@
   kilder/original/<id>.<ext>   nedlastet fil (ikke i git)
   kilder/tekst/<id>.txt        tekstuttrekk (ikke i git)
   kilder/lov/<id>.txt          lovtekst fra Lovdatas åpne datasett, ett ledd per linje:
-                               «§ 18 (2) Dersom ikkje høgare mulkt …» (ikke i git)
+                               «§ 18 (2) Dersom ikkje høgare mulkt …» (ikke i git).
+                               Parseren er ingest.lovdata.lovtekst; arkivet caches i .data/lovdata/.
 
 Filer som finnes fra før, lastes ikke ned på nytt. Kilder uten URL må legges i
 kilder/original/ for hånd. Kjør: uv run scripts/hent-kilder
 """
-import html
-import io
-import re
 import shutil
 import subprocess
 import sys
@@ -22,6 +20,9 @@ from pathlib import Path
 import yaml
 
 ROT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROT))  # scripts/ er ikke en modul; lovparseren eies av ingest/
+from ingest.lovdata import ARKIV_URL, hent_arkiv, lovtekst
+
 KILDER = ROT / "kilder"
 ORIGINAL, TEKST, LOV = KILDER / "original", KILDER / "tekst", KILDER / "lov"
 AGENT = "Mozilla/5.0 (kontraktssjekk-poc)"
@@ -55,31 +56,6 @@ def tekst_fra(fil: Path) -> str:
     return fil.read_text(encoding="utf-8", errors="replace")
 
 
-def ren(xml: str) -> str:
-    return html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", xml))).strip()
-
-
-def lovtekst(xml: str) -> str:
-    """Én linje per ledd. Bokstavpunkter blir med i leddet de står i."""
-    ut = []
-    for art in re.finditer(r'<article class="legalArticle"[^>]*data-name="§([^"]+)"[^>]*>(.*?)(?=<article class="legalArticle"|</main>|\Z)',
-                           xml, re.S):
-        nr, kropp = art.group(1), art.group(2)
-        tittel = re.search(r'<span class="legalArticleTitle">(.*?)</span>', kropp)
-        ut.append(f"\n§ {nr}. {ren(tittel.group(1)) if tittel else ''}")
-        # Toppnivå-ledd har id …-paragraf-N-ledd-M (uten -punkt-). Et ledd går fram til neste
-        # toppnivå-ledd; bokstavpunktene inni får bokstaven sin fra data-name.
-        kropp = re.sub(r'<li data-name="([^"]+)"[^>]*>', r" \1 ", kropp)
-        # buofl bruker legalP …-ledd-M; hvtjl bruker nummererte ledd numberedLegalP …-nummer-M med «(M)» i teksten.
-        starter = list(re.finditer(r'<article class="(?:legalP|numberedLegalP)"[^>]* id="[^"]*-paragraf-\d+-(?:ledd|nummer)-(\d+)">(?:\(\d+\) )?', kropp))
-        for i, m in enumerate(starter):
-            slutt = starter[i + 1].start() if i + 1 < len(starter) else len(kropp)
-            tekst = ren(kropp[m.end():slutt])
-            tekst = re.split(r" (?:Endra|Endret|Tilføyd|Føyd til|Oppheva|Opphevet) (?:med|ved) lov| Kapittel [IVXL]+\.", tekst)[0]
-            ut.append(f"§ {nr} ({m.group(1)}) {tekst}")
-    return "\n".join(ut).strip() + "\n"
-
-
 def main():
     oppsett = yaml.safe_load((KILDER / "kilder.yaml").read_text(encoding="utf-8"))
     for d in (ORIGINAL, TEKST, LOV):
@@ -91,8 +67,10 @@ def main():
         if mal.exists():
             continue
         if arkiv is None:
-            print("Henter lovdata (gjeldende lover) …")
-            arkiv = tarfile.open(fileobj=io.BytesIO(last_ned(lov["url"])), mode="r:bz2")
+            if lov["url"] != ARKIV_URL:
+                sys.exit(f"Ukjent lovarkiv {lov['url']}; ingest/lovdata.py henter {ARKIV_URL}")
+            print("Henter lovdata (gjeldende lover, cache i .data/lovdata/) …")
+            arkiv = tarfile.open(hent_arkiv(), mode="r:bz2")
         xml = arkiv.extractfile(lov["fil_i_arkiv"]).read().decode("utf-8")
         (LOV / f"{lov['id']}.xml").write_text(xml, encoding="utf-8")
         mal.write_text(lovtekst(xml), encoding="utf-8")
