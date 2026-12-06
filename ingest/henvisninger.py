@@ -67,13 +67,17 @@ def _paragrafer(liste: str, finnes: set[str]) -> list[str]:
     """«10 og 11» → [10, 11]; «42 til 44» → [42, 43, 44]. «13-16» er et intervall bare når
     loven ikke har en paragraf som heter 13-16 (avtaleloven bruker bindestrek for intervall)."""
     ut: list[str] = []
-    for d in (x.strip() for x in re.split(r"\s*(?:,|og|eller)\s*", liste)):
-        m = re.fullmatch(r"(\d+)\s*(?:til|–|-)\s*(\d+)", d)
-        intervall_mulig = not any("-" in p for p in finnes)
-        if m and intervall_mulig and d not in finnes and int(m.group(1)) < int(m.group(2)):
-            ut += [str(n) for n in range(int(m.group(1)), int(m.group(2)) + 1)]
-        elif (m2 := re.fullmatch(rf"({_PAR})\s*(?:til|–)\s*({_PAR})", d)):
-            ut += [m2.group(1), m2.group(2)]
+    bindestrek_er_intervall = not any("-" in p for p in finnes)
+    for d in (x.strip() for x in re.split(r"\s*\b(?:,|og|eller)\b\s*|\s*,\s*", liste)):
+        if (m := re.fullmatch(r"(\d+)\s*(til|–|-)\s*(\d+)", d)) and (
+                m.group(2) != "-" or (bindestrek_er_intervall and d not in finnes)):
+            a, b = int(m.group(1)), int(m.group(3))
+            ut += [str(n) for n in range(a, b + 1)] if a < b else [m.group(1), m.group(3)]
+        elif m := re.fullmatch(r"(\d+)-(\d+)\s*(?:til|–)\s*(\d+)-(\d+)", d):  # «4-1 til 4-3»
+            k1, a, k2, b = (int(x) for x in m.groups())
+            ut += [f"{k1}-{n}" for n in range(a, b + 1)] if k1 == k2 and a < b else [f"{k1}-{a}", f"{k2}-{b}"]
+        elif m := re.fullmatch(rf"({_PAR})\s*(?:til|–)\s*({_PAR})", d):
+            ut += [m.group(1), m.group(2)]
         elif d:
             ut.append(d)
     return ut

@@ -1,8 +1,12 @@
-.PHONY: test-porter schema
+.PHONY: test-porter schema ingest
 
 ## Kjør porttestene (samme som git-hookene)
 test-porter:
 	@.githooks/kjor-porter
+
+## Last lovene inn i Postgres, OpenSearch og Neo4j (idempotent; tjenestene må kjøre)
+ingest:
+	@uv run --quiet python -m ingest
 
 ## Generer typene i schema/ fra contracts/schema.linkml.yaml og ontology/
 schema:

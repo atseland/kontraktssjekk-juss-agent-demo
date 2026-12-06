@@ -76,3 +76,22 @@ def test_henvisninger():
     h, utenfor = finn_henvisninger("LOV-1997-06-13-43", "1", 1,
                                    "jf. avhendingslova § 4-19 og lov 13. mai 1988 nr. 27 om kjøp § 74 første ledd", pi)
     assert [x.til for x in h] == ["LOV-1992-07-03-93/§4-19"] and utenfor == 1
+
+
+def test_konstantene_har_belegg_i_lovteksten(ledd):
+    from ingest.konstanter import kontroller
+    kontroller({i: x.tekst for i, x in ledd.items()})
+
+
+def test_begrep_ledd_fra_ontologi_og_manuell_tabell(ledd):
+    from collections import defaultdict
+
+    from ingest.begreper import begrep_ledd, les_begreper
+    ledd_i = defaultdict(list)
+    for x in ledd.values():
+        ledd_i[(x.lov_id, x.paragraf)].append(x.ledd_nr)
+    par = {(b, i) for b, i, _ in begrep_ledd(les_begreper(), ledd_i)}
+    assert ("kj:Dagmulkt", "LOV-1997-06-13-43/§18/2") in par
+    assert ("kj:Prisstigning", "LOV-1997-06-13-43/§41/6") in par
+    assert ("kj:Prisstigning", "LOV-1997-06-13-43/§41/3") not in par
+    assert ("kj:Mangel", "LOV-1997-06-13-43/§28/1") in par   # bare i den manuelle tabellen (§§ 25–33)
