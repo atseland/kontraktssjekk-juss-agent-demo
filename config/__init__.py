@@ -56,7 +56,7 @@ def opper_nokkel() -> str:
     if nokkel := os.environ.get(oppsett["miljovariabel"]):
         return nokkel
     r = subprocess.run(["security", "find-generic-password", "-s", oppsett["keychain_tjeneste"], "-w"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, check=False)
     if r.returncode or not r.stdout.strip():
         raise RuntimeError(f"Fant ikke Opper-nøkkelen: sett {oppsett['miljovariabel']} eller legg den i "
                            f"nøkkelringen (tjeneste {oppsett['keychain_tjeneste']}).")
