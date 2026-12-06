@@ -1,0 +1,356 @@
+#!/usr/bin/env python3
+"""Genererer syntetiske kontrakter med codex exec, ut fra en scenariofil.
+
+  uv run scripts/generer-kontrakter                       # alle i samples/contracts/scenarier.yaml
+  uv run scripts/generer-kontrakter --bare U1-ferdighus-egen-tomt
+  uv run scripts/generer-kontrakter --scenarier <fil> --ut <mappe>
+
+For hver kontrakt:
+  1. codex exec skriver kontrakten i Markdown, med de plantede postene, og oppgir hvor hver
+     post står (punktnummer og et ordrett utdrag).
+  2. Skriptet sjekker at utdragene finnes i teksten, og at det ikke er kopiert lange tekstbiter
+     fra kilder med opphavsrett (kilder/kilder.yaml).
+  3. pandoc lager .docx; LibreOffice lager .pdf når formatet er pdf.
+  4. En ny codex exec som ikke ser fasiten, leser kontrakten og lovteksten og lister det den mener
+     strider mot loven. Det sammenlignes med fasiten i rapport.md.
+
+Utdata i --ut: <id>.md, <id>.docx|.pdf, fasit.yaml, rapport.md. Mellomfiler i --ut/.arbeid/.
+Krever: codex (innlogget), pandoc, LibreOffice, og `uv run scripts/hent-kilder` først.
+"""
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import threading
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import yaml
+
+ROT = Path(__file__).resolve().parent.parent
+KILDER = ROT / "kilder"
+SOFFICE_LAS = threading.Lock()
+MODELL = "gpt-6.2-sol"
+SOFFICE = shutil.which("soffice") or "/Applications/LibreOffice.app/Contents/MacOS/soffice"
+VERNET = {"standard-norge", "opphavsrett"}
+MAKS_LIKE_ORD = 20   # så mange ord på rad som er like en vernet kilde, regnes som kopiering
+
+LOVER = {"buofl": "LOV-1997-06-13-43", "hvtjl": "LOV-1989-06-16-63"}
+
+
+# ---------- prompter ----------
+
+def skriveprompt(k: dict, felles: dict, kilder: dict) -> str:
+    poster = []
+    for i, p in enumerate(k["poster"], 1):
+        hva = {"funn": "PLANTET FEIL (skal være i strid med loven slik beskrevet)",
+               "ingen_funn": "LOKKEDUE (lovlig klausul som ser mistenkelig ut; skriv den lovlig)",
+               "eskalering": "GRENSETILFELLE (skal være genuint uklart, ikke tydelig lovlig eller ulovlig)",
+               "utenfor_omfang": "HELE KONTRAKTEN"}[p["forventet"]]
+        sted = f" Plassering: {p['plassering']}." if p.get("plassering") else ""
+        poster.append(f"{i}. {hva}: {p['tekst'].strip()}{sted}")
+    kildeliste = "\n".join(
+        f"- kilder/tekst/{kid}.txt: {kilder[kid]['navn']} (lisens: {kilder[kid]['lisens']})" for kid in k.get("kilder", []))
+    form = {
+        "byggblankett": ("Form som en utfylt standardblankett: en standarddel med nummererte punkter og "
+                         "utfylte felt (parter, eiendom, pris, frister, avkryssede alternativer), og til slutt "
+                         "et punkt «Særlige bestemmelser / tilleggsvilkår» med entreprenørens egne vilkår. "
+                         "Noen tilleggsvilkår skal endre punkter i standarddelen («Punkt X gjelder ikke …»)."),
+        "fritekst": "Form som en kontrakt entreprenøren har skrevet selv, med nummererte punkter.",
+    }[k.get("form", "fritekst")]
+    return f"""Du skal skrive en syntetisk, realistisk norsk forbrukerkontrakt til testdata for et system som
+gjennomgår kontrakter etter bustadoppføringslova. Ikke endre noen filer; du skal bare lese og svare.
+
+## Kontrakten
+{k['beskrivelse'].strip()}
+
+{form}
+Lengde: 4–9 sider (ca. 2000–4500 ord). Språk: {felles['sprak']}.
+
+## Krav
+{chr(10).join('- ' + x for x in felles['krav'])}
+- Alle tall i kontrakten skal henge sammen (prosenter, beløp, datoer).
+- Ikke skriv kommentarer, merknader eller hint om hvilke klausuler som er feil.
+- Ikke bruk nettsøk, og ikke sett inn lenker eller kildehenvisninger i kontrakten.
+- Bruk Markdown: overskrifter for hovedpunkter (## 1 Parter), nummererte underpunkter i teksten
+  (1.1, 1.2 …), tabeller der det passer.
+
+## Poster som skal stå i kontrakten
+Hver post skal stå i ett bestemt punkt, formulert naturlig og med dine egne ord. Skriv bare det
+klausulen sier, slik en entreprenør ville skrevet den. Ikke forklar, begrunn eller regn ut noe som
+avslører at klausulen er i strid med loven (f.eks. verdien av utført arbeid ved et avdrag).
+{chr(10).join(poster)}
+
+## Kilder (les for struktur, temaer, typiske tall og tone)
+Lovteksten: kilder/lov/buofl.txt (ett ledd per linje). Kontroller at lovlige klausuler faktisk er lovlige.
+{kildeliste}
+Kilder med lisens standard-norge eller opphavsrett er vernet: lær av oppbygging og innhold, men
+skriv all tekst selv. Ingen setninger skal være kopiert. Ord-for-ord-overlapp blir sjekket automatisk.
+
+## Svarformat
+Svar med hele kontrakten i Markdown, og helt til slutt én kodeblokk merket `yaml` med plasseringen
+av hver post i rekkefølgen over:
+
+```yaml
+- post: 1
+  klausul: "7.3"          # punktnummeret der posten står ("" for hele kontrakten)
+  utdrag: "…"             # én setning kopiert ordrett fra kontrakten, som viser posten
+```
+"""
+
+
+def kontrollprompt(md: str) -> str:
+    return f"""Du er advokat med entrepriserett for forbrukere som spesialfelt. Les kontrakten under og lovteksten i
+kilder/lov/buofl.txt og kilder/lov/hvtjl.txt (ett ledd per linje). Ikke endre noen filer.
+
+1. Avgjør om bustadoppføringslova gjelder for avtalen (§ 1, § 1a).
+2. List hver klausul som strider mot bustadoppføringslova, og hver klausul der det er reelt uklart.
+   Ikke ta med klausuler som er lovlige.
+   - vurdering: STRIDER_MOT_LOV eller KAN_IKKE_AVGJORES
+   - klausul: punktnummeret (f.eks. "7.3")
+   - ledd: henvisninger på formen LOV-1997-06-13-43/§12/3 (paragraf og leddnummer)
+   - begrunnelse: én til to setninger
+
+<kontrakt>
+{md}
+</kontrakt>
+"""
+
+
+KONTROLLSKJEMA = {
+    "type": "object", "additionalProperties": False,
+    "required": ["gjelder_buofl", "begrunnelse", "funn"],
+    "properties": {
+        "gjelder_buofl": {"type": "boolean"},
+        "begrunnelse": {"type": "string"},
+        "funn": {"type": "array", "items": {
+            "type": "object", "additionalProperties": False,
+            "required": ["klausul", "vurdering", "ledd", "begrunnelse"],
+            "properties": {
+                "klausul": {"type": "string"},
+                "vurdering": {"type": "string", "enum": ["STRIDER_MOT_LOV", "KAN_IKKE_AVGJORES"]},
+                "ledd": {"type": "array", "items": {"type": "string"}},
+                "begrunnelse": {"type": "string"},
+            }}},
+    },
+}
+
+
+# ---------- hjelpere ----------
+
+def verktoy(navn: str, mise: str) -> list[str]:
+    """Kommandoen direkte hvis den virker, ellers via mise (shim uten valgt versjon)."""
+    if shutil.which(navn) and subprocess.run([navn, "--version"], capture_output=True).returncode == 0:
+        return [navn]
+    return ["mise", "x", mise, "--", navn]
+
+
+def codex(prompt: str, ut: Path, skjema: Path | None = None, innsats: str = "medium") -> str:
+    kmd = ["codex", "exec", "-m", MODELL, "-c", f'model_reasoning_effort="{innsats}"',
+           "-c", 'web_search="disabled"', "-s", "read-only", "--skip-git-repo-check", "--ephemeral", "-C", str(ROT), "-o", str(ut)]
+    if skjema:
+        kmd += ["--output-schema", str(skjema)]
+    res = subprocess.run(kmd + ["-"], input=prompt, capture_output=True, text=True, timeout=1800)
+    (ut.parent / (ut.stem + ".logg")).write_text(res.stdout[-20000:] + "\n--- stderr ---\n" + res.stderr[-5000:])
+    if res.returncode or not ut.exists():
+        raise RuntimeError(f"codex exec feilet ({res.returncode}), se {ut.stem}.logg")
+    return ut.read_text(encoding="utf-8")
+
+
+def del_svar(svar: str) -> tuple[str, list]:
+    blokker = list(re.finditer(r"```ya?ml[^\n]*\n(.*?)```", svar, re.S))
+    if not blokker:
+        raise ValueError("fant ingen yaml-blokk med plasseringer")
+    siste = blokker[-1]
+    return svar[:siste.start()].rstrip() + "\n", yaml.safe_load(siste.group(1)) or []
+
+
+def norm(t: str) -> str:
+    t = re.sub(r"[*_`>#|]", " ", t)
+    t = t.replace("«", '"').replace("»", '"').replace("’", "'")
+    return re.sub(r"\s+", " ", t).strip().lower()
+
+
+def ord_(t: str) -> list[str]:
+    return re.findall(r"[0-9a-zæøåäöé§%]+", t.lower())
+
+
+def lengste_felles(a: list[str], b: list[str], n: int = 8) -> int:
+    """Lengste felles ordrekke (minst n ord), via n-gram-oppslag."""
+    if len(a) < n or len(b) < n:
+        return 0
+    idx = {}
+    for i in range(len(b) - n + 1):
+        idx.setdefault(tuple(b[i:i + n]), []).append(i)
+    best, i = 0, 0
+    while i <= len(a) - n:
+        treff = idx.get(tuple(a[i:i + n]))
+        lengst = 0
+        for j in treff or ():
+            k = n
+            while i + k < len(a) and j + k < len(b) and a[i + k] == b[j + k]:
+                k += 1
+            lengst = max(lengst, k)
+        best = max(best, lengst)
+        i += max(1, lengst - n + 1) if lengst else 1
+    return best
+
+
+def klausul_lik(a: str, b: str) -> bool:
+    a, b = a.strip().rstrip("."), b.strip().rstrip(".")
+    return bool(a) and bool(b) and (a == b or a.startswith(b + ".") or b.startswith(a + "."))
+
+
+# ---------- én kontrakt ----------
+
+def lag(k: dict, felles: dict, kilder: dict, ut: Path, ny: bool) -> dict:
+    kid, arb = k["id"], ut / ".arbeid" / k["id"]
+    arb.mkdir(parents=True, exist_ok=True)
+    print(f"[{kid}] skriver …", flush=True)
+    if (arb / "svar.md").exists() and not ny:
+        print(f"[{kid}] gjenbruker {arb / 'svar.md'} (bruk --ny for å skrive på nytt)", flush=True)
+        svar = (arb / "svar.md").read_text(encoding="utf-8")
+    else:
+        svar = codex(skriveprompt(k, felles, kilder), arb / "svar.md", innsats="high")
+    md, plasseringer = del_svar(svar)
+    # Kildelenker modellen kan ha lagt inn («… lova. [Bustadoppføringslova](https://…)»), fjernes.
+    md = re.sub(r" ?\[[^\]]*\]\(https?://[^)]*\)", "", md)
+    (ut / f"{kid}.md").write_text(md, encoding="utf-8")
+
+    avvik = []
+    tekst = norm(md)
+    for p in plasseringer:
+        if p.get("utdrag") and norm(p["utdrag"]) not in tekst:
+            avvik.append(f"utdraget for post {p.get('post')} finnes ikke ordrett i teksten")
+    if "http" in md:
+        avvik.append("teksten inneholder lenker")
+    if len(plasseringer) != len(k["poster"]):
+        avvik.append(f"{len(plasseringer)} plasseringer for {len(k['poster'])} poster")
+
+    mine_ord = ord_(md)
+    overlapp = {}
+    for kilde in kilder.values():
+        fil = KILDER / "tekst" / f"{kilde['id']}.txt"
+        if kilde["lisens"] in VERNET and fil.exists():
+            n = lengste_felles(mine_ord, ord_(fil.read_text(encoding="utf-8", errors="replace")))
+            if n >= 12:
+                overlapp[kilde["id"]] = n
+    if any(n >= MAKS_LIKE_ORD for n in overlapp.values()):
+        avvik.append(f"kopiert tekst fra vernet kilde: {overlapp}")
+
+    print(f"[{kid}] lager {k['format']} …", flush=True)
+    docx = ut / f"{kid}.docx"
+    subprocess.run(verktoy("pandoc", "pandoc") + ["-f", "markdown", "-t", "docx", "-o", str(docx), str(ut / f"{kid}.md")], check=True)
+    if k["format"] == "pdf":
+        with SOFFICE_LAS:  # to soffice-prosesser samtidig feiler
+            subprocess.run([SOFFICE, "--headless", "--convert-to", "pdf", "--outdir", str(ut), str(docx)],
+                           check=True, capture_output=True)
+        docx.unlink()
+
+    print(f"[{kid}] kontrollerer …", flush=True)
+    skjema = arb / "kontrollskjema.json"
+    skjema.write_text(json.dumps(KONTROLLSKJEMA), encoding="utf-8")
+    if (arb / "kontroll.json").exists() and not ny:
+        kontroll = json.loads((arb / "kontroll.json").read_text(encoding="utf-8"))
+    else:
+        kontroll = json.loads(codex(kontrollprompt(md), arb / "kontroll.json", skjema, innsats="high"))
+
+    fasit = []
+    for i, p in enumerate(k["poster"]):
+        pl = plasseringer[i] if i < len(plasseringer) else {}
+        fasit.append({
+            "kontrakt": f"{kid}.{k['format']}", "sett": "utvikling",
+            "klausul": str(pl.get("klausul", "")), "forventet": p["forventet"], "type": p.get("type"),
+            "begrep": p.get("begrep"), "vurdering": p.get("vurdering"), "alvorlighet": p.get("alvorlighet"),
+            "ledd": p["ledd"], "merknad": p["merknad"].strip(), "utdrag": pl.get("utdrag", ""),
+        })
+    # Poster eieren har godkjent etter at kontrakten ble skrevet (scenarier.yaml: funnet_etterpa).
+    for p in k.get("funnet_etterpa", []):
+        if norm(p["utdrag"]) not in tekst:
+            avvik.append(f"utdraget for funnet_etterpa {p['klausul']} finnes ikke ordrett i teksten")
+        fasit.append({"kontrakt": f"{kid}.{k['format']}", "sett": "utvikling",
+                      **{f: p.get(f) for f in ("klausul", "forventet", "type", "begrep", "vurdering",
+                                               "alvorlighet", "ledd")},
+                      "merknad": p["merknad"].strip(), "utdrag": p["utdrag"].strip()})
+    return {"id": kid, "fasit": fasit, "kontroll": kontroll, "avvik": avvik, "overlapp": overlapp}
+
+
+# ---------- rapport ----------
+
+def sammenlign(r: dict) -> list[str]:
+    linjer, kfunn, brukt = [], r["kontroll"]["funn"], set()
+    for f in r["fasit"]:
+        if f["forventet"] == "utenfor_omfang":
+            ok = not r["kontroll"]["gjelder_buofl"]
+            linjer.append(f"| hele | utenfor_omfang | {'riktig' if ok else '**kontrollen mener buofl gjelder**'} |")
+            continue
+        treff = [i for i, x in enumerate(kfunn) if klausul_lik(x["klausul"], f["klausul"])]
+        brukt.update(treff)
+        sett = ", ".join(f"{kfunn[i]['vurdering']} {' '.join(kfunn[i]['ledd'])}" for i in treff) or "ikke flagget"
+        ok = {"funn": any(kfunn[i]["vurdering"] == "STRIDER_MOT_LOV" for i in treff),
+              "ingen_funn": not treff,
+              "eskalering": bool(treff)}[f["forventet"]]
+        linjer.append(f"| {f['klausul']} | {f['forventet']} | {'riktig' if ok else '**avvik**'}: {sett} |")
+    for i, x in enumerate(kfunn):
+        if i not in brukt:
+            linjer.append(f"| {x['klausul']} | (ikke i fasiten) | **ekstra**: {x['vurdering']} "
+                          f"{' '.join(x['ledd'])}: {x['begrunnelse']} |")
+    return linjer
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--scenarier", type=Path, default=ROT / "samples/contracts/scenarier.yaml")
+    ap.add_argument("--ut", type=Path, default=None)
+    ap.add_argument("--bare", action="append", default=[])
+    ap.add_argument("--parallelt", type=int, default=3)
+    ap.add_argument("--ny", action="store_true", help="skriv kontraktene på nytt selv om svar.md finnes")
+    a = ap.parse_args()
+    ut = a.ut or a.scenarier.parent
+    oppsett = yaml.safe_load(a.scenarier.read_text(encoding="utf-8"))
+    kilder = {k["id"]: k for k in yaml.safe_load((KILDER / "kilder.yaml").read_text(encoding="utf-8"))["dokumenter"]}
+    if not (KILDER / "lov" / "buofl.txt").exists():
+        sys.exit("Mangler kilder/lov/. Kjør først: uv run scripts/hent-kilder")
+    valgt = [k for k in oppsett["kontrakter"] if not a.bare or k["id"] in a.bare]
+
+    with ThreadPoolExecutor(a.parallelt) as pool:
+        fremtid = {k["id"]: pool.submit(lag, k, oppsett["felles"], kilder, ut, a.ny) for k in valgt}
+    resultater, feilet = [], []
+    for kid, f in fremtid.items():
+        try:
+            resultater.append(f.result())
+        except Exception as e:  # noqa: BLE001
+            feilet.append(f"{kid}: {e}")
+
+    # Fasiten samles for alle kontrakter i fila; kjøres bare noen, beholdes de andre.
+    fasitfil = ut / "fasit.yaml"
+    gammel = yaml.safe_load(fasitfil.read_text(encoding="utf-8")) if fasitfil.exists() else []
+    nye_ider = {r["id"] for r in resultater}
+    fasit = [f for f in (gammel or []) if f["kontrakt"].rsplit(".", 1)[0] not in nye_ider]
+    for r in resultater:
+        fasit += r["fasit"]
+    fasit.sort(key=lambda f: f["kontrakt"])
+    fasitfil.write_text("# Åpen fasit for utviklingssettet. Generert av scripts/generer-kontrakter.\n"
+                        + yaml.safe_dump(fasit, allow_unicode=True, sort_keys=False, width=110), encoding="utf-8")
+
+    rapport = ["# Rapport fra generering", "",
+               "Kontrollen er en uavhengig codex-kjøring som ikke så fasiten. «avvik» og «ekstra» må sjekkes manuelt.", ""]
+    for r in sorted(resultater, key=lambda r: r["id"]):
+        rapport += [f"## {r['id']}", ""]
+        rapport += [f"- **Problem:** {x}" for x in r["avvik"]] or ["- Utdrag og overlapp: OK"]
+        if r["overlapp"]:
+            rapport.append(f"- Lengste ordrette overlapp (ord): {r['overlapp']}")
+        rapport += [f"- Kontrollen: buofl gjelder = {r['kontroll']['gjelder_buofl']}. {r['kontroll']['begrunnelse']}", "",
+                    "| Klausul | Fasit | Kontrollen |", "|---|---|---|", *sammenlign(r), ""]
+    if feilet:
+        rapport += ["## Feilet", "", *[f"- {x}" for x in feilet]]
+    (ut / "rapport.md").write_text("\n".join(rapport) + "\n", encoding="utf-8")
+    print(f"Ferdig: {len(resultater)} kontrakter, {len(feilet)} feilet. Se {ut / 'rapport.md'}")
+    if feilet:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

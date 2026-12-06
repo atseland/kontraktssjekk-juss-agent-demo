@@ -1,0 +1,274 @@
+# Kildemateriale for syntetiske kontrakter. Se kilder/README.md.
+# Filene selv ligger ikke i git (opphavsrett). `scripts/hent-kilder` laster dem ned på nytt.
+#
+# lisens:
+#   nlod           Norsk lisens for offentlige data 2.0: fri bruk med kildeangivelse
+#   cc-by-4.0      fri bruk, også ordrett, med kildeangivelse
+#   opphavsrett    les og lær av strukturen; ikke kopier tekst inn i genererte kontrakter
+#   standard-norge som opphavsrett, men teksten er Standard Norges blankettekst: aldri ordrett
+# bruk: hva generatoren bruker kilden til (skjelett | stil | vedlegg | scenario | ekte | lov)
+
+lov:
+  - id: buofl
+    navn: Bustadoppføringslova (LOV-1997-06-13-43)
+    url: https://api.lovdata.no/v1/publicData/get/gjeldende-lover.tar.bz2
+    fil_i_arkiv: nl/nl-19970613-043.xml
+    lisens: nlod
+  - id: hvtjl
+    navn: Håndverkertjenesteloven (LOV-1989-06-16-63)
+    url: https://api.lovdata.no/v1/publicData/get/gjeldende-lover.tar.bz2
+    fil_i_arkiv: nl/nl-19890616-063.xml
+    lisens: nlod
+
+dokumenter:
+  # --- Byggblanketter (Standard Norge). Strukturmal, aldri ordrett. ---
+  - id: no_3425_horing_2020
+    navn: Byggblankett 3425, høringsforslag 2020 (oppføring på forbrukers tomt)
+    utgiver: Standard Norge, lagt ut av Boligprodusentene
+    url: https://www.boligprodusentene.no/siteassets/bilder-av-logoer/byggblankett-3425.pdf
+    sprak: nb
+    type: buofl_oppforing
+    lisens: standard-norge
+    bruk: skjelett
+  - id: no_3425_2004
+    navn: Byggblankett 3425:2004, 1. utgave
+    utgiver: Standard Norge, kopi på byggebolig.no
+    url: https://byggeboligblobstorage.blob.core.windows.net/imageoriginals/eb96fbe0ea364d96aeb17ff5651f991b.pdf
+    sprak: nb
+    type: buofl_oppforing
+    lisens: standard-norge
+    bruk: skjelett
+  - id: no_3425_b
+    navn: Byggblankett 3425, annen sats (samme struktur)
+    utgiver: Standard Norge, kopi på byggebolig.no
+    url: https://byggeboligblobstorage.blob.core.windows.net/imageoriginals/fa8fea98e4fd5f709a402217c81e4713ba30e020.pdf
+    sprak: nb
+    type: buofl_oppforing
+    lisens: standard-norge
+    bruk: skjelett
+  - id: no_3429b_horing_2020
+    navn: Byggblankett 3429 B, høringsforslag 2020 (bygging etter tomtekjøp)
+    utgiver: Standard Norge, lagt ut av Boligprodusentene
+    url: https://www.boligprodusentene.no/siteassets/bilder-av-logoer/byggblankett-3429b.pdf
+    sprak: nb
+    type: buofl_oppforing
+    lisens: standard-norge
+    bruk: skjelett
+
+  # --- Nordiske forbrukervilkår. Stil og variasjon. ---
+  - id: se_abs18
+    navn: ABS 18, Allmänna bestämmelser för småhusentreprenader
+    utgiver: Byggföretagen, Konsumentverket, Villaägarna
+    url: https://byggforetagen.se/app/uploads/2020/01/180613-_Allmanna_bestammelser_ABS_18-2.pdf
+    sprak: sv
+    type: oppforing_smahus
+    lisens: opphavsrett
+    bruk: stil
+  - id: dk_ab_forbruger
+    navn: AB-Forbruger (revidert juni 2012)
+    utgiver: Social- og Boligstyrelsen (DK)
+    url: https://www.sbst.dk/Media/639184229008517616/AB-Forbruger.pdf
+    sprak: da
+    type: byggearbejder_forbruger
+    lisens: opphavsrett   # offentlig publisert, ingen eksplisitt lisens funnet
+    bruk: stil
+  - id: dk_ab_forbruger_kontrakt
+    navn: Standardkontrakt til AB-Forbruger
+    utgiver: 3byggetilbud.dk (kopi)
+    url: https://www.3byggetilbud.dk/wp-content/uploads/AB-forbruger-kontrakt.pdf
+    sprak: da
+    type: byggearbejder_forbruger
+    lisens: opphavsrett
+    bruk: stil
+  - id: se_hantverkarformularet17
+    navn: Hantverkarformuläret 17
+    utgiver: Byggföretagen m.fl.
+    url: null   # lastet ned av søkeagent 2026-12-06, URL ikke registrert
+    sprak: sv
+    type: handverk
+    lisens: opphavsrett
+    bruk: stil
+
+  # --- Australske kontrakter (CC BY 4.0). Vedlegg: betalingsplan, endringsskjema, mangelliste. ---
+  - id: au_qbcc_new_home
+    navn: QBCC New Home Construction Contract
+    utgiver: Queensland Building and Construction Commission
+    url: https://www.qbcc.qld.gov.au/sites/default/files/documents/template-contract-new-home-construction.pdf
+    sprak: en
+    type: oppforing
+    lisens: cc-by-4.0
+    bruk: vedlegg
+  - id: au_nsw_over20000
+    navn: NSW Home building contract for work over $20,000 (juli 2025)
+    utgiver: Building Commission NSW
+    url: https://www.nsw.gov.au/sites/default/files/noindex/2026-03/home-building-contract-over-20000-july-2025.pdf
+    sprak: en
+    type: oppforing
+    lisens: cc-by-4.0
+    bruk: vedlegg
+  - id: au_vic_new_homes
+    navn: Consumer Affairs Victoria, Building contract for new homes
+    utgiver: Consumer Affairs Victoria
+    url: https://www.consumer.vic.gov.au/library/forms/housing-and-accommodation/building-and-renovating/building-contract-for-new-homes.doc
+    sprak: en
+    type: oppforing
+    lisens: cc-by-4.0   # nettstedet er CC BY 4.0; at skjemaene er omfattet, er ikke bekreftet
+    bruk: vedlegg
+
+  # --- Norske forklaringer. Scenario, tall og sjekklister. ---
+  - id: no_ryger_entreprisekontrakt_forbruker
+    navn: Ryger, «Hvilken entreprisekontrakt bør entreprenør inngå med forbruker» (2021)
+    utgiver: Ryger advokatfirma
+    url: https://ryger.no/app/uploads/2021/09/PDF-Hvilken-entreprisekontrakt-bor-entreprenor-innga-med-forbruker.pdf
+    sprak: nb
+    type: veiledning
+    lisens: opphavsrett
+    bruk: scenario
+  - id: no_finkn_2025_937
+    navn: Finansklagenemnda FinKN-2025-937
+    utgiver: Finansklagenemnda
+    url: https://publisering.finkn.no/api/statements/openPDF/2025-937
+    sprak: nb
+    type: avgjorelse
+    lisens: opphavsrett
+    bruk: scenario
+  - id: no_sparebank1_bygge_bolig
+    navn: Sparebank 1, «Til deg som skal bygge bolig»
+    utgiver: Sparebank 1
+    url: null   # lastet ned av søkeagent 2026-12-06, URL ikke registrert
+    sprak: nb
+    type: veiledning
+    lisens: opphavsrett
+    bruk: scenario
+
+  # --- Ekte kontrakter, kjøp under oppføring (buofl § 1 første ledd bokstav b). Utviklingsdata for parse/. ---
+  - id: nef_k1_2017
+    navn: NEFs kjøpekontrakt for bolig under oppføring K1 (mai 2017)
+    utgiver: Eiendomsmeglerforetakenes forening
+    url: https://nef.no/wp-content/uploads/2017/06/NEFs-kj%c3%b8pekontrakt-for-bolig-under-oppf%c3%b8ring-K1-mai-2017.doc
+    sprak: nb
+    type: buofl_kjop
+    lisens: opphavsrett
+    bruk: ekte
+  - id: nef_k2_2016
+    navn: NEFs kjøpekontrakt for bolig under oppføring K2 (juli 2016)
+    utgiver: Eiendomsmeglerforetakenes forening
+    url: https://nef.no/wp-content/uploads/2016/07/NEFs-kj%c3%b8pekontrakt-for-bolig-under-oppf%c3%b8ring-K2-juli-2016.doc
+    sprak: nb
+    type: buofl_kjop
+    lisens: opphavsrett
+    bruk: ekte
+  - id: nef_andelsbolig_2019
+    navn: NEFs kjøpekontrakt for andelsbolig under oppføring (januar 2019)
+    utgiver: Eiendomsmeglerforetakenes forening
+    url: https://nef.no/wp-content/uploads/2019/01/3.-NEFs-kj%c3%b8pekontrakt-for-andelsbolig-under-oppf%c3%b8ring-januar2019.doc
+    sprak: nb
+    type: buofl_burettslag
+    lisens: opphavsrett
+    bruk: ekte
+  - id: skanska_villenga_2026
+    navn: Skanska, Villenga Felt A, kjøpekontrakt 23.02.2026
+    utgiver: Skanska
+    url: https://bolig.skanska.no/uploads/projects/villenga-2/Dokumenter/Kjoepekontrakt-23.02.2026.pdf
+    sprak: nb
+    type: buofl_kjop
+    lisens: opphavsrett
+    bruk: ekte
+  - id: skanska_borgen_a_2024
+    navn: Skanska, Borgen A, kontrakt med vedlegg 08.04.2024 (107 s.)
+    utgiver: Skanska
+    url: https://bolig.skanska.no/uploads/projects/borgen-pa-loren/borgen-trinn-3-bygg-a/Borgen-A-kontrakt-med-vedlegg-08.04.2024.pdf
+    sprak: nb
+    type: buofl_kjop
+    lisens: opphavsrett
+    bruk: ekte
+  - id: skanska_borgen_de
+    navn: Skanska, Borgen D og E, kontraktsdokument samlet (110 s.)
+    utgiver: Skanska
+    url: https://bolig.skanska.no/uploads/projects/borgen-pa-loren/borgen-trinn-4-bygg-e-d/Kontraktsdokument-Borgen-D-og-E-samlet.pdf
+    sprak: nb
+    type: buofl_kjop
+    lisens: opphavsrett
+    bruk: ekte
+  - id: skanska_borgen_boligspleis
+    navn: Skanska, kjøpekontrakt tilpasset boligspleis (OsloBolig)
+    utgiver: Skanska
+    url: https://bolig.skanska.no/uploads/Kjoepekontrakt-tilpasset-boligspleis-Borgen.pdf
+    sprak: nb
+    type: buofl_kjop
+    lisens: opphavsrett
+    bruk: ekte
+  - id: skanska_lokeberggrenda
+    navn: Skanska, Løkeberggrenda rekkehus, samlet vedlegg (133 s.)
+    utgiver: Skanska
+    url: https://bolig.skanska.no/uploads/L_keberggrenda-rekkehus-samlet-vedlegg-web.pdf
+    sprak: nb
+    type: buofl_burettslag
+    lisens: opphavsrett
+    bruk: ekte
+  - id: selvaag_landastoppen_mal
+    navn: Selvaag Bolig, Landåstoppen, kontraktsmal (Byggblankett 3427:2023 utfylt)
+    utgiver: Selvaag Bolig
+    url: https://www.selvaagbolig.no/globalassets/prosjekter/landas-asker/landastoppen/dokumenter/kontraktsmal-landastoppen.pdf/download
+    sprak: nb
+    type: buofl_kjop
+    lisens: standard-norge
+    bruk: ekte
+  - id: selvaag_landastoppen_standard
+    navn: Selvaag Bolig, Landåstoppen, standard kjøpekontrakt (3427:2023 utg. 2:2024)
+    utgiver: Selvaag Bolig
+    url: https://www.selvaagbolig.no/globalassets/prosjekter/landas-asker/landastoppen/dokumenter/standard-kjopekontrakt-landastoppen.pdf/download
+    sprak: nb
+    type: buofl_kjop
+    lisens: standard-norge
+    bruk: ekte
+  - id: selvaag_ballerud
+    navn: Selvaag Bolig, Ballerud Hageby, standard kjøpekontrakt (3427:2023)
+    utgiver: Selvaag Bolig
+    url: https://www.selvaagbolig.no/globalassets/prosjekter/ballerud/dokumenter/standard-kjopekontrakt-ballerud-hageby.pdf/download
+    sprak: nb
+    type: buofl_kjop
+    lisens: standard-norge
+    bruk: ekte
+  - id: selvaag_solbergskogen
+    navn: Selvaag Bolig, Solbergskogen, kontraktsmal (3427, eldre utgave)
+    utgiver: Selvaag Bolig
+    url: https://www.selvaagbolig.no/globalassets/prosjekter/solbergskogen-pluss/kontraktsmal-solbergskogen-pluss-bt1.pdf/download
+    sprak: nb
+    type: buofl_kjop
+    lisens: standard-norge
+    bruk: ekte
+  - id: selvaag_kaldnes_beddingen
+    navn: Selvaag Bolig, Kaldnes Beddingen, kjøpekontrakt (3427, eldre utgave)
+    utgiver: Selvaag Bolig
+    url: https://www.selvaagbolig.no/globalassets/prosjekter/kaldnes-brygge/dokumenter/beddingen/kjopekontrakt.pdf/download
+    sprak: nb
+    type: buofl_kjop
+    lisens: standard-norge
+    bruk: ekte
+  - id: selvaag_mathildetunet_k
+    navn: Selvaag Bolig, Mathildetunet hus K, utkast kontrakt (3427, eldre utgave)
+    utgiver: Selvaag Bolig
+    url: https://www.selvaagbolig.no/globalassets/prosjekter/skarer/01-mathildetunet/utkast-kontrakt-mathildetunet-hus-k.pdf/download
+    sprak: nb
+    type: buofl_kjop
+    lisens: standard-norge
+    bruk: ekte
+
+  # --- Utenfor buofl: håndverkertjenesteloven. ---
+  - id: forbrukerradet_handverk_2015
+    navn: Forbrukarrådet sin kontrakt for handverkartenester (24.11.2015)
+    utgiver: Forbrukerrådet
+    url: https://storage02.forbrukerradet.no/media/2015/09/Forbrukarrådet-sin-kontrakt-for-handverkartenester-24.11.15.pdf
+    sprak: nn
+    type: hvtjl
+    lisens: opphavsrett
+    bruk: ekte
+  - id: if_handverk
+    navn: If, Håndverkertjenester på fast eiendom, kontrakt
+    utgiver: If Skadeforsikring
+    url: https://www.if.no/globalassets/no/privat/customer-service/kontraktsbanken/handverkertjenester-kontrakt.pdf
+    sprak: nb
+    type: hvtjl
+    lisens: opphavsrett
+    bruk: ekte

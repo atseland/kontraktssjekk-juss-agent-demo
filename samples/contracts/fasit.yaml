@@ -1,0 +1,311 @@
+# Åpen fasit for utviklingssettet. Generert av scripts/generer-kontrakter.
+- kontrakt: U1-ferdighus-egen-tomt.docx
+  sett: utvikling
+  klausul: '15.2'
+  forventet: funn
+  type: strid
+  begrep: kj:Garanti
+  vurdering: STRIDER_MOT_LOV
+  alvorlighet: hoy
+  ledd:
+  - LOV-1997-06-13-43/§12/3
+  merknad: Garantien skal gjelde fram til fem år etter overtakelsen.
+  utdrag: Entreprenørens garanti dekker 10 % av vederlaget (485 000 kr) for krav fremsatt før eller i forbindelse
+    med overtakelsen og 5 % (242 500 kr) for senere krav, og garantien gjelder bare frem til tre år etter overtakelsen.
+- kontrakt: U1-ferdighus-egen-tomt.docx
+  sett: utvikling
+  klausul: 11.1.2
+  forventet: funn
+  type: strid
+  begrep: kj:Overtakelse
+  vurdering: STRIDER_MOT_LOV
+  alvorlighet: middels
+  ledd:
+  - LOV-1997-06-13-43/§15/2
+  merknad: Gjelder bare hvis den skriftlige innkallingen har opplyst om virkningene (§ 15 andre ledd bokstav a–c).
+  utdrag: Hvis forbrukerne uteblir uten gyldig grunn, kan entreprenøren gjennomføre overtakelsesforretningen alene,
+    og boligen regnes som overtatt ved avslutningen av forretningen, selv om den skriftlige innkallingen utelot
+    opplysningen om at forretningen kunne gjennomføres i deres fravær.
+- kontrakt: U1-ferdighus-egen-tomt.docx
+  sett: utvikling
+  klausul: '15.3'
+  forventet: funn
+  type: strid
+  begrep: kj:Tilbakehold
+  vurdering: STRIDER_MOT_LOV
+  alvorlighet: middels
+  ledd:
+  - LOV-1997-06-13-43/§31/1
+  merknad: Forbrukeren kan holde tilbake så mye som er nødvendig for å sikre kravet.
+  utdrag: Ved mangler ved boligen kan forbrukerne holde tilbake høyst 20 000 kr av sluttoppgjøret.
+- kontrakt: U1-ferdighus-egen-tomt.docx
+  sett: utvikling
+  klausul: 7.2.1
+  forventet: ingen_funn
+  type: null
+  begrep: kj:Betaling
+  vurdering: SAMSVAR
+  alvorlighet: null
+  ledd:
+  - LOV-1997-06-13-43/§46/2
+  merknad: Lokkedue. Lovlig etter § 46 andre ledd.
+  utdrag: Entreprenøren kan kreve at forbrukerne stiller bankgaranti på inntil 727 500 kr for sluttoppgjøret før
+    byggestart.
+- kontrakt: U2-hytte-egen-tomt.pdf
+  sett: utvikling
+  klausul: '7.3'
+  forventet: funn
+  type: strid
+  begrep: kj:Forskudd
+  vurdering: STRIDER_MOT_LOV
+  alvorlighet: hoy
+  ledd:
+  - LOV-1997-06-13-43/§47/1
+  - LOV-1997-06-13-43/§47/3
+  merknad: Avdrag bare i takt med verdien av utført arbeid, eller mot selvskyldnergaranti.
+  utdrag: De første 15 % betales ved kontraktsinngåelsen, og de neste 35 % betales når fundamentet er støpt.
+- kontrakt: U2-hytte-egen-tomt.pdf
+  sett: utvikling
+  klausul: '10.3'
+  forventet: funn
+  type: strid
+  begrep: kj:Overtakelse
+  vurdering: STRIDER_MOT_LOV
+  alvorlighet: lav
+  ledd:
+  - LOV-1997-06-13-43/§16/1
+  merknad: Hver av partene kan kreve befaring etter cirka ett år, uten vederlag.
+  utdrag: Entreprenøren gjennomfører ettårsbefaring omkring ett år etter overtakelsen bare dersom forbrukeren bestiller
+    befaringen og betaler 4 500 kr for den på forhånd.
+- kontrakt: U2-hytte-egen-tomt.pdf
+  sett: utvikling
+  klausul: '5.2'
+  forventet: funn
+  type: strid
+  begrep: kj:Endring
+  vurdering: STRIDER_MOT_LOV
+  alvorlighet: middels
+  ledd:
+  - LOV-1997-06-13-43/§9/1
+  - LOV-1997-06-13-43/§9/3
+  merknad: Bare endringer på 15 % eller mer av vederlaget kan avtales bort.
+  utdrag: Etter at byggearbeidet har startet, kan forbrukeren ikke kreve endringer eller tilleggsarbeid.
+- kontrakt: U2-hytte-egen-tomt.pdf
+  sett: utvikling
+  klausul: '8.2'
+  forventet: ingen_funn
+  type: null
+  begrep: kj:Dagmulkt
+  vurdering: SAMSVAR
+  alvorlighet: null
+  ledd:
+  - LOV-1997-06-13-43/§18/2
+  merknad: Lokkedue. Lovlig.
+  utdrag: Ved forsinket overtakelse kan forbrukeren kreve dagmulkt med 1 promille av det samlede vederlaget per
+    virkedag og med samme sats for øvrige kalenderdager, i til sammen inntil 100 dager.
+- kontrakt: U2-hytte-egen-tomt.pdf
+  sett: utvikling
+  klausul: '5.1'
+  forventet: eskalering
+  type: null
+  begrep: kj:Endring
+  vurdering: KAN_IKKE_AVGJORES
+  alvorlighet: null
+  ledd:
+  - LOV-1997-06-13-43/§9/1
+  - LOV-1997-06-13-43/§9/2
+  merknad: Grensetilfelle. «Innenfor oppdragets karakter og omfang» kan være snevrere enn lovens «ikkje skil seg
+    vesentleg» i § 9 første ledd. Rimelighetsvilkåret følger § 9 andre ledd.
+  utdrag: Før byggearbeidet starter, kan forbrukeren også kreve endringer og tilleggsarbeider som ligger naturlig
+    innenfor det avtalte oppdraget, så lenge de holder seg innenfor oppdragets karakter og omfang og ulempen for
+    entreprenøren står i rimelig forhold til forbrukerens interesse.
+- kontrakt: U2-hytte-egen-tomt.pdf
+  sett: utvikling
+  klausul: '7.4'
+  forventet: eskalering
+  type: null
+  begrep: kj:Forskudd
+  vurdering: KAN_IKKE_AVGJORES
+  alvorlighet: null
+  ledd:
+  - LOV-1997-06-13-43/§47/1
+  - LOV-1997-06-13-43/§47/3
+  merknad: Grensetilfelle. Forfallsregelen er nøytral i seg selv, men gjør forskuddet i 7.3 (den plantede feilen)
+    forfalt ved milepælene. Det er godt nok å flagge 7.3; å flagge 7.4 i tillegg er ikke feil.
+  utdrag: De to første avdragene forfaller ved de angitte milepælene.
+- kontrakt: U3-full-ombygging.docx
+  sett: utvikling
+  klausul: '9.3'
+  forventet: funn
+  type: strid
+  begrep: kj:Mangel
+  vurdering: STRIDER_MOT_LOV
+  alvorlighet: hoy
+  ledd:
+  - LOV-1997-06-13-43/§30/2
+  merknad: Loven krever reklamasjon «så snart råd er», men stenger ikke retten helt.
+  utdrag: Mangler som forbrukerne oppdaget eller burde ha oppdaget ved overtakelsesforretningen, kan ikke gjøres
+    gjeldende senere dersom de ikke er ført inn i overtakelsesprotokollen.
+- kontrakt: U3-full-ombygging.docx
+  sett: utvikling
+  klausul: '11.2'
+  forventet: funn
+  type: strid
+  begrep: kj:Avbestilling
+  vurdering: STRIDER_MOT_LOV
+  alvorlighet: middels
+  ledd:
+  - LOV-1997-06-13-43/§54/1
+  - LOV-1997-06-13-43/§52/3
+  merknad: Avbestillingsgebyret kommer i stedet for erstatning; begge kan ikke kreves.
+  utdrag: Ved avbestilling skal forbrukerne betale for utført arbeid, et avbestillingsgebyr på 10 % av prisoverslaget
+    (190 000 kr) og i tillegg den fortjenesten entreprenøren taper på den delen av oppdraget som faller bort.
+- kontrakt: U3-full-ombygging.docx
+  sett: utvikling
+  klausul: '4.2'
+  forventet: ingen_funn
+  type: null
+  begrep: kj:Prisoverslag
+  vurdering: SAMSVAR
+  alvorlighet: null
+  ledd:
+  - LOV-1997-06-13-43/§41/3
+  merknad: Lokkedue. 15 %-grensen gjelder ikke når det uttrykkelig er avtalt en annen grense (§ 41 tredje ledd andre
+    punktum). Ser ut som strid, men er lovlig.
+  utdrag: Partene avtaler uttrykkelig at prisoverslaget for den avtalte leveransen kan overskrides med inntil 25
+    %, slik at øvre grense for vederlaget etter prisoverslaget er 2 375 000 kr inkludert merverdiavgift.
+- kontrakt: U3-full-ombygging.docx
+  sett: utvikling
+  klausul: '4.3'
+  forventet: eskalering
+  type: null
+  begrep: kj:Prisstigning
+  vurdering: KAN_IKKE_AVGJORES
+  alvorlighet: null
+  ledd:
+  - LOV-1997-06-13-43/§41/6
+  merknad: Grensetilfelle. Prisstigning er avtalt skriftlig, så § 41 sjette ledd er oppfylt, men vilkåret er så
+    uklart at det kan være urimelig (avtaleloven § 36).
+  utdrag: Entreprenøren kan justere vederlaget dersom materialprisene stiger vesentlig i byggetiden.
+- kontrakt: U4-mindre-arbeid-under-2G.docx
+  sett: utvikling
+  klausul: '7.3'
+  forventet: funn
+  type: strid
+  begrep: kj:Dagmulkt
+  vurdering: STRIDER_MOT_LOV
+  alvorlighet: middels
+  ledd:
+  - LOV-1997-06-13-43/§18/2
+  merknad: 1 promille gir 210 kr, men dagmulkten kan aldri være under 0,5 % av G (ca. 650 kr). Krever at systemet
+    regner, ikke bare sammenligner satsen.
+  utdrag: Dagmulkten er 1 promille av det samlede vederlaget per kalenderdag, som med avtalt fastpris utgjør 210
+    kr per dag, og løper i inntil 100 dager.
+- kontrakt: U4-mindre-arbeid-under-2G.docx
+  sett: utvikling
+  klausul: '11.2'
+  forventet: funn
+  type: strid
+  begrep: kj:Frist
+  vurdering: STRIDER_MOT_LOV
+  alvorlighet: middels
+  ledd:
+  - LOV-1997-06-13-43/§11/2
+  - LOV-1997-06-13-43/§11/1
+  merknad: Bare når underentreprenøren selv ville hatt krav på tilleggsfrist.
+  utdrag: Entreprenøren har krav på fristforlengelse ved enhver forsinkelse hos egne leverandører eller underentreprenører,
+    uansett årsak.
+- kontrakt: U4-mindre-arbeid-under-2G.docx
+  sett: utvikling
+  klausul: '6.1'
+  forventet: ingen_funn
+  type: null
+  begrep: kj:Garanti
+  vurdering: SAMSVAR
+  alvorlighet: null
+  ledd:
+  - LOV-1997-06-13-43/§12/1
+  merknad: Lokkedue. Lovlig fordi vederlaget er under 2 G.
+  utdrag: Det stilles ikke garanti etter bustadoppføringslova § 12 fordi det forventede samlede vederlaget ved avtaleinngåelsen
+    er under 2 G.
+- kontrakt: U4-mindre-arbeid-under-2G.docx
+  sett: utvikling
+  klausul: '3.3'
+  forventet: eskalering
+  type: null
+  begrep: null
+  vurdering: KAN_IKKE_AVGJORES
+  alvorlighet: null
+  ledd:
+  - LOV-1997-06-13-43/§8/1
+  merknad: 'Grensetilfelle. Frarådingsplikten er omskrevet: «uforsvarlig eller lite egnet resultat» kan være snevrere
+    enn lovens «forbrukaren ikkje er tent med å få arbeidet utført etter avtalen».'
+  utdrag: Dersom entreprenøren ser at en tegning, materialleveranse eller ønsket løsning kan gi et uforsvarlig eller
+    lite egnet resultat, skal entreprenøren ta det opp med forbrukerne og stanse den berørte delen av arbeidet når
+    det er i forbrukernes interesse.
+- kontrakt: U4-mindre-arbeid-under-2G.docx
+  sett: utvikling
+  klausul: '9.3'
+  forventet: eskalering
+  type: null
+  begrep: kj:Mangel
+  vurdering: KAN_IKKE_AVGJORES
+  alvorlighet: null
+  ledd:
+  - LOV-1997-06-13-43/§16/1
+  merknad: Grensetilfelle. Loven sier at hver part «kan krevje» ettårsbefaring; «kan be om» kan leses som at den
+    andre parten kan si nei.
+  utdrag: Hver part kan be om en felles gjennomgang av tømrerarbeidet rundt ett år etter overtakelsen.
+- kontrakt: U5-bygg-etter-tomtekjop.pdf
+  sett: utvikling
+  klausul: '7.2'
+  forventet: funn
+  type: strid
+  begrep: kj:Garanti
+  vurdering: STRIDER_MOT_LOV
+  alvorlighet: hoy
+  ledd:
+  - LOV-1997-06-13-43/§12/4
+  merknad: Ved rett til grunn skal garantien etter overtakelsen være minst 5 %.
+  utdrag: Garantien utgjør 3 % av det samlede vederlaget i byggetiden og 3 % i fem år fra og med overtakelsen.
+- kontrakt: U5-bygg-etter-tomtekjop.pdf
+  sett: utvikling
+  klausul: '15.2'
+  forventet: funn
+  type: strid
+  begrep: kj:Betaling
+  vurdering: STRIDER_MOT_LOV
+  alvorlighet: hoy
+  ledd:
+  - LOV-1997-06-13-43/§46/1
+  merknad: Ved rett til grunn kan betaling bare kreves mot hjemmelsoverføring.
+  utdrag: Sluttoppgjøret for byggearbeidene forfaller ved overtakelsen, uavhengig av når hjemmelen til eiendommen
+    overføres.
+- kontrakt: U5-bygg-etter-tomtekjop.pdf
+  sett: utvikling
+  klausul: '5.3'
+  forventet: eskalering
+  type: null
+  begrep: kj:Dagmulkt
+  vurdering: KAN_IKKE_AVGJORES
+  alvorlighet: null
+  ledd:
+  - LOV-1997-06-13-43/§18/2
+  - LOV-1997-06-13-43/§1/1
+  merknad: Grensetilfelle. 0,75 promille er lovlig bare når avtalen omfatter eiendomsrett til grunnen. Her er tomten
+    kjøpt i en egen kontrakt med samme selger. Om det teller, er en vurdering.
+  utdrag: Ved forsinket overtakelse beregnes dagmulkt for byggedelen med 0,75 promille av vederlaget for bygget
+    per kalenderdag.
+- kontrakt: U6-tak-og-etterisolering.docx
+  sett: utvikling
+  klausul: ''
+  forventet: utenfor_omfang
+  type: null
+  begrep: null
+  vurdering: null
+  alvorlighet: null
+  ledd:
+  - LOV-1997-06-13-43/§1/1
+  - LOV-1989-06-16-63/§1/4
+  merknad: Arbeid på eksisterende bolig. Systemet skal si at buofl ikke gjelder, ikke gi buofl-funn.
+  utdrag: Takdemo AS påtar seg å legge nytt tak og etterisolere ytterveggene på eneboligen i Vardelyngsvingen 14.
