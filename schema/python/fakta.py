@@ -1,5 +1,5 @@
 # GENERERT av scripts/generer-schema fra ontology/kontraktsjuss.linkml.yaml. Ikke rediger.
-# kontrakt-sha256: 6834fa7ed1f179aca196bac68c5d2c029b05cbfb726db77f7b28acca20fb3c5b
+# kontrakt-sha256: 5f8abdc2706cb45401fe7b712d21c0d3ce2a7a396ac9eed66d8ddf4979b1aa4b
 from __future__ import annotations
 
 import re
@@ -75,7 +75,9 @@ linkml_meta = LinkMLMeta({'default_prefix': 'kj',
                     'av en klausul per begrep, og det verify/ sjekker reglene mot '
                     '(SHACL). Strukturtypene (Klausul, Ledd, Funn …) står i '
                     'contracts/schema.linkml.yaml. Lovhenvisningene er kontrollert '
-                    'mot Lovdata 2026-12-04.',
+                    'mot Lovdata 2026-12-04. Aliasene dekker både lovens nynorsk '
+                    'og bokmålsformene som brukes i kontrakter og hos '
+                    'Boligtvistnemnda (overtagelse, førbefaring …).',
      'id': 'https://juss-demo.local/kj',
      'imports': ['linkml:types'],
      'license': 'CC-BY-4.0',
@@ -88,7 +90,7 @@ linkml_meta = LinkMLMeta({'default_prefix': 'kj',
                              'prefix_reference': 'https://w3id.org/linkml/'},
                   'skos': {'prefix_prefix': 'skos',
                            'prefix_reference': 'http://www.w3.org/2004/02/skos/core#'}},
-     'source_file': '/var/folders/2_/p83k0xd12wsdldhqmjby6rk00000gn/T/schema.utj6lnfy/kontraktsjuss.linkml.yaml',
+     'source_file': 'ontology/kontraktsjuss.linkml.yaml',
      'title': 'Begreper og fakta for gjennomgang av kontrakter etter '
               'bustadoppføringslova',
      'types': {'BegrepId': {'from_schema': 'https://juss-demo.local/kj',

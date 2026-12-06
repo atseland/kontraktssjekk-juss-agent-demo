@@ -63,6 +63,7 @@ make test-porter
 - **Innstillinger:** `config/settings.json` (i git). Overstyr lokalt i `config/settings.local.json` eller med miljøvariabler `JUSS_<SEKSJON>__<NØKKEL>` (se `.env.example`).
 - **Opper-nøkkelen** står aldri i en fil. Den leses fra `OPPER_API_KEY`, ellers fra macOS-nøkkelringen (tjeneste `opper`). `scripts/opper-nokkel` skriver den ut for skall-bruk.
 - **Terskler** for beslutningene står i `decision/terskler.yaml`. De er midlertidige til `eval/` har satt dem.
+- **Kilder og testkontrakter:** `uv run scripts/hent-kilder` laster ned lovteksten (Lovdatas åpne data) og kildedokumentene i [kilder/kilder.yaml](kilder/kilder.yaml) til `kilder/`, som ikke er i git. [samples/contracts/](samples/contracts/README.md) er et utviklingssett med syntetiske kontrakter og en åpen fasit, generert med `scripts/generer-kontrakter`.
 - beslutninger: `/v3/compat/decisions`
 - reranking: `/v3/rerank`
 - embeddings: `/v3/compat/embeddings`
@@ -130,9 +131,9 @@ Agenter følger reglene i [AGENTS.md](AGENTS.md). Forslag til endringer legges i
 
 ## Evaluering
 
-8 syntetiske kontrakter med cirka 30 bevisst plantede feil. Hovedmålet er **feilaktige henvisninger per 100 funn**. I tillegg måles funnrate, falske alarmer, andel eskalert, kostnad og tid per kontrakt, og resultatet sammenlignes med én stor LLM som gjør alt.
+8 syntetiske kontrakter med 28 bevisst plantede feil. Hovedmålet er **feilaktige henvisninger per 100 funn**. I tillegg måles funnrate, falske alarmer, andel eskalert, kostnad og tid per kontrakt, og resultatet sammenlignes med én stor LLM som gjør alt.
 
-Kontraktene og fasiten er beskrevet i [docs/eval-kontrakter.md](docs/eval-kontrakter.md). Eieren lager dem for hånd, og de låses før agentene ser dem.
+Kontraktene og fasiten er beskrevet i [docs/eval-kontrakter.md](docs/eval-kontrakter.md). Eieren lager dem, og de låses før agentene ser dem. Utviklingssettet i `samples/contracts/` er noe annet: der er fasiten åpen, og feilene er andre.
 
 ## Plan
 

@@ -5,7 +5,8 @@ description: >-
   Domeneontologien. Begrepene (SKOS) styrer klassifisering, søk og fullstendighetssjekk.
   Fakta-klassene er det llm/ henter ut av en klausul per begrep, og det verify/ sjekker
   reglene mot (SHACL). Strukturtypene (Klausul, Ledd, Funn …) står i contracts/schema.linkml.yaml.
-  Lovhenvisningene er kontrollert mot Lovdata 2026-12-04.
+  Lovhenvisningene er kontrollert mot Lovdata 2026-12-04. Aliasene dekker både lovens nynorsk
+  og bokmålsformene som brukes i kontrakter og hos Boligtvistnemnda (overtagelse, førbefaring …).
 version: 0.1.0
 license: CC-BY-4.0
 prefixes:
@@ -45,17 +46,17 @@ enums:
       Forskudd:
         meaning: kj:Forskudd
         title: Forskuddsbetaling
-        aliases: [forskot, a konto, delbetaling før overtakelse]
+        aliases: [forskot, a konto, delbetaling før overtakelse, delbetaling før overtagelse]
         annotations: {lov: "buofl § 47", pakrevd_i: buofl_oppforing}
       Betaling:
         meaning: kj:Betaling
         title: Betaling og forfall av vederlag
-        aliases: [vederlag, sluttoppgjør, betalingsplan]
+        aliases: [vederlag, sluttoppgjør, sluttoppgjer, betalingsplan]
         annotations: {lov: "buofl § 46", pakrevd_i: buofl_oppforing}
       Overtakelse:
         meaning: kj:Overtakelse
         title: Overtakelse og overtakelsesforretning
-        aliases: [overtaking, overtakingsforretning, ferdigbefaring]
+        aliases: [overtaking, overtakingsforretning, overtagelse, overtagelsesforretning, overtakelsesforretning, overtakelsesprotokoll, overtagelsesprotokoll, førbefaring, ferdigbefaring]
         annotations: {lov: "buofl §§ 14–15", pakrevd_i: buofl_oppforing}
       Frist:
         meaning: kj:Frist
@@ -71,17 +72,17 @@ enums:
       Erstatning:
         meaning: kj:Erstatning
         title: Erstatning og ansvarsbegrensning
-        aliases: [skadebot, ansvarsfraskrivelse, ansvarsbegrensning]
+        aliases: [skadebot, skadeserstatning, ansvarsfraskrivelse, ansvarsbegrensning]
         annotations: {lov: "buofl §§ 19, 35, 36, 6"}
       Mangel:
         meaning: kj:Mangel
         title: Mangler og reklamasjon
-        aliases: [reklamasjon, reklamasjonsfrist, feil, som den er]
+        aliases: [reklamasjon, reklamasjonsfrist, feil, som den er, mangel, mangler, utbedring, retting, prisavslag]
         annotations: {lov: "buofl §§ 25, 30", pakrevd_i: buofl_oppforing}
       Tilbakehold:
         meaning: kj:Tilbakehold
         title: Tilbakeholdsrett
-        aliases: [holde tilbake betaling, tilbakeholde vederlag]
+        aliases: [holde tilbake betaling, tilbakeholde vederlag, tilbakeholdt beløp, tilbakeholdsrett]
         annotations: {lov: "buofl § 31"}
       Endring:
         meaning: kj:Endring
@@ -101,7 +102,7 @@ enums:
       Avbestilling:
         meaning: kj:Avbestilling
         title: Avbestilling
-        aliases: [avbestillingsgebyr, oppsigelse fra kjøper]
+        aliases: [avbestillingsgebyr, avbestillingserstatning, normalerstatning, normalskadebot, oppsigelse fra kjøper]
         annotations: {lov: "buofl §§ 52–54", pakrevd_i: buofl_oppforing}
       Ufravikelighet:
         meaning: kj:Ufravikelighet

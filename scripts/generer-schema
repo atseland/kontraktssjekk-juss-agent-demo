@@ -9,6 +9,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import re
 import tempfile
 from pathlib import Path
 
@@ -53,6 +54,9 @@ def skriv(rel: str, innhold: str, kilde: Path, kommentar: str):
     sti.parent.mkdir(parents=True, exist_ok=True)
     stempel = f"{kommentar} GENERERT av scripts/generer-schema fra {kilde.relative_to(ROT)}. Ikke rediger.\n" \
               f"{kommentar} kontrakt-sha256: {sha(kilde)}\n"
+    # Generatorene skriver stien til temp-kopien inn i utdataene. Bytt den med repo-stien,
+    # så samme kilde alltid gir samme fil.
+    innhold = re.sub(r"[^'\"\s]*/schema\.[a-z0-9_]+/" + re.escape(kilde.name), str(kilde.relative_to(ROT)), innhold)
     sti.write_text(stempel + innhold, encoding="utf-8")
     print(f"  {sti.relative_to(ROT)}")
 
