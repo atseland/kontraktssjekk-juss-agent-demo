@@ -241,7 +241,7 @@ class _PdfTabell:
                 linjer = _grupper_linjer(self.side, celler.get((r, k), []))
                 tekst = ""
                 for linje in linjer:
-                    tekst += linje.tekst if not tekst or tekst.endswith("-") else " " + linje.tekst
+                    tekst += linje.tekst if not tekst else _skille(tekst, linje.tekst) + linje.tekst
                 rad.append(_ren_celle(tekst))
             if any(rad):
                 rader.append(rad)
@@ -401,10 +401,22 @@ def les_pdf(fil: bytes, filnavn: str) -> list[Blokk]:
 
 
 def _skjot(avsnitt: Avsnitt, biter: list[tuple[str, bool]]) -> None:
-    """Legg en ny linje til avsnittet: mellomrom, eller ingenting etter bindestrek."""
+    """Legg en ny linje til avsnittet (se _skille)."""
     if not biter:
         return
     siste_tekst, siste_fet = avsnitt.biter[-1]
-    if not siste_tekst.endswith("-"):
-        avsnitt.biter[-1] = (siste_tekst + " ", siste_fet)
+    avsnitt.biter[-1] = (siste_tekst + _skille(siste_tekst, biter[0][0]), siste_fet)
     avsnitt.biter.extend(biter)
+
+
+_HENGENDE = re.compile(r"^(og|eller|samt|,)(\s|$)")
+
+
+def _skille(forrige: str, neste: str) -> str:
+    """Mellomrom mellom to linjer, men ikke etter bindestrek («TK-2026-» + «017»).
+
+    Unntak: hengende bindestrek («endrings-» + «og tilleggsarbeid») beholder mellomrommet.
+    """
+    if forrige.endswith("-") and not _HENGENDE.match(neste.lstrip()):
+        return ""
+    return " "

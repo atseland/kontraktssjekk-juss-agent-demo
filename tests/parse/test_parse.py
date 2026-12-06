@@ -159,3 +159,29 @@ def test_falsk_parser():
     assert [kl.nummer for kl in k.klausuler] == ["0", "1", "1.1", "1.2"]
     assert k.klausuler[2].anker.fra_avsnitt == 3
     assert KONTRAKT_IMPLEMENTASJONER["DocumentParser"][1] is FalskDocumentParser
+
+
+def test_linjeskift_etter_bindestrek():
+    from parse.avsnitt import _skille
+
+    assert "TK-2026-" + _skille("TK-2026-", "017") + "017" == "TK-2026-017"
+    assert "endrings-" + _skille("endrings-", "og tillegg") + "og tillegg" == "endrings- og tillegg"
+    assert _skille("klage-", "eller mekling") == " "
+    assert _skille("ord", "neste") == " "
+
+
+def test_fasitens_utdrag_staar_i_riktig_klausul(parset):
+    """Hver post i samples/contracts/fasit.yaml: klausulen finnes, og utdraget står ordrett i den."""
+    import yaml
+
+    feil = []
+    for post in yaml.safe_load((SETT / "fasit.yaml").read_text(encoding="utf-8")):
+        if not post.get("klausul"):
+            continue
+        k = {kl.nummer: kl for kl in parset[Path(post["kontrakt"]).stem].klausuler}
+        kl = k.get(str(post["klausul"]))
+        if kl is None:
+            feil.append(f"{post['kontrakt']} {post['klausul']}: klausulen finnes ikke")
+        elif post.get("utdrag") and normaliser(post["utdrag"]) not in normaliser(kl.tekst):
+            feil.append(f"{post['kontrakt']} {post['klausul']}: utdraget står ikke i klausulen: {post['utdrag']!r}")
+    assert not feil, "\n".join(feil)
