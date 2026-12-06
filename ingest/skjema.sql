@@ -82,8 +82,15 @@ CREATE TABLE IF NOT EXISTS kjoring (
     startet      timestamptz NOT NULL DEFAULT now(),
     ferdig       timestamptz,
     kostnad_usd  numeric NOT NULL DEFAULT 0,
-    feil         text
+    feil         text,
+    klausuler    integer NOT NULL DEFAULT 0,  -- tillegg (review/): Kjoring.fremdrift.klausuler
+    ferdige      integer NOT NULL DEFAULT 0,  -- tillegg (review/): Kjoring.fremdrift.ferdige
+    docx_ref     text                         -- tillegg (review/): sti til .docx med kommentarer
 );
+-- Tillegg for databaser laget før kolonnene over kom med (review/lager.py gjør det samme ved oppstart).
+ALTER TABLE kjoring ADD COLUMN IF NOT EXISTS klausuler integer NOT NULL DEFAULT 0;
+ALTER TABLE kjoring ADD COLUMN IF NOT EXISTS ferdige integer NOT NULL DEFAULT 0;
+ALTER TABLE kjoring ADD COLUMN IF NOT EXISTS docx_ref text;
 
 CREATE TABLE IF NOT EXISTS funn (
     id             text PRIMARY KEY,          -- ULID
