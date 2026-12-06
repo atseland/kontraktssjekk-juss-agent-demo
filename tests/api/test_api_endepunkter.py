@@ -190,12 +190,6 @@ def test_docx_ikke_ferdig_gir_409(klient):
     valider_problem(klient.get(f"/kjoringer/{KJORING_PAAGAAR}/docx"), 409)
 
 
-def test_docx_ref_som_objekt(klient, sql, tmp_path):
-    sql("UPDATE steg_resultat SET payload = %s WHERE kjoring_id = %s",
-        Jsonb({"docx_ref": str(tmp_path / "ut.docx")}), KJORING_FERDIG)
-    assert klient.get(f"/kjoringer/{KJORING_FERDIG}/docx").status_code == 200
-
-
 # --- GET /ledd ----------------------------------------------------------------------------------
 
 def test_hent_ledd_med_naboer_og_henvisninger(klient):

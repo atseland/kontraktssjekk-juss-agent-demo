@@ -83,8 +83,8 @@ def _seed(conn: psycopg.Connection, docx: Path) -> None:
     for nr, fra in [("4.2", 12), ("4.1", 10)]:
         conn.execute("INSERT INTO klausul VALUES (%s, %s, %s, 'Dagmulkt', 'Tekst', %s, %s, %s)",
                      (f"{KONTRAKT_ID}/{nr}", KONTRAKT_ID, nr, ["4 Frister", f"{nr} Dagmulkt"], fra, fra + 1))
-    conn.execute("INSERT INTO kjoring (id, kontrakt_id, status, ferdig, kostnad_usd) "
-                 "VALUES (%s, %s, 'ferdig', now(), 0.1234)", (KJORING_FERDIG, KONTRAKT_ID))
+    conn.execute("INSERT INTO kjoring (id, kontrakt_id, status, ferdig, kostnad_usd, docx_ref) "
+                 "VALUES (%s, %s, 'ferdig', now(), 0.1234, %s)", (KJORING_FERDIG, KONTRAKT_ID, str(docx)))
     conn.execute("INSERT INTO kjoring (id, kontrakt_id, status) VALUES (%s, NULL, 'parser')", (KJORING_PAAGAAR,))
     for fid, klausul, alv, status in [(FUNN_1, f"{KONTRAKT_ID}/4.2", "hoy", "verifisert"),
                                       (FUNN_2, None, "middels", "uverifisert"),
@@ -95,8 +95,6 @@ def _seed(conn: psycopg.Connection, docx: Path) -> None:
                      (fid, KJORING_FERDIG, klausul, "mangel" if klausul is None else "strid", alv, status))
     conn.execute("INSERT INTO sitat VALUES (%s, %s, '1 promille av det samla vederlaget', true, 'verifisert')",
                  (FUNN_1, LEDD_18_2))
-    conn.execute("INSERT INTO steg_resultat (kjoring_id, steg, nokkel, payload) VALUES "
-                 "(%s, 'skriv_docx', 'kjoring', %s)", (KJORING_FERDIG, psycopg.types.json.Jsonb(str(docx))))
 
 
 @pytest.fixture

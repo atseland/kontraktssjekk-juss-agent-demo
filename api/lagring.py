@@ -102,24 +102,9 @@ async def hent_kontrakt(conn: AsyncConnection, kontrakt_id: str) -> Kontrakt | N
 
 
 async def hent_docx_ref(conn: AsyncConnection, kjoring_id: str) -> str | None:
-    """docx_ref fra steg_resultat (skriv_docx, nøkkel «kjoring»).
-
-    Antakelse [docs]: temporal.yaml sier bare at skriv_docx gir en streng. Payloaden leses derfor
-    tolerant: en JSON-streng, eller et objekt med docx_ref, ref, sti eller resultat.
-    """
-    rad = await (await conn.execute(
-        "SELECT payload FROM steg_resultat WHERE kjoring_id = %s AND steg = 'skriv_docx' AND nokkel = 'kjoring'",
-        (kjoring_id,))).fetchone()
-    if rad is None:
-        return None
-    payload = rad["payload"]
-    if isinstance(payload, str):
-        return payload
-    if isinstance(payload, dict):
-        for n in ("docx_ref", "ref", "sti", "resultat"):
-            if isinstance(payload.get(n), str):
-                return payload[n]
-    return None
+    """Stien til .docx med kommentarer. review/ skriver den i kjoring.docx_ref etter skriv_docx."""
+    rad = await (await conn.execute("SELECT docx_ref FROM kjoring WHERE id = %s", (kjoring_id,))).fetchone()
+    return rad["docx_ref"] if rad else None
 
 
 async def siste_eval(conn: AsyncConnection) -> EvalRapport | None:
