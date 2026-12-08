@@ -47,7 +47,7 @@ export function Funnliste({ fase, funn, onVelg, laster }: {
               <h3 id={`gruppe-${gruppe.id}`} className="text-[14px] font-semibold">
                 {gruppe.tittel}
               </h3>
-              <span className="text-[13px] tabular-nums text-dempet">{gruppe.funn.length}</span>
+              <span className="text-[13px] text-dempet">{gruppe.funn.length}</span>
             </div>
             {gruppe.id === "venter" && (
               <p className="mb-2 px-2 text-[13px] leading-snug text-grafitt">

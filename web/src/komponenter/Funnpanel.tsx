@@ -63,6 +63,7 @@ export function Funnpanel({ kjoringId, fase, funn, rekkefolge, kontrakt, valgt, 
               rekkefolge={rekkefolge}
               indeks={indeks}
               kontrakt={kontrakt}
+              laast={fase === "ferdig" || fase === "feilet"}
               onVelg={onVelg}
             />
           </motion.div>

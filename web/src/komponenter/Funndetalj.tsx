@@ -22,10 +22,12 @@ type Props = {
   rekkefolge: Funn[];
   indeks: number;
   kontrakt: Kontrakt | null;
+  /** Kjøringen er avsluttet og Word-fila skrevet; vurderingene kan ikke endres lenger. */
+  laast: boolean;
   onVelg: (f: Funn | null) => void;
 };
 
-export function Funndetalj({ kjoringId, funn, alle, rekkefolge, indeks, kontrakt, onVelg }: Props) {
+export function Funndetalj({ kjoringId, funn, alle, rekkefolge, indeks, kontrakt, laast, onVelg }: Props) {
   const klausul = kontrakt?.klausuler?.find((k) => k.id === funn.klausul_id) ?? null;
   const omfang = alle.find(erOmfang);
   const betinget = !!omfang && !erOmfang(funn) && byggerPaBuofl(funn);
@@ -41,7 +43,7 @@ export function Funndetalj({ kjoringId, funn, alle, rekkefolge, indeks, kontrakt
         >
           <ArrowLeft className="size-4" aria-hidden /> Alle funn
         </button>
-        <div className="flex items-center gap-1 text-[13px] tabular-nums text-dempet">
+        <div className="flex items-center gap-1 text-[13px] text-dempet">
           <span className="mr-1">
             {indeks + 1} av {rekkefolge.length}
           </span>
@@ -126,7 +128,7 @@ export function Funndetalj({ kjoringId, funn, alle, rekkefolge, indeks, kontrakt
         </div>
       </div>
 
-      <Vurdering key={`vurdering-${funn.id}`} kjoringId={kjoringId} funn={funn} rekkefolge={rekkefolge} onVelg={onVelg} />
+      <Vurdering key={`vurdering-${funn.id}`} kjoringId={kjoringId} funn={funn} rekkefolge={rekkefolge} laast={laast} onVelg={onVelg} />
     </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertTriangle } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { memo, useEffect, useMemo, useRef } from "react";
 import type { Funn, Klausul, Kontrakt } from "@/lib/api";
 import { ALVORLIGHET, type Fase, begrepNavn, erUferdig, erVurdert } from "@/lib/juss";
@@ -278,6 +278,8 @@ function Stoppet({ feil }: { feil: string }) {
 
 /** Et svakt lysbånd som går nedover arket mens klausulene gjennomgås. */
 function Skann() {
+  // MotionConfig demper bare transform og layout; dette er en animasjon av «top», så vi sjekker selv.
+  if (useReducedMotion()) return null;
   return (
     <motion.div
       aria-hidden

@@ -54,7 +54,10 @@ function Status({ kjoring, venter, uferdige }: { kjoring?: Kjoring; venter: numb
     return (
       <p className={`${linje} text-middels`}>
         <span className="size-1.5 rounded-full bg-middels" aria-hidden />
-        Ingen fremdrift på over {Math.floor(sek / 60) > 120 ? `${Math.floor(sek / 3600)} timer` : `${Math.floor(sek / 60)} minutter`}. Gjennomgangen kan ha stoppet
+        <span className="sm:hidden">Kan ha stoppet</span>
+        <span className="hidden sm:inline">
+          Startet for {Math.floor(sek / 60) > 120 ? `${Math.floor(sek / 3600)} timer` : `${Math.floor(sek / 60)} minutter`} siden. Gjennomgangen kan ha stoppet
+        </span>
       </p>
     );
   }
@@ -127,5 +130,5 @@ function useMedgatt(startet: string | undefined, aktiv: boolean) {
   return Math.max(0, Math.round((na - new Date(startet).getTime()) / 1000));
 }
 
-/** En vanlig gjennomgang tar 2–4 min; etter 20 min sier vi fra i stedet for å telle videre. */
+/** En vanlig gjennomgang tar 2–4 min. API-et gir ikke tidspunkt for siste fremdrift, så etter 20 min fra start sier vi fra i stedet for å telle videre. */
 const HENGER_ETTER_SEK = 20 * 60;

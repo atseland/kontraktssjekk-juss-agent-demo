@@ -202,7 +202,7 @@ function Tidligere({ liste }: { liste: Oppføring[] }) {
                 <FileText className="size-4 shrink-0 text-dempet" aria-hidden />
                 <span className="min-w-0 flex-1 truncate">{o.filnavn ?? "Kontrakt"}</span>
                 <span className="shrink-0 text-[13px] text-dempet">{statusKort(k?.status)}</span>
-                <span className="w-28 shrink-0 text-right text-[13px] tabular-nums text-dempet">
+                <span className="w-28 shrink-0 text-right text-[13px] text-dempet">
                   {datoTekst(k?.startet ?? o.startet)}
                 </span>
               </Link>

@@ -10,8 +10,9 @@ import { erOmfang } from "@/lib/juss";
 type Svar = "godkjent" | "avvist";
 
 /** Advokatens avgjørelse. Står fast nederst i panelet, så den alltid er ett klikk unna. */
-export function Vurdering({ kjoringId, funn, rekkefolge, onVelg }: {
+export function Vurdering({ kjoringId, funn, rekkefolge, laast, onVelg }: {
   kjoringId: string;
+  laast: boolean;
   funn: Funn;
   rekkefolge: Funn[];
   onVelg: (f: Funn | null) => void;
@@ -52,6 +53,9 @@ export function Vurdering({ kjoringId, funn, rekkefolge, onVelg }: {
   const omfang = erOmfang(funn);
   const opptatt = vurder.isPending ? vurder.variables : null;
 
+  // Word-fila skrives én gang når kjøringen blir ferdig, så en endring etterpå ville ikke kommet med i den.
+  if (laast && !vurdert) return null;
+
   return (
     <div className="shrink-0 border-t border-linje bg-papir px-5 py-4 shadow-[0_-12px_24px_-20px_rgba(22,32,42,0.35)]">
       {vurdert ? (
@@ -59,7 +63,7 @@ export function Vurdering({ kjoringId, funn, rekkefolge, onVelg }: {
           <p className="text-[14px] text-grafitt">
             Du har {funn.status === "godkjent" ? "godkjent" : "avvist"} {omfang ? "varselet" : "funnet"}.
           </p>
-          <button
+          {!laast && <button
             type="button"
             disabled={vurder.isPending}
             onClick={() => vurder.mutate(funn.status === "godkjent" ? "avvist" : "godkjent")}
@@ -67,7 +71,7 @@ export function Vurdering({ kjoringId, funn, rekkefolge, onVelg }: {
           >
             {vurder.isPending && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
             Endre til {funn.status === "godkjent" ? "avvist" : "godkjent"}
-          </button>
+          </button>}
         </div>
       ) : (
         <>
