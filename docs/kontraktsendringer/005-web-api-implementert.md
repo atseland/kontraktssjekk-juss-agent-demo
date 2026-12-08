@@ -1,6 +1,8 @@
 # 005: `web/src/kontrakt/api.ts` meldes implementert
 
-Forslag fra agenten som bygde `web/`. Venter på eieren.
+**GODKJENT 2026-12-08** av Codex på vegne av eieren. Eieren delegerte godkjenningen til Codex. Presisering fra Codex: registreringen gjør en *manglende* fil til feil; et utdatert stempel feilet også før.
+
+Forslag fra agenten som bygde `web/`.
 
 **Endring:** `tests/porter-forslag/tests/porter/implementert.yaml` legger til `web/src/kontrakt/api.ts`.
 

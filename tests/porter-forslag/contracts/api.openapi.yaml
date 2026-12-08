@@ -25,6 +25,7 @@ paths:
     get:
       operationId: list_kjoringer
       # Nyeste først. Brukes av web/ til «Nylig åpnet» på forsiden.
+      description: "Sortert etter lagret `startet` synkende, deretter `id` synkende ved likt tidspunkt."
       parameters:
         - {name: grense, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
       responses:

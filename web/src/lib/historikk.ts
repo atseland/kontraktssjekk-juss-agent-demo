@@ -1,6 +1,6 @@
-// Gjennomganger brukeren har startet eller åpnet i denne nettleseren. API-et har ingen liste
-// over kjøringer ennå (se docs/kontraktsendringer/005), så listen ligger lokalt.
-export type Oppføring = { id: string; filnavn?: string; startet: string };
+// Gjennomganger brukeren har startet eller åpnet i denne nettleseren. Forsiden lister kjøringene fra
+// GET /kjoringer (forslag 006); dette lageret husker filnavn og er reserve når API-et ikke svarer.
+export type Oppføring = { id: string; filnavn?: string; startet: string; status?: string };
 
 const NOKKEL = "kontraktssjekk.gjennomganger";
 const MAKS = 30;

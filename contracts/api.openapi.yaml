@@ -21,6 +21,16 @@ paths:
       responses:
         "202": {description: Startet, content: {application/json: {schema: {$ref: "#/components/schemas/KjoringStartet"}}}}
         default: {$ref: "#/components/responses/Feil"}
+  /kjoringer:
+    get:
+      operationId: list_kjoringer
+      # Nyeste først. Brukes av web/ til «Nylig åpnet» på forsiden.
+      description: "Sortert etter lagret `startet` synkende, deretter `id` synkende ved likt tidspunkt."
+      parameters:
+        - {name: grense, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        "200": {description: OK, content: {application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Kjoring"}}}}}
+        default: {$ref: "#/components/responses/Feil"}
   /kjoringer/{id}:
     get:
       operationId: hent_kjoring

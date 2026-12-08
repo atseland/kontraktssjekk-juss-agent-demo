@@ -1,5 +1,5 @@
 // GENERERT fra contracts/api.openapi.yaml med web/scripts/generer-kontrakt.mjs. Ikke rediger.
-// kontrakt-sha256: 64148b9e3265095dca897f526b79c60b1fa8731b79f5ad11de4474f7507eea92
+// kontrakt-sha256: 22150d1eb813d1b403bebdda64027589ecede8604c428a6f24df4c8fb19f3339
 export interface paths {
     "/kontrakter": {
         parameters: {
@@ -11,6 +11,23 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["start_gjennomgang"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/kjoringer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Sortert etter lagret `startet` synkende, deretter `id` synkende ved likt tidspunkt. */
+        get: operations["list_kjoringer"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -361,6 +378,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KjoringStartet"];
+                };
+            };
+            default: components["responses"]["Feil"];
+        };
+    };
+    list_kjoringer: {
+        parameters: {
+            query?: {
+                grense?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Kjoring"][];
                 };
             };
             default: components["responses"]["Feil"];

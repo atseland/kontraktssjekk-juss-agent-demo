@@ -1,12 +1,12 @@
 "use client";
 
-import { useMutation, useQueries } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery } from "@tanstack/react-query";
 import { ArrowUpFromLine, FileText, LoaderCircle } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ApiFeil, hentKjoring, startGjennomgang } from "@/lib/api";
+import { ApiFeil, hentKontrakt, listKjoringer, startGjennomgang } from "@/lib/api";
 import { husk, lesHistorikk, type Oppføring } from "@/lib/historikk";
 import { datoTekst } from "@/lib/juss";
 import { Merke } from "./Merke";
@@ -17,6 +17,13 @@ export function Start() {
   const router = useRouter();
   const [historikk, setHistorikk] = useState<Oppføring[]>([]);
   useEffect(() => setHistorikk(lesHistorikk()), []);
+  const kjoringer = useQuery({ queryKey: ["kjoringer"], queryFn: () => listKjoringer(6), staleTime: 10_000 });
+  // Listen kommer fra API-et. Lokal historikk brukes bare til filnavn vi allerede kjenner,
+  // og som reserve hvis API-et ikke svarer.
+  const kjente = new Map(historikk.map((o) => [o.id, o]));
+  const liste: Oppføring[] = kjoringer.data
+    ? kjoringer.data.map((k) => ({ id: k.id, filnavn: kjente.get(k.id)?.filnavn, startet: k.startet, status: k.status }))
+    : kjoringer.isError ? historikk : [];
 
   const start = useMutation({
     mutationFn: startGjennomgang,
@@ -51,7 +58,7 @@ export function Start() {
             feil={start.error ? feilTekst(start.error) : null}
             onFil={(fil) => start.mutate(fil)}
           />
-          {historikk.length > 0 && <Tidligere liste={historikk} />}
+          {liste.length > 0 && <Tidligere liste={liste} />}
         </section>
       </main>
     </div>
@@ -178,33 +185,34 @@ function Ark({ aktiv }: { aktiv: boolean }) {
 }
 
 function Tidligere({ liste }: { liste: Oppføring[] }) {
-  const statuser = useQueries({
-    queries: liste.slice(0, 6).map((o) => ({
-      queryKey: ["kjoring", o.id],
-      queryFn: () => hentKjoring(o.id),
-      staleTime: 10_000,
+  const vis = liste.slice(0, 6);
+  // Filnavnet står på kontrakten. Det hentes bare for rader vi ikke kjenner navnet på.
+  const kontrakter = useQueries({
+    queries: vis.map((o) => ({
+      queryKey: ["kontrakt", o.id],
+      queryFn: () => hentKontrakt(o.id),
+      enabled: !o.filnavn,
+      staleTime: Infinity,
     })),
   });
 
   return (
     <div>
-      <h2 className="mb-2 text-[14px] font-medium text-grafitt">Nylig åpnet</h2>
+      <h2 className="mb-2 text-[14px] font-medium text-grafitt">Siste gjennomganger</h2>
       <ul className="divide-y divide-linje border-y border-linje">
-        {liste.slice(0, 6).map((o, i) => {
-          const k = statuser[i]?.data;
+        {vis.map((o, i) => {
+          const filnavn = o.filnavn ?? kontrakter[i]?.data?.filnavn;
           return (
             <li key={o.id}>
               <Link
                 href={`/kjoring/${o.id}`}
-                onClick={() => husk(o)}
+                onClick={() => husk({ id: o.id, filnavn, startet: o.startet })}
                 className="flex items-center gap-3 py-3 text-[15px] transition-colors hover:text-fjord"
               >
                 <FileText className="size-4 shrink-0 text-dempet" aria-hidden />
-                <span className="min-w-0 flex-1 truncate">{o.filnavn ?? "Kontrakt"}</span>
-                <span className="shrink-0 text-[13px] text-dempet">{statusKort(k?.status)}</span>
-                <span className="w-28 shrink-0 text-right text-[13px] text-dempet">
-                  {datoTekst(k?.startet ?? o.startet)}
-                </span>
+                <span className="min-w-0 flex-1 truncate">{filnavn ?? "Kontrakt"}</span>
+                <span className="shrink-0 text-[13px] text-dempet">{statusKort(o.status)}</span>
+                <span className="w-28 shrink-0 text-right text-[13px] text-dempet">{datoTekst(o.startet)}</span>
               </Link>
             </li>
           );

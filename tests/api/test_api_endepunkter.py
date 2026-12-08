@@ -118,6 +118,25 @@ def test_kjoring_uten_query_svar(klient):
     assert data["fremdrift"] == {"klausuler": 0, "ferdige": 0}
 
 
+# --- GET /kjoringer ------------------------------------------------------------------------------
+
+def test_list_kjoringer_nyeste_forst(klient):
+    svar = klient.get("/kjoringer")
+    assert svar.status_code == 200
+    data = svar.json()
+    for k in data:
+        valider("Kjoring", k)
+    # Begge radene lages i samme transaksjon (lik startet), så id avgjør: synkende.
+    assert [k["id"] for k in data] == sorted([KJORING_FERDIG, KJORING_PAAGAAR], reverse=True)
+    assert {k["id"]: k["kontrakt_id"] for k in data}[KJORING_PAAGAAR] == KJORING_PAAGAAR
+
+
+def test_list_kjoringer_grense(klient):
+    assert len(klient.get("/kjoringer?grense=1").json()) == 1
+    valider_problem(klient.get("/kjoringer?grense=0"), 422)
+    valider_problem(klient.get("/kjoringer?grense=101"), 422)
+
+
 # --- GET /kjoringer/{id}/funn -------------------------------------------------------------------
 
 def test_list_funn(klient):

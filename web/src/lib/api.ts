@@ -29,6 +29,12 @@ function feil(svar: Response, problem: unknown): ApiFeil {
   return new ApiFeil(svar.status, p.title ?? `Feil ${svar.status}`, p.detail);
 }
 
+export async function listKjoringer(grense = 6): Promise<Kjoring[]> {
+  const { data, error, response } = await api.GET("/kjoringer", { params: { query: { grense } } });
+  if (!data) throw feil(response, error);
+  return data;
+}
+
 export async function hentKjoring(id: string): Promise<Kjoring> {
   const { data, error, response } = await api.GET("/kjoringer/{id}", { params: { path: { id } } });
   if (!data) throw feil(response, error);

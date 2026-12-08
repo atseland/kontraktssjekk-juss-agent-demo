@@ -27,3 +27,4 @@ leveranser:
   - verify
   - review
   - api
+  - web/src/kontrakt/api.ts

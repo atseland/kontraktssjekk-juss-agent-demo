@@ -34,6 +34,12 @@ async def hent_kjoring(conn: AsyncConnection, kjoring_id: str) -> dict | None:
         (kjoring_id,))).fetchone()
 
 
+async def list_kjoringer(conn: AsyncConnection, grense: int) -> list[dict]:
+    return await (await conn.execute(
+        "SELECT id, kontrakt_id, status, startet, ferdig, kostnad_usd, feil FROM kjoring "
+        "ORDER BY startet DESC, id DESC LIMIT %s", (grense,))).fetchall()
+
+
 async def antall_klausuler(conn: AsyncConnection, kontrakt_id: str | None) -> int:
     if not kontrakt_id:
         return 0

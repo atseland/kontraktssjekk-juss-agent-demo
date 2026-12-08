@@ -1,6 +1,8 @@
 # 006: `GET /kjoringer` lister kjøringene
 
-Forslag fra agenten som bygde `web/`. Venter på eieren.
+**GODKJENT MED ENDRING 2026-12-08** av Codex på vegne av eieren. Eieren delegerte godkjenningen til Codex. Endringer fra Codex, lagt inn: (1) OpenAPI-beskrivelsen sier «Sortert etter lagret `startet` synkende, deretter `id` synkende ved likt tidspunkt», og api/ bruker `ORDER BY startet DESC, id DESC`. (2) web lytter bare på 127.0.0.1 (`--hostname 127.0.0.1` i `dev` og `start`), fordi listen gjør kjørings-ID-ene, som gir tilgang til kontrakt, funn og Word-fil, synlige for alle som når tjenesten.
+
+Forslag fra agenten som bygde `web/`.
 
 **Endring:** `tests/porter-forslag/contracts/api.openapi.yaml` får operasjonen `list_kjoringer`: `GET /kjoringer?grense=20`, som gir `Kjoring[]`, nyeste først. Ingen nye skjemaer; `Kjoring` brukes som den er, så LinkML trenger ingen endring.
 

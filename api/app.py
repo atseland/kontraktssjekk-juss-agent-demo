@@ -94,6 +94,14 @@ def _liste(verdi: str | None) -> list[str] | None:
     return [v.strip() for v in verdi.split(",") if v.strip()] or None
 
 
+def _kjoring(rad: dict, fremdrift: Fremdrift) -> Kjoring:
+    # Kontrakten får kjøringens ID (review.med_kontrakt_id). Før parse er ferdig er kolonnen NULL,
+    # og da er kjøringens ID likevel riktig verdi (forslag 002 ble avvist).
+    return Kjoring(id=rad["id"], kontrakt_id=rad["kontrakt_id"] or rad["id"], status=rad["status"], fremdrift=fremdrift,
+                   startet=rad["startet"], ferdig=rad["ferdig"], kostnad_usd=float(rad["kostnad_usd"] or 0),
+                   feil=rad["feil"])
+
+
 async def _fremdrift(avh: Avhengigheter, conn, rad: dict) -> Fremdrift:
     """Fremdrift fra query `status` mot workflowen. Uten svar: tall fra Postgres."""
     if rad["status"] not in ("ferdig", "feilet"):
@@ -151,18 +159,20 @@ def lag_app(avhengigheter: Avhengigheter | None = None) -> FastAPI:
             raise Problem(503, "Arbeidsflyten kunne ikke startes", str(e)) from e
         return KjoringStartet(kjoring_id=kjoring_id)
 
+    @app.get("/kjoringer", operation_id="list_kjoringer", response_model=list[Kjoring],
+             response_model_exclude_none=True)
+    async def list_kjoringer(avh: Avh, grense: Annotated[int, Query(ge=1, le=100)] = 20):
+        async with avh.db.forbindelse() as conn:
+            rader = await lagring.list_kjoringer(conn, grense)
+            return [_kjoring(rad, await _fremdrift(avh, conn, rad)) for rad in rader]
+
     @app.get("/kjoringer/{id}", operation_id="hent_kjoring", response_model=Kjoring, response_model_exclude_none=True)
     async def hent_kjoring(id: str, avh: Avh):
         async with avh.db.forbindelse() as conn:
             rad = await lagring.hent_kjoring(conn, id)
             if rad is None:
                 raise Problem(404, "Fant ikke kjøringen", id)
-            fremdrift = await _fremdrift(avh, conn, rad)
-        # Kontrakten får kjøringens ID (review.med_kontrakt_id). Før parse er ferdig er kolonnen NULL,
-        # og da er kjøringens ID likevel riktig verdi (forslag 002 ble avvist).
-        return Kjoring(id=rad["id"], kontrakt_id=rad["kontrakt_id"] or rad["id"], status=rad["status"], fremdrift=fremdrift,
-                       startet=rad["startet"], ferdig=rad["ferdig"], kostnad_usd=float(rad["kostnad_usd"] or 0),
-                       feil=rad["feil"])
+            return _kjoring(rad, await _fremdrift(avh, conn, rad))
 
     @app.get("/kjoringer/{id}/funn", operation_id="list_funn", response_model=list[Funn],
              response_model_exclude_none=True)
