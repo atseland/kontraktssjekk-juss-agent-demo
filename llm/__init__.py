@@ -27,9 +27,16 @@ def lag_klient(send: Callable[[str, dict], dict]) -> OpperLLM:
 
 
 def lag_opper_klient(cache: Svarcache | None = None) -> OpperLLM:
-    """Den ekte klienten mot Opper. Nøkkelen leses først ved første kall."""
+    """Den ekte klienten. Med llm.leverandor = "codex" (config) går kallene via `codex exec` (llm/codex.py),
+    ellers via Opper. Nøkkelen til Opper leses først ved første kall."""
+    oppsett = innstillinger()
+    cache = cache if cache is not None else lag_cache(oppsett)
+    if oppsett.get("llm", {}).get("leverandor") == "codex":
+        from .codex import MODELL, codex_send
+        from .klient import INNSATS
+        return OpperLLM(codex_send(INNSATS), {r: f"{MODELL}#{r}" for r in ROLLER}, cache)
     from .opper import opper_send
-    return OpperLLM(opper_send(), MODELLER, cache if cache is not None else lag_cache(innstillinger()))
+    return OpperLLM(opper_send(), MODELLER, cache)
 
 
 KONTRAKT_IMPLEMENTASJONER = {"LLMClient": [FalskLLM, lag_opper_klient]}

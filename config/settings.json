@@ -33,6 +33,7 @@
     "api_url": "http://localhost:8000",
     "lovdata_url": "https://api.lovdata.no"
   },
+  "llm": {"leverandor": "codex", "merknad": "codex = Claude-rollene via codex exec (lokal testing, eierens valg 2026-12-08); opper = via Opper"},
   "budsjett": {
     "cache": true,
     "maks_usd_per_kjoring": 0.5
