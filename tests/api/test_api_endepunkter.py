@@ -102,7 +102,7 @@ def test_kjoring_fremdrift_fra_workflow_query(klient, arbeidsflyt):
     valider("Kjoring", data)
     assert data["fremdrift"] == {"klausuler": 12, "ferdige": 5}
     assert data["status"] == "parser"           # Postgres er fasit for status
-    assert data["kontrakt_id"] == ""            # ikke parset ennå
+    assert data["kontrakt_id"] == KJORING_PAAGAAR   # ikke parset ennå: kontrakten får kjøringens ID
 
 
 def test_kjoring_uten_query_svar(klient):

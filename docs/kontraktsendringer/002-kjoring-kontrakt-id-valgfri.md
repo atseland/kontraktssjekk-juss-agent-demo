@@ -1,6 +1,6 @@
 # 002: `Kjoring.kontrakt_id` er valgfri til kontrakten er lest inn
 
-Forslag fra agenten som bygde `api/`. Ikke godkjent.
+Forslag fra agenten som bygde `api/`. **AVVIST 2026-12-08** av Codex på vegne av eieren (eieren delegerte godkjenningen 2026-12-08). Grunn: kontrakten får allerede kjøringens ID (`review.med_kontrakt_id`), så api/ svarer med kjøringens ID før parsing. Ingen kontraktsendring trengs.
 
 **Endring:**
 - `tests/porter-forslag/contracts/api.openapi.yaml`: `Kjoring.kontrakt_id` tas ut av `required` og blir `{type: [string, "null"]}`.

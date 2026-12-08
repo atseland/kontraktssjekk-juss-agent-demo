@@ -158,9 +158,9 @@ def lag_app(avhengigheter: Avhengigheter | None = None) -> FastAPI:
             if rad is None:
                 raise Problem(404, "Fant ikke kjøringen", id)
             fremdrift = await _fremdrift(avh, conn, rad)
-        # kontrakt_id er påkrevd i kontrakten, men NULL til parse er ferdig. Da gis "" (se
-        # docs/kontraktsendringer/002-kjoring-kontrakt-id-valgfri.md).
-        return Kjoring(id=rad["id"], kontrakt_id=rad["kontrakt_id"] or "", status=rad["status"], fremdrift=fremdrift,
+        # Kontrakten får kjøringens ID (review.med_kontrakt_id). Før parse er ferdig er kolonnen NULL,
+        # og da er kjøringens ID likevel riktig verdi (forslag 002 ble avvist).
+        return Kjoring(id=rad["id"], kontrakt_id=rad["kontrakt_id"] or rad["id"], status=rad["status"], fremdrift=fremdrift,
                        startet=rad["startet"], ferdig=rad["ferdig"], kostnad_usd=float(rad["kostnad_usd"] or 0),
                        feil=rad["feil"])
 

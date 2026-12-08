@@ -38,6 +38,7 @@ def lag_ekte_avhengigheter(lager: PgLager) -> Avhengigheter:
     from verify import lag_verifier
 
     oppsett = innstillinger()
+    les_playbook()  # docs/kontrakter.md §7: en ugyldig playbook stopper oppstarten
     cache_paa = oppsett.get("budsjett", {}).get("cache", True)
     dcache = PgSvarcache(lager, "decision") if cache_paa else IngenCache()
     lcache = PgSvarcache(lager, "llm") if cache_paa else LLMIngenCache()

@@ -1,6 +1,6 @@
 # 003: review/ bruker schema, playbook og pg
 
-Forslag fra agenten som bygde `review/`. Ikke godkjent. Bygger på samme forslagsfil som 001.
+Forslag fra agenten som bygde `review/`. **GODKJENT 2026-12-08** av Codex på vegne av eieren (eieren delegerte godkjenningen 2026-12-08). Bygger på samme forslagsfil som 001.
 
 **Endring** (`tests/porter-forslag/docs/moduler.yaml`):
 - `review.kan_kalle`: legg til `schema`, `playbook` og `pg`.

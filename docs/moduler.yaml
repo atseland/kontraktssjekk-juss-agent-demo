@@ -9,19 +9,19 @@ moduler:
   web:       {type: kode, sprak: ts, kan_kalle: [assistant, api]}
   assistant: {type: kode, sprak: ts, kan_kalle: [api, codex]}
   api:       {type: kode, sprak: py, kan_kalle: [review, retrieval, verify, schema, pg]}
-  review:    {type: kode, sprak: py, kan_kalle: [parse, retrieval, decision, llm, verify, output, temporal, langfuse]}
+  review:    {type: kode, sprak: py, kan_kalle: [parse, retrieval, decision, llm, verify, output, schema, playbook, temporal, langfuse, pg]}
   parse:     {type: kode, sprak: py, kan_kalle: [schema]}
   retrieval: {type: kode, sprak: py, kan_kalle: [schema, os, neo, pg, emb]}
   decision:  {type: kode, sprak: py, kan_kalle: [schema, playbook, jev, langfuse]}
   llm:       {type: kode, sprak: py, kan_kalle: [schema, playbook, claude, langfuse]}
-  verify:    {type: kode, sprak: py, kan_kalle: [schema, pg, decision]}
+  verify:    {type: kode, sprak: py, kan_kalle: [schema, pg, decision, playbook]}
   output:    {type: kode, sprak: py, kan_kalle: [schema]}
   schema:    {type: kode, sprak: py, kan_kalle: [ontology]}
   ingest:    {type: kode, sprak: py, kan_kalle: [schema, pg, os, neo, lovdata, emb, ontology]}
   eval:      {type: kode, sprak: py, kan_kalle: [review, schema, pg, langfuse]}
   # --- data ---
   ontology:  {type: data, kan_kalle: []}
-  playbook:  {type: data, kan_kalle: [ontology]}
+  playbook:  {type: data, kan_kalle: [ontology, schema]}
   # --- infrastruktur ---
   pg:        {type: infrastruktur, kan_kalle: []}
   os:        {type: infrastruktur, kan_kalle: []}

@@ -1,6 +1,6 @@
 # 001: verify/ leser playbook/, og playbook/ validerer mot schema/
 
-Forslag fra agenten som bygde `verify/` og `playbook/`. Ikke godkjent.
+Forslag fra agenten som bygde `verify/` og `playbook/`. **GODKJENT 2026-12-08** av Codex på vegne av eieren (eieren delegerte godkjenningen 2026-12-08).
 
 **Endring** (`tests/porter-forslag/docs/moduler.yaml`):
 - `verify.kan_kalle`: legg til `playbook`.

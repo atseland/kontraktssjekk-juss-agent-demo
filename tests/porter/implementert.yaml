@@ -17,3 +17,13 @@ leveranser:
   - schema/jsonschema/kontrakt.schema.json
   - schema/shacl/kontrakt.shacl.ttl
   - ontology/kontraktsjuss.linkml.yaml
+  - retrieval
+  - ingest
+  - ingest/skjema.sql
+  - parse
+  - output
+  - decision
+  - llm
+  - verify
+  - review
+  - api
