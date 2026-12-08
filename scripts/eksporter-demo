@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Eksporterer ekte kjøringer til demo-modusen i web/ (NEXT_PUBLIC_DEMO=1).
+
+For hver kjøring i KJORINGER skrives
+  web/src/demo/data/<kort>.json   kjøring, kontrakt, funn og lovleddene sitatene peker på
+  web/public/demo/<kort>.docx     Word-fila slik API-et leverer den
+
+Funnene får tilbake statusen de hadde før advokaten vurderte dem (verifisert eller
+uverifisert). Den leses fra Temporal-historikken, fordi API-et skriver over statusen ved
+godkjenning. Krever at API-et (localhost:8000) og Temporal kjører.
+
+Kjør: uv run scripts/eksporter-demo
+"""
+import asyncio
+import json
+import sys
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+from temporalio.client import Client
+
+ROT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROT))
+from config import innstillinger  # noqa: E402
+
+API = "http://localhost:8000"
+DATA = ROT / "web" / "src" / "demo" / "data"
+FILER = ROT / "web" / "public" / "demo"
+
+# kort navn -> kjørings-ID. Valgt fordi de til sammen viser funn som venter på advokaten (u4),
+# en ren kildekontrollert kjøring (u2) og varselet om at kontrakten er utenfor buofl (u6).
+KJORINGER = {
+    "u4": "01M9C0Q31YRBMEMZQB40M1Q1F6",
+    "u2": "01M9BRS5FC27VF602FB13S73AG",
+    "u6": "01M9BVFYE79X7AT5Y8TZ4WQWZZ",
+}
+
+
+def hent(sti: str):
+    with urllib.request.urlopen(API + sti) as svar:
+        return json.load(svar)
+
+
+async def opprinnelig_status(klient: Client, kjoring_id: str) -> dict[str, str]:
+    """funn_id -> status slik verifiser_sitater og fullstendighet satte den."""
+    planlagt, ut = {}, {}
+    async for ev in klient.get_workflow_handle(kjoring_id).fetch_history_events():
+        a = ev.activity_task_scheduled_event_attributes
+        if a.activity_type.name:
+            planlagt[ev.event_id] = a.activity_type.name
+        r = ev.activity_task_completed_event_attributes
+        if not r.scheduled_event_id:
+            continue
+        navn = planlagt[r.scheduled_event_id]
+        for p in r.result.payloads:
+            svar = json.loads(p.data)
+            if navn == "verifiser_sitater":
+                ut[svar["funn_id"]] = svar["status"]
+            elif navn == "fullstendighet":
+                for f in svar.get("funn", []):
+                    ut[f["funn_id"]] = f["status"]
+    return ut
+
+
+async def main() -> None:
+    DATA.mkdir(parents=True, exist_ok=True)
+    FILER.mkdir(parents=True, exist_ok=True)
+    t = innstillinger()["tjenester"]
+    klient = await Client.connect(t["temporal_adresse"], namespace=t["temporal_navnerom"])
+    for kort, kid in KJORINGER.items():
+        kjoring = hent(f"/kjoringer/{kid}")
+        kontrakt = hent(f"/kjoringer/{kid}/kontrakt")
+        funn = hent(f"/kjoringer/{kid}/funn")
+        status = await opprinnelig_status(klient, kid)
+        for f in funn:
+            f["status"] = status.get(f["id"], f["status"])
+        ider = sorted({s["ledd_id"] for f in funn for s in f.get("sitater") or []})
+        ledd = {i: hent("/ledd?" + urllib.parse.urlencode({"ledd_id": i})) for i in ider}
+        uverifiserte = sum(f["status"] == "uverifisert" for f in funn)
+        kjoring["status"] = "venter_vurdering" if uverifiserte else "ferdig"
+        (DATA / f"{kort}.json").write_text(json.dumps(
+            {"kjoring": kjoring, "kontrakt": kontrakt, "funn": funn, "ledd": ledd},
+            ensure_ascii=False, separators=(",", ":")))
+        urllib.request.urlretrieve(f"{API}/kjoringer/{kid}/docx", FILER / f"{kort}.docx")
+        print(f"{kort}: {kontrakt['filnavn']}, {len(funn)} funn ({uverifiserte} venter), {len(ledd)} ledd")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

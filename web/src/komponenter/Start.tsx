@@ -6,7 +6,8 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ApiFeil, hentKontrakt, listKjoringer, startGjennomgang } from "@/lib/api";
+import { EKSEMPLER, startEksempel } from "@/demo";
+import { ApiFeil, DEMO, hentKontrakt, listKjoringer, startGjennomgang } from "@/lib/api";
 import { husk, lesHistorikk, type Oppføring } from "@/lib/historikk";
 import { datoTekst } from "@/lib/juss";
 import { Merke } from "./Merke";
@@ -53,12 +54,18 @@ export function Start() {
         </section>
 
         <section className="flex flex-col gap-10">
-          <Slipp
-            opptatt={start.isPending}
-            feil={start.error ? feilTekst(start.error) : null}
-            onFil={(fil) => start.mutate(fil)}
-          />
-          {liste.length > 0 && <Tidligere liste={liste} />}
+          {DEMO ? (
+            <Eksempler />
+          ) : (
+            <>
+              <Slipp
+                opptatt={start.isPending}
+                feil={start.error ? feilTekst(start.error) : null}
+                onFil={(fil) => start.mutate(fil)}
+              />
+              {liste.length > 0 && <Tidligere liste={liste} />}
+            </>
+          )}
         </section>
       </main>
     </div>
@@ -67,7 +74,9 @@ export function Start() {
 
 function Slik() {
   const steg = [
-    ["Last opp", "Word eller PDF. Gjennomgangen tar vanligvis 2–4 minutter."],
+    DEMO
+      ? ["Velg en kontrakt", "Demoen spiller av en ekte gjennomgang, kortet ned til under et halvt minutt."]
+      : ["Last opp", "Word eller PDF. Gjennomgangen tar vanligvis 2–4 minutter."],
     ["Les funnene", "Hvert funn står ved siden av klausulen, med lovteksten det bygger på."],
     ["Avgjør", "Godkjenn eller avvis. Så laster du ned kontrakten med kommentarer i Word."],
   ];
@@ -81,6 +90,42 @@ function Slik() {
         </li>
       ))}
     </ol>
+  );
+}
+
+/** Demo: velg en av de innspilte kontraktene i stedet for å laste opp. */
+function Eksempler() {
+  const router = useRouter();
+  const start = useMutation({ mutationFn: startEksempel, onSuccess: (id) => router.push(`/kjoring/${id}`) });
+  return (
+    <div>
+      <h2 className="mb-3 text-[14px] font-medium text-grafitt">Velg en eksempelkontrakt</h2>
+      <ul className="flex flex-col gap-3">
+        {EKSEMPLER.map((e) => (
+          <li key={e.kort}>
+            <button
+              type="button"
+              disabled={start.isPending}
+              onClick={() => start.mutate(e.kort)}
+              className="group flex w-full items-start gap-4 rounded-[12px] border border-linje bg-papir px-5 py-4 text-left shadow-[0_1px_0_rgba(22,32,42,0.04),0_12px_30px_-24px_rgba(22,32,42,0.35)] transition-colors hover:border-fjord disabled:opacity-60"
+            >
+              <FileText className="mt-0.5 size-5 shrink-0 text-dempet transition-colors group-hover:text-fjord" aria-hidden />
+              <span className="flex-1">
+                <span className="block text-[16px] font-medium text-blekk">{e.tittel}</span>
+                <span className="block text-[14px] text-grafitt">{e.tekst}</span>
+              </span>
+              {start.isPending && start.variables === e.kort && (
+                <LoaderCircle className="mt-1 size-4 shrink-0 animate-spin text-dempet" aria-hidden />
+              )}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 max-w-[52ch] text-[13px] leading-relaxed text-dempet">
+        Dette er innspilte kjøringer av ekte gjennomganger av syntetiske kontrakter. Ingen analyse skjer live, og
+        ingenting du gjør her, sendes noe sted.
+      </p>
+    </div>
   );
 }
 

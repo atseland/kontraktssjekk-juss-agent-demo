@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { DEMO } from "@/lib/api";
 
 /** Ordmerket. Nøytralt: appen er et verktøy, ikke et byråprodukt. */
 export function Merke({ kompakt = false }: { kompakt?: boolean }) {
   return (
+    <span className="inline-flex items-center gap-2.5">
     <Link href="/" className="group inline-flex items-center gap-2.5 text-blekk" aria-label="Kontraktssjekk, til forsiden">
       <svg viewBox="0 0 32 32" className="size-7 shrink-0" aria-hidden>
         <rect width="32" height="32" rx="7" className="fill-blekk transition-colors group-hover:fill-fjord" />
@@ -11,5 +13,14 @@ export function Merke({ kompakt = false }: { kompakt?: boolean }) {
       </svg>
       {!kompakt && <span className="text-[17px] font-semibold tracking-[-0.01em]">Kontraktssjekk</span>}
     </Link>
+      {DEMO && (
+        <span
+          title="Innspilte kjøringer av ekte gjennomganger. Ingenting sendes noe sted."
+          className="rounded-full border border-linje bg-flate px-2 py-0.5 text-[12px] font-medium text-grafitt"
+        >
+          Demo
+        </span>
+      )}
+    </span>
   );
 }

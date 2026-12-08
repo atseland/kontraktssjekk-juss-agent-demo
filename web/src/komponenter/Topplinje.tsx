@@ -3,7 +3,7 @@
 import { Check, Download, LoaderCircle } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { docxUrl, type Funn, type Kjoring, type Kontrakt } from "@/lib/api";
+import { DEMO, docxUrl, type Funn, type Kjoring, type Kontrakt } from "@/lib/api";
 import { antallTekst, erUferdig, fase as finnFase, venterPaAdvokat } from "@/lib/juss";
 import { Merke } from "./Merke";
 
@@ -90,7 +90,7 @@ function Status({ kjoring, venter, uferdige }: { kjoring?: Kjoring; venter: numb
             transition={{ type: "spring", stiffness: 80, damping: 20 }}
           />
         </span>
-        <span className="hidden text-dempet md:inline">{tid} · vanligvis 2–4 min</span>
+        <span className="hidden text-dempet md:inline">{tid} · {DEMO ? "avspilling av en ekte kjøring" : "vanligvis 2–4 min"}</span>
       </div>
     );
   }
