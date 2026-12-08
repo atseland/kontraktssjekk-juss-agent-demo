@@ -1,16 +1,71 @@
 # Kontraktssjekk
 
-AI-gjennomgang av kontrakter for oppføring av bolig, med verifiserbare lovhenvisninger. PoC.
+**AI-gjennomgang av byggekontrakter der ingen lovhenvisning slipper gjennom uten å være kontrollert.** Språkmodeller skriver overbevisende juss med paragrafer som ikke sier det de påstår. Her må hvert sitat stå ordrett i loven, tall sjekkes av faste regler, og det som ikke kan bekreftes, legges frem for advokaten i stedet for å vises som sikkert.
 
-Last opp en kontrakt. Etter cirka ett minutt får du:
-- klausuler som strider mot ufravikelig lov eller avviker fra byråets playbook
-- klausuler som mangler
-- for hvert funn: alvorlighetsgrad, begrunnelse, forslag til ny tekst og ordrett lovsitat med lenke til Lovdata
-- kontrakten som .docx med kommentarer
+![Arbeidsflaten: kontrakten til venstre, funnet med kildekontroll, lovgrunnlag og forslag til ny tekst til høyre](docs/bilder/demo.gif)
 
-Hvert sitat kontrolleres. Det som ikke kan bekreftes, merkes «uverifisert».
+Demo og PoC, bygget for bustadoppføringslova (buofl). Last opp en kontrakt (Word eller PDF). Etter 2–4 minutter får du:
+- klausuler som strider mot ufravikelig lov eller avviker fra byråets playbook, og klausuler som mangler
+- for hvert funn: alvorlighetsgrad, begrunnelse, ordrett lovsitat med lenke til Lovdata og forslag til ny tekst
+- et varsel når kontrakten trolig ikke er omfattet av buofl
+- kontrakten som .docx med kommentarer, etter at advokaten har godkjent eller avvist funnene
 
-Modulkart: [`docs/modulkart.html`](docs/modulkart.html)
+## Hvordan det henger sammen
+
+Modellene vurderer og skriver. Koden eier reglene, kildene og formatet.
+
+```mermaid
+flowchart LR
+    K[Kontrakt<br/>Word/PDF] --> P[Parse<br/>klausuler]
+    P --> KL[Klassifiser<br/>Jev]
+    KL --> S[Finn lovledd<br/>graf + hybridsøk + rerank]
+    S --> R[Sjekk regler<br/>fakta → SHACL]
+    R -->|brudd| F
+    R -->|ikke avgjort| V{Vurder<br/>Jev}
+    V -->|sikker| F
+    V -->|usikker| E[Eskaler<br/>stor LLM]
+    E --> F[Skriv funn<br/>LLM]
+    F --> KK[Kildekontroll<br/>ordrett sitat + Jev]
+    KK -->|verifisert| UT[Funn + .docx]
+    KK -->|uverifisert| A[Advokaten<br/>godkjenner/avviser]
+    A --> UT
+```
+
+Hele løpet er en Temporal-arbeidsflyt per kontrakt, så en kjøring tåler omstart og kan vente på advokaten i dager. Grensene mellom modulene er maskinlesbare kontrakter (`contracts/`) med porttester som agentene som bygde systemet ikke kunne endre (se [Porttester og lås](#porttester-og-lås)). Fullt modulkart: [`docs/modulkart.html`](docs/modulkart.html).
+
+## Resultater
+
+Målt på utviklingssettet i [`samples/contracts/`](samples/contracts/README.md): seks syntetiske kontrakter med plantede feil og åpen fasit. Settet er lite, så tallene viser retning, ikke presisjon.
+
+| | Claude via Opper | GPT via Codex |
+|---|---|---|
+| Plantede lovbrudd som ble flagget | 10 av 12 | 9 av 12 |
+| … med riktig lovledd og verifisert sitat | 7 av 12 | 9 av 12 |
+| Lokker (lovlige klausuler) holdt rene | | 3 av 4 |
+| Kontrakt utenfor buofl fikk varsel | ja | ja |
+| Tid per kontrakt | ikke logget | 2–4 min |
+
+Svakheter vi vet om: noen ekstra funn merket «kan ikke avgjøres», og når kontrakten er utenfor buofl, vises lovfunnene fortsatt ved siden av varselet. Det egentlige eval-settet (åtte kontrakter med skjult fasit, se [Evaluering](#evaluering)) er ikke kjørt ennå.
+
+<details>
+<summary>Flere skjermbilder</summary>
+
+![Forsiden med opplasting og siste gjennomganger](docs/bilder/forside.png)
+![Et funn med kildekontroll og lovgrunnlag](docs/bilder/funn.png)
+![Forslag til ny tekst, vist som endringer](docs/bilder/forslag.png)
+
+</details>
+
+## Hvorfor så mange deler
+
+| Del | Hvorfor den trengs |
+|---|---|
+| Ontologi (LinkML) | Én liste over hva som kan avgjøres. Typer, regler og prompts genereres fra den, så de ikke kan gli fra hverandre. |
+| Graf (Neo4j) | Lovledd henviser til hverandre. Grafen finner leddet som unntaket står i, ikke bare det som ligner på teksten. |
+| Hybridsøk og reranker | Juridisk språk treffes dårlig av ren vektorsøk; BM25 fanger faste uttrykk, embeddings fanger omskrivinger. |
+| Jev (beslutningsmodell) | Små, kalibrerte valg (hvilket begrep, hvilke ledd, er dette i samsvar) med sikkerhet, så bare usikre saker koster en stor modell. |
+| SHACL-regler | Tall og frister («minst 2 G», «0,75 promille per dag») avgjøres av kode, ikke av en modell. |
+| Temporal | Kjøringer som tåler feil og omstart, og som kan vente på advokatens vurdering. |
 
 ## Arbeidsdeling
 
@@ -48,7 +103,7 @@ Brukeren snakker med en assistent i `assistant/`. Det er en Node-tjeneste som by
 
 ## Modelltilgang
 
-Alle modeller i analyseløypa hentes fra **Opper** med én API-nøkkel. Assistenten er unntaket, se over.
+Jev, embeddings og rerank hentes fra **Opper** med én API-nøkkel. LLM-rollene (fakta, skriv, eskaler) går også via Opper til Claude, eller lokalt via `codex exec` når `llm.leverandor` i `config/settings.json` er `codex`. Det er standard i dette repoet, og tallene i GPT-kolonnen over er målt slik.
 
 ## Lokalt oppsett
 
@@ -75,8 +130,8 @@ Modell-ID-er står i konfigurasjon, så både beslutningsmodeller og LLM-er kan 
 
 | Mappe | Ansvar |
 |---|---|
-| `web/` | Next.js: opplasting, funn ved siden av kilde, eval-visning |
-| `assistant/` | pi-agent (Node/TS): samtale med brukeren, verktøy mot `api/` |
+| `web/` | Next.js: opplasting, funn ved siden av klausulen, godkjenning, Word-fil |
+| `assistant/` | pi-agent (Node/TS): samtale med brukeren, verktøy mot `api/` (ikke bygget) |
 | `api/` | FastAPI: starter arbeidsflyt, leverer funn og .docx |
 | `review/` | Temporal-arbeidsflyt per kontrakt, eskalering, kø for manuell vurdering |
 | `parse/` | Docling: kontrakt → klausuler |
@@ -144,3 +199,11 @@ Kontraktene og fasiten ligger utenfor repoet, hos eieren, så agentene som bygge
 5. Jev-beslutninger og kalibrering av terskler
 6. LLM-steg, kildekontroll og Word-utdata
 7. UI, eval-skjermbilde og README
+
+## Lisens og kilder
+
+Koden er lisensiert under [MIT](LICENSE).
+
+Lovteksten kommer fra Lovdatas åpne datasett og er brukt under [Norsk lisens for offentlige data (NLOD) 2.0](https://data.norge.no/nlod/no/2.0): «Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Lovdata.» Lovteksten ligger ikke i git; `scripts/hent-kilder` laster den ned.
+
+Testkontraktene i `samples/contracts/` er syntetiske og laget for dette prosjektet. Firmaer, personer og adresser i dem er oppdiktet. Kildene de er laget fra, med lisens, står i [kilder/kilder.yaml](kilder/kilder.yaml). Playbook-reglene er eksempler laget for demoen, ikke et byrås standpunkter.
