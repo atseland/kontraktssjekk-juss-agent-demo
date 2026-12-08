@@ -1,4 +1,4 @@
-.PHONY: test-porter schema ingest
+.PHONY: test-porter schema ingest app
 
 ## Kjør porttestene (samme som git-hookene)
 test-porter:
@@ -18,3 +18,12 @@ schema:
 #   scripts/godkjenn-porter --laas-opp   lås opp for redigering for hånd
 #   scripts/godkjenn-porter --laas-paa   slå på agentsperrer og git-hooks, godkjenn og lås
 #   scripts/godkjenn-porter --laas-av    slå av hele låsen (oppsettfase)
+
+## Start API (:8000), Temporal-worker og web (:3000) sammen. Ctrl-C stopper alle tre.
+app:
+	@test -d web/node_modules || (cd web && pnpm install)
+	@trap 'kill 0' INT TERM EXIT; \
+	 uv run uvicorn api:app --port 8000 & \
+	 uv run python -m review.worker & \
+	 (cd web && pnpm dev) & \
+	 wait

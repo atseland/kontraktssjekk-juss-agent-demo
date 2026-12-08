@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+/* Fargene er nøkterne mineraltoner. Rødt, oker og skifer bærer alvorlighet, grønt bærer bare
+   kildekontroll, og fjordblått bærer handlinger. Ingen farge brukes til pynt. */
+:root {
+  --flate: #e7eae8;
+  --papir: #fcfcfa;
+  --papir-2: #f3f5f3;
+  --blekk: #16202a;
+  --grafitt: #55616b;
+  --dempet: #86919a;
+  --linje: #d3d9d6;
+  --linje-2: #e3e7e5;
+  --fjord: #1d4e6e;
+  --fjord-lys: #dde8ef;
+  --kontroll: #23704f;
+  --kontroll-lys: #dcefe4;
+  --hoy: #a4262c;
+  --hoy-lys: #f6e1e1;
+  --middels: #9a6210;
+  --middels-lys: #f6ead6;
+  --lav: #5d6b78;
+  --lav-lys: #e5e9ed;
+}
+
+@theme inline {
+  --color-flate: var(--flate);
+  --color-papir: var(--papir);
+  --color-papir-2: var(--papir-2);
+  --color-blekk: var(--blekk);
+  --color-grafitt: var(--grafitt);
+  --color-dempet: var(--dempet);
+  --color-linje: var(--linje);
+  --color-linje-2: var(--linje-2);
+  --color-fjord: var(--fjord);
+  --color-fjord-lys: var(--fjord-lys);
+  --color-kontroll: var(--kontroll);
+  --color-kontroll-lys: var(--kontroll-lys);
+  --color-hoy: var(--hoy);
+  --color-hoy-lys: var(--hoy-lys);
+  --color-middels: var(--middels);
+  --color-middels-lys: var(--middels-lys);
+  --color-lav: var(--lav);
+  --color-lav-lys: var(--lav-lys);
+  --font-sans: var(--font-grotesk);
+  --font-serif: var(--font-literata);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--flate);
+  color: var(--blekk);
+  font-family: var(--font-grotesk), system-ui, sans-serif;
+  font-feature-settings: "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--fjord);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+::selection {
+  background: var(--fjord-lys);
+}
+
+/* Lovtekst og kontraktstekst settes i serif, med litt mer linjeavstand enn grensesnittet. */
+.lesetekst {
+  font-family: var(--font-literata), Georgia, serif;
+  font-size: 15.5px;
+  line-height: 1.68;
+  font-feature-settings: "onum", "kern";
+  hanging-punctuation: first;
+}
+
+/* Ordrett lovsitat inne i leddet. */
+mark.sitat {
+  background: linear-gradient(transparent 58%, var(--kontroll-lys) 58%);
+  color: inherit;
+  padding: 0 1px;
+  box-decoration-break: clone;
+}
+mark.sitat[data-status="ubekreftet"] {
+  background: none;
+  text-decoration: underline dashed var(--middels);
+  text-underline-offset: 4px;
+}
+
+/* Endringer i forslaget til ny tekst. */
+.diff ins {
+  text-decoration: none;
+  background: var(--kontroll-lys);
+  color: #164a34;
+  border-radius: 2px;
+}
+.diff del {
+  color: var(--hoy);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  margin-right: 0.15em;
+  text-decoration-color: color-mix(in srgb, var(--hoy) 60%, transparent);
+}
+
+.tynn-rull {
+  scrollbar-width: thin;
+  scrollbar-color: var(--linje) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

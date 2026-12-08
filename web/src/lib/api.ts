@@ -1,0 +1,80 @@
+// Typet klient mot api/. Typene kommer fra src/kontrakt/api.ts, som er generert fra
+// contracts/api.openapi.yaml (port G1). Nettleseren kaller /api/*, og Next sender videre.
+import createClient from "openapi-fetch";
+import type { components, paths } from "@/kontrakt/api";
+
+export type Skjema = components["schemas"];
+export type Kjoring = Skjema["Kjoring"];
+export type Funn = Skjema["Funn"];
+export type Kontrakt = Skjema["Kontrakt"];
+export type Klausul = Skjema["Klausul"];
+export type Sitat = Skjema["Sitat"];
+export type Ledd = Skjema["Ledd"];
+// /ledd sender også paragraf_tittel, som ikke står i kontrakten. Bare dette ene ekstra feltet brukes,
+// og det er valgfritt, så UI-et virker uten det.
+export type LeddMedTittel = Ledd & { paragraf_tittel?: string | null };
+
+export const api = createClient<paths>({ baseUrl: "/api" });
+
+type Problem = { title?: string; detail?: string; status?: number };
+
+export class ApiFeil extends Error {
+  constructor(public status: number, tittel: string, public detalj?: string) {
+    super(tittel);
+  }
+}
+
+function feil(svar: Response, problem: unknown): ApiFeil {
+  const p = (problem ?? {}) as Problem;
+  return new ApiFeil(svar.status, p.title ?? `Feil ${svar.status}`, p.detail);
+}
+
+export async function hentKjoring(id: string): Promise<Kjoring> {
+  const { data, error, response } = await api.GET("/kjoringer/{id}", { params: { path: { id } } });
+  if (!data) throw feil(response, error);
+  return data;
+}
+
+export async function hentFunn(id: string): Promise<Funn[]> {
+  const { data, error, response } = await api.GET("/kjoringer/{id}/funn", { params: { path: { id } } });
+  if (!data) throw feil(response, error);
+  return data;
+}
+
+/** null mens kontrakten ikke er lest inn ennå (409). */
+export async function hentKontrakt(id: string): Promise<Kontrakt | null> {
+  const { data, error, response } = await api.GET("/kjoringer/{id}/kontrakt", { params: { path: { id } } });
+  if (response.status === 409) return null;
+  if (!data) throw feil(response, error);
+  return data;
+}
+
+export async function hentLedd(ledd_id: string): Promise<LeddMedTittel> {
+  const { data, error, response } = await api.GET("/ledd", { params: { query: { ledd_id } } });
+  if (!data) throw feil(response, error);
+  return data as LeddMedTittel;
+}
+
+export async function vurderFunn(id: string, status: "godkjent" | "avvist", kommentar?: string): Promise<Funn> {
+  const { data, error, response } = await api.PATCH("/funn/{id}", {
+    params: { path: { id } },
+    body: { status, kommentar: kommentar?.trim() || null },
+  });
+  if (!data) throw feil(response, error);
+  return data;
+}
+
+export async function startGjennomgang(fil: File): Promise<string> {
+  const { data, error, response } = await api.POST("/kontrakter", {
+    body: { fil: fil as unknown as string },
+    bodySerializer: () => {
+      const skjema = new FormData();
+      skjema.append("fil", fil);
+      return skjema;
+    },
+  });
+  if (!data) throw feil(response, error);
+  return data.kjoring_id;
+}
+
+export const docxUrl = (id: string) => `/api/kjoringer/${encodeURIComponent(id)}/docx`;
