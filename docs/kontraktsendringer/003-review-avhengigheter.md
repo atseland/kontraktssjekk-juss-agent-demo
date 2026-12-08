@@ -1,4 +1,4 @@
-# 002: review/ bruker schema, playbook og pg
+# 003: review/ bruker schema, playbook og pg
 
 Forslag fra agenten som bygde `review/`. Ikke godkjent. Bygger på samme forslagsfil som 001.
 
