@@ -46,10 +46,26 @@ export function Topplinje({ id, kjoring, kontrakt, funn }: {
 
 function Status({ kjoring, venter, uferdige }: { kjoring?: Kjoring; venter: number; uferdige: number }) {
   const fase = finnFase(kjoring);
-  const tid = useMedgatt(kjoring?.startet, fase === "leser" || fase === "analyserer");
+  const sek = useMedgatt(kjoring?.startet, fase === "leser" || fase === "analyserer");
+  const tid = `${Math.floor(sek / 60)}:${String(sek % 60).padStart(2, "0")}`;
   const linje = "flex items-center gap-2 text-[13px] leading-tight";
 
+  if ((fase === "leser" || fase === "analyserer") && sek > HENGER_ETTER_SEK) {
+    return (
+      <p className={`${linje} text-middels`}>
+        <span className="size-1.5 rounded-full bg-middels" aria-hidden />
+        Ingen fremdrift på over {Math.floor(sek / 60) > 120 ? `${Math.floor(sek / 3600)} timer` : `${Math.floor(sek / 60)} minutter`}. Gjennomgangen kan ha stoppet
+      </p>
+    );
+  }
   if (fase === "leser") {
+    return (
+      <p className={`${linje} text-grafitt`}>
+        <LoaderCircle className="size-3.5 animate-spin" aria-hidden /> Leser kontrakten
+      </p>
+    );
+  }
+  if (fase === "analyserer" && kjoring && kjoring.fremdrift.klausuler === 0) {
     return (
       <p className={`${linje} text-grafitt`}>
         <LoaderCircle className="size-3.5 animate-spin" aria-hidden /> Leser kontrakten
@@ -107,7 +123,9 @@ function useMedgatt(startet: string | undefined, aktiv: boolean) {
     const t = setInterval(() => setNa(Date.now()), 1000);
     return () => clearInterval(t);
   }, [aktiv]);
-  if (!startet) return "";
-  const s = Math.max(0, Math.round((na - new Date(startet).getTime()) / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  if (!startet) return 0;
+  return Math.max(0, Math.round((na - new Date(startet).getTime()) / 1000));
 }
+
+/** En vanlig gjennomgang tar 2–4 min; etter 20 min sier vi fra i stedet for å telle videre. */
+const HENGER_ETTER_SEK = 20 * 60;

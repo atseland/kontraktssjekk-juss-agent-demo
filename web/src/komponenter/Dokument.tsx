@@ -41,10 +41,10 @@ export function Dokument({ kontrakt, funn, valgt, onVelg, fase, feil }: Props) {
   const kropp = tittel ? resten : klausuler;
 
   return (
-    <section aria-label="Kontrakten" className="relative hidden min-h-0 flex-col lg:flex">
+    <section aria-label="Kontrakten" className="relative hidden min-h-0 flex-col overflow-hidden lg:flex">
+      {fase === "analyserer" && kontrakt && <Skann />}
       <div ref={rulle} className="tynn-rull min-h-0 flex-1 overflow-y-auto px-6 py-10 xl:px-12">
         <article className="relative mx-auto max-w-[720px] overflow-hidden rounded-[10px] border border-linje bg-papir px-8 pb-16 pt-12 shadow-[0_24px_48px_-36px_rgba(22,32,42,0.45)] sm:px-14">
-          {fase === "analyserer" && kontrakt && <Skann />}
           {feil ? (
             <Stoppet feil={feil} />
           ) : !kontrakt ? (
@@ -281,11 +281,11 @@ function Skann() {
   return (
     <motion.div
       aria-hidden
-      className="pointer-events-none absolute inset-x-0 z-0 h-40"
-      style={{ background: "linear-gradient(180deg, transparent, var(--fjord-lys), transparent)", mixBlendMode: "multiply" }}
-      initial={{ top: "-10rem" }}
+      className="pointer-events-none absolute inset-x-6 z-10 mx-auto h-32 max-w-[720px] xl:inset-x-12"
+      style={{ background: "linear-gradient(180deg, transparent, var(--fjord-lys) 70%, transparent)", mixBlendMode: "multiply" }}
+      initial={{ top: "-8rem" }}
       animate={{ top: "100%" }}
-      transition={{ duration: 7, ease: "easeInOut", repeat: Infinity, repeatDelay: 0.6 }}
+      transition={{ duration: 3.6, ease: "easeInOut", repeat: Infinity, repeatDelay: 0.8 }}
     />
   );
 }
