@@ -27,6 +27,12 @@ from schema.python.kontrakt import Playbookregel
 
 FIL = Path(__file__).resolve().with_name("regler.yaml")
 
+# Reglene i regler.yaml er eksempler laget av en agent, ikke byråets standpunkter (eierens valg B4a,
+# 2026-12-08). Så lenge dette er True, får hvert AVVIK_PLAYBOOK-funn en merknad om det.
+# Sett False når en jurist har skrevet de ekte reglene.
+EKSEMPELREGLER = True
+EKSEMPELMERKNAD = "Merk: playbook-regelen er et eksempel laget for demoen, ikke byråets standpunkt."
+
 # Feltene alle Fakta-klasser har. De er ikke noe en regel kan sette krav til.
 _FELLES = set(F.Fakta.model_fields)
 

@@ -367,10 +367,15 @@ def verifiser_sitater(avh: Avhengigheter, steg: Steg) -> Resultat:
             v = verifier.verifiser(p.sitat, p.tekst)
             sitater.append(Sitat(ledd_id=p.sitat.ledd_id, tekst=p.sitat.tekst, verifisering=v))
         kostnad = avh.kostnad(klient)
+    begrunnelse = utkast.begrunnelse
+    if vurdering == "AVVIK_PLAYBOOK":
+        from playbook import EKSEMPELMERKNAD, EKSEMPELREGLER
+        if EKSEMPELREGLER:
+            begrunnelse = f"{begrunnelse} {EKSEMPELMERKNAD}"
     verifisert = bool(sitater) and all(_verdi(s.verifisering.status) == "verifisert" for s in sitater)
     funn = Funn(id=_ny_id(), kjoring_id=steg.kjoring_id, klausul_id=steg.klausul_id, type=FUNNTYPE[vurdering],
                 begrep=d["begrep"], vurdering=vurdering, alvorlighet=_verdi(utkast.alvorlighet),
-                begrunnelse=utkast.begrunnelse, forslag_tekst=utkast.forslag_tekst, sitater=sitater,
+                begrunnelse=begrunnelse, forslag_tekst=utkast.forslag_tekst, sitater=sitater,
                 regelbrudd=brudd, avgjort_av=d["avgjort_av"],
                 status="verifisert" if verifisert else "uverifisert", promptversjon=promptversjon)
     rad = _dump(funn)
