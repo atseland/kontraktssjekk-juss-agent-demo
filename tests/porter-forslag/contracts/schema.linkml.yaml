@@ -1,0 +1,297 @@
+# Felles typer for alle moduler. LÅST kontrakt.
+# Genereres til schema/python (Pydantic) og schema/ts med stempel (se README.md).
+# Domenebegreper og Fakta-klasser (Dagmulkt, Garanti …) ligger i ontology/, ikke her.
+id: https://juss-demo.local/kontrakter
+name: kontrakter
+version: 1.1.0
+prefixes:
+  linkml: https://w3id.org/linkml/
+  kj: https://juss-demo.local/kontrakter/
+default_prefix: kj
+default_range: string
+imports:
+  - linkml:types
+
+types:
+  LovId:
+    typeof: string
+    pattern: "^LOV-\\d{4}-\\d{2}-\\d{2}-\\d+$"
+  LeddId:
+    typeof: string
+    pattern: "^LOV-\\d{4}-\\d{2}-\\d{2}-\\d+/§\\d+(-\\d+)?[a-z]?/\\d+$"
+  BegrepId:
+    typeof: string
+    pattern: "^kj:[A-Z][A-Za-z]+$"
+  Ulid:
+    typeof: string
+    pattern: "^[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+  KlausulId:
+    typeof: string
+    pattern: "^[0-7][0-9A-HJKMNP-TV-Z]{25}/\\d+(\\.\\d+)*$"
+  RegelId:
+    typeof: string
+    pattern: "^[RP]-[A-Z]+-\\d{2}$"
+
+enums:
+  Kontraktstype:
+    permissible_values: {buofl_oppforing: {}}
+  Treffkilde:
+    permissible_values: {begrep: {}, bm25: {}, knn: {}, graf: {}}
+  Beslutningstype:
+    permissible_values:
+      KLASSIFISER_BEGREP: {}
+      VELG_LEDD: {}
+      VURDER_SAMSVAR: {}
+      STOTTER_PASTAND: {}
+      REGULERER_BEGREP: {}
+  Utfall:
+    permissible_values: {godta: {}, eskaler: {}, avsta: {}}
+  Vurdering:
+    permissible_values:
+      SAMSVAR: {}
+      STRIDER_MOT_LOV: {}
+      AVVIK_PLAYBOOK: {}
+      KAN_IKKE_AVGJORES: {}
+      UTENFOR_OMFANG: {description: "Kontrakten hører ikke under loven pipelinen vurderer etter (buofl § 1)"}
+  Funntype:
+    permissible_values: {strid: {}, avvik: {}, mangel: {}, omfang: {}}
+  Arbeidstype:
+    description: Hva kontrakten gjelder. Avgjør om buofl gjelder (§ 1).
+    permissible_values:
+      ny_bolig: {}
+      ombygging_som_nyoppforing: {}
+      arbeid_pa_eksisterende_bolig: {}
+      annet: {}
+      ukjent: {}
+  Alvorlighet:
+    permissible_values: {hoy: {}, middels: {}, lav: {}}
+  AvgjortAv:
+    permissible_values: {regel: {}, jev: {}, opus: {}}
+  Funnstatus:
+    permissible_values: {verifisert: {}, uverifisert: {}, godkjent: {}, avvist: {}}
+  Verifiseringsstatus:
+    permissible_values: {verifisert: {}, uverifisert: {}}
+  Kjoringsstatus:
+    permissible_values:
+      mottatt: {}
+      parser: {}
+      analyserer: {}
+      venter_vurdering: {}
+      ferdig: {}
+      feilet: {}
+
+classes:
+  Anything:
+    class_uri: linkml:Any
+
+  Ledd:
+    attributes:
+      id: {range: LeddId, identifier: true}
+      lov_id: {range: LovId, required: true}
+      lov_kort: {required: true}
+      paragraf: {required: true}
+      ledd_nr: {range: integer, required: true}
+      tekst: {required: true}
+      url: {range: uri, required: true}
+      begreper: {range: BegrepId, multivalued: true}
+
+  Begrep:
+    attributes:
+      id: {range: BegrepId, identifier: true}
+      pref_label: {required: true}
+      alt_labels: {multivalued: true}
+      bredere: {range: BegrepId}
+      pakrevd_i: {range: Kontraktstype, multivalued: true}
+
+  Anker:
+    attributes:
+      fra_avsnitt: {range: integer, required: true}
+      til_avsnitt: {range: integer, required: true}
+
+  Klausul:
+    attributes:
+      id: {range: KlausulId, identifier: true}
+      nummer: {required: true}
+      overskrift: {}
+      tekst: {required: true}
+      sti: {multivalued: true}
+      anker: {range: Anker, required: true, inlined: true}
+
+  Kontrakt:
+    attributes:
+      id: {range: Ulid, identifier: true}
+      filnavn: {required: true}
+      sha256: {required: true}
+      type: {range: Kontraktstype, required: true}
+      klausuler: {range: Klausul, multivalued: true, inlined_as_list: true}
+
+  Kandidat:
+    attributes:
+      ledd: {range: Ledd, required: true, inlined: true}
+      kilder: {range: Treffkilde, multivalued: true, required: true}
+      score: {range: float, required: true}
+      graf_sti: {range: LeddId, multivalued: true}
+
+  Sannsynlighet:
+    attributes:
+      alternativ: {required: true}
+      sannsynlighet: {range: float, required: true, minimum_value: 0, maximum_value: 1}
+
+  Beslutning:
+    attributes:
+      type: {range: Beslutningstype, required: true}
+      valgt: {range: Anything}
+      sannsynligheter: {range: Sannsynlighet, multivalued: true, inlined_as_list: true}
+      konfidens: {range: float, required: true, minimum_value: 0, maximum_value: 1}
+      utfall: {range: Utfall, required: true}
+      terskel: {range: float, required: true}
+      modell: {required: true}
+      latens_ms: {range: integer}
+
+  Regelbrudd:
+    attributes:
+      regel_id: {range: RegelId, required: true}
+      begrep: {range: BegrepId, required: true}
+      felt: {required: true}
+      verdi: {range: Anything}
+      krav: {required: true}
+      ledd_id: {range: LeddId}
+
+  Feltsitat:
+    attributes:
+      felt: {required: true}
+      tekst: {required: true, description: "Ordrett tekst fra kontrakten som feltet bygger på"}
+
+  Kontraktsfakta:
+    description: Fakta om hele kontrakten, hentet én gang per kjøring. Tomme felt er ukjente.
+    attributes:
+      kontrakt_id: {range: Ulid, required: true}
+      vederlag_kr: {range: float, minimum_value: 0, description: "Samlet avtalt vederlag i kroner"}
+      omfatter_rett_til_grunn: {range: boolean, description: "buofl § 1 første ledd bokstav b"}
+      arbeid: {range: Arbeidstype}
+      forbruker: {range: boolean, description: "Kjøperen er forbruker"}
+      sitater: {range: Feltsitat, multivalued: true, inlined_as_list: true}
+
+  Verifisering:
+    attributes:
+      ordrett: {range: boolean, required: true}
+      stotter: {range: Beslutning, required: true, inlined: true}
+      status: {range: Verifiseringsstatus, required: true}
+
+  Sitat:
+    attributes:
+      ledd_id: {range: LeddId, required: true}
+      tekst: {required: true}
+      verifisering: {range: Verifisering, inlined: true}
+
+  Pastand:
+    attributes:
+      tekst: {required: true}
+      sitat: {range: Sitat, required: true, inlined: true}
+
+  FunnUtkast:
+    attributes:
+      begrunnelse: {required: true}
+      forslag_tekst: {}
+      alvorlighet: {range: Alvorlighet, required: true}
+      pastander: {range: Pastand, multivalued: true, inlined_as_list: true}
+
+  Eskalering:
+    attributes:
+      vurdering: {range: Vurdering, required: true}
+      begrunnelse: {required: true}
+      sitater: {range: Sitat, multivalued: true, inlined_as_list: true}
+      usikker: {range: boolean, required: true}
+
+  Funn:
+    attributes:
+      id: {range: Ulid, identifier: true}
+      kjoring_id: {range: Ulid, required: true}
+      klausul_id: {range: KlausulId}
+      type: {range: Funntype, required: true}
+      begrep: {range: BegrepId, required: true}
+      vurdering: {range: Vurdering, required: true}
+      alvorlighet: {range: Alvorlighet, required: true}
+      begrunnelse: {required: true}
+      forslag_tekst: {}
+      sitater: {range: Sitat, multivalued: true, inlined_as_list: true}
+      regelbrudd: {range: Regelbrudd, multivalued: true, inlined_as_list: true}
+      avgjort_av: {range: AvgjortAv, required: true}
+      status: {range: Funnstatus, required: true}
+      promptversjon: {}
+
+  Fremdrift:
+    attributes:
+      klausuler: {range: integer, required: true}
+      ferdige: {range: integer, required: true}
+
+  Kjoring:
+    attributes:
+      id: {range: Ulid, identifier: true}
+      kontrakt_id: {range: Ulid, required: true}
+      status: {range: Kjoringsstatus, required: true}
+      fremdrift: {range: Fremdrift, required: true, inlined: true}
+      startet: {range: datetime, required: true}
+      ferdig: {range: datetime}
+      kostnad_usd: {range: decimal, required: true}
+      feil: {}
+
+  Betingelse:
+    attributes:
+      felt: {required: true}
+      operator: {required: true, pattern: "^(<|<=|==|>=|>|!=)$"}
+      verdi: {range: Anything, required: true}
+
+  Playbookregel:
+    attributes:
+      id: {range: RegelId, identifier: true}
+      begrep: {range: BegrepId, required: true}
+      beskrivelse: {required: true}
+      alvorlighet: {range: Alvorlighet, required: true}
+      betingelse: {range: Betingelse, inlined: true}
+      instruksjon: {}
+      forankret_i: {range: LeddId}
+
+  StegMaal:
+    attributes:
+      steg: {required: true}
+      presisjon: {range: float, required: true}
+      dekning: {range: float, required: true}
+
+  EvalRapport:
+    attributes:
+      kjort: {range: datetime, required: true}
+      kontrakter: {range: integer, required: true}
+      plantede_feil: {range: integer, required: true}
+      funnet: {range: integer, required: true}
+      falske_alarmer: {range: integer, required: true}
+      feil_henvisninger_per_100: {range: float, required: true}
+      eskaleringsandel: {range: float, required: true}
+      kostnad_per_kontrakt_usd: {range: float, required: true}
+      tid_per_kontrakt_s: {range: float, required: true}
+      per_steg: {range: StegMaal, multivalued: true, inlined_as_list: true}
+
+  Sokeforesporsel:
+    attributes:
+      tekst: {required: true}
+      lover: {range: LovId, multivalued: true}
+      k: {range: integer}
+
+  VerifiserPastand:
+    attributes:
+      tekst: {required: true}
+      ledd_id: {range: LeddId, required: true}
+      sitat: {}
+
+  Verifiseringsforesporsel:
+    attributes:
+      pastander: {range: VerifiserPastand, multivalued: true, inlined_as_list: true, required: true}
+
+  Funnvurdering:
+    attributes:
+      status: {required: true, pattern: "^(godkjent|avvist)$"}
+      kommentar: {}
+
+  KjoringStartet:
+    attributes:
+      kjoring_id: {range: Ulid, required: true}

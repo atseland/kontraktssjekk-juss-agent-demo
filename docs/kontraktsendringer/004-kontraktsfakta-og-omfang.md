@@ -1,7 +1,7 @@
 # 004: Fakta for hele kontrakten, og «utenfor omfang»
 
-Eieren valgte retningen (B5 og B6, 2026-12-08). Utformingen under er agentens forslag og ikke godkjent.
-Forslagsfilene legges i `tests/porter-forslag/` først når 001–003 er godkjent, så de bygger på godkjent innhold.
+Eieren valgte retningen (B5 og B6, 2026-12-08) og delegerte godkjenningen til Codex. Utformingen er agentens forslag.
+Forslagsfilene ligger i `tests/porter-forslag/contracts/`.
 
 ## Problemet
 
@@ -34,19 +34,19 @@ Låste filer:
 - `contracts/temporal.yaml`: to nye aktiviteter rett etter `parse_kontrakt`, begge med `nokkel: kjoring`:
   - `hent_kontraktsfakta` (modul llm, inn `[Kontrakt]`, ut `Kontraktsfakta`, tidsavbrudd 120 s)
   - `sjekk_omfang` (modul verify, inn `[Kontraktsfakta]`, ut `Regelbrudd[]`, tidsavbrudd 5 s)
-- `contracts/schema.linkml.yaml` og `contracts/api.openapi.yaml` (må endres likt):
-  - `Vurdering`: ny verdi `UTENFOR_OMFANG`
-  - `Funntype`: ny verdi `omfang`
+- `contracts/schema.linkml.yaml` (versjon 1.1.0):
+  - ny klasse `Kontraktsfakta`: `kontrakt_id`, `vederlag_kr`, `omfatter_rett_til_grunn`, `arbeid`, `forbruker`, og
+    `sitater` (liste av `Feltsitat`: felt og ordrett tekst fra kontrakten, som verify/ sjekker)
+  - ny enum `Arbeidstype`: `ny_bolig`, `ombygging_som_nyoppforing`, `arbeid_pa_eksisterende_bolig`, `annet`, `ukjent`
+  - `Vurdering`: ny verdi `UTENFOR_OMFANG`. `Funntype`: ny verdi `omfang`.
+  - Klassen ligger i schema og ikke i ontologien, fordi temporal.yaml bare kan bruke klasser fra schema (og Fakta),
+    og fordi den gjelder hele kontrakten, ikke et begrep.
+- `contracts/api.openapi.yaml` (versjon 1.1.0): de samme to enum-verdiene på `Funn`.
+
+Nye enum-verdier og en ny klasse bryter ikke eksisterende felt, så det er en mindre versjon (§ 9).
 
 Ikke låste filer (gjøres av agenten etter godkjenning):
 
-- `ontology/kontraktsjuss.linkml.yaml`: ny klasse `Kontraktsfakta` med
-  - `kontrakt_id`
-  - `vederlag_kr`
-  - `omfatter_rett_til_grunn`
-  - `arbeid`, en enum med verdiene `ny_bolig`, `ombygging_som_nyoppforing`, `arbeid_pa_eksisterende_bolig`, `annet` og `ukjent`
-  - `forbruker` (bool)
-  - `sitater`: ordrett tekst fra kontrakten per felt, som verify/ sjekker finnes i kontrakten
 - `llm/`: én modellkall per kontrakt over hele teksten. Kostnaden er anslått til rundt $0,02 med Haiku. Ikke målt.
 - `verify/`: regel R-OM-01 med ledd `§1/1`. Brudd når `arbeid` er `arbeid_pa_eksisterende_bolig` eller `annet`,
   eller når `forbruker` er false. `ukjent` gir ikke brudd.
@@ -71,7 +71,7 @@ Nei for kode som finnes. En klient med uttømmende `switch` på `Vurdering` elle
 
 **Q1: Hva skjer når kontrakten er utenfor omfang?**
 
-- Q1a (agentens anbefaling): stopp klausulgjennomgangen når R-OM-01 gir brudd og sitatet er verifisert.
+- Q1a (agentens anbefaling, valgt av agenten 2026-12-08 fordi eieren delegerte): stopp klausulgjennomgangen når R-OM-01 gir brudd og sitatet er verifisert.
   - Kjøringen gir ett funn, `UTENFOR_OMFANG`, med alvorlighet høy.
   - Kjøringen går til `venter_vurdering`, så advokaten bekrefter.
   - Er sitatet ikke verifisert, eller `arbeid` er `ukjent`: fortsett som vanlig, med et advarselsfunn øverst.
