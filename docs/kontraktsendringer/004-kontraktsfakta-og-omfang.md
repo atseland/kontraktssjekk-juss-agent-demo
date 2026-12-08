@@ -57,9 +57,16 @@ review/ kaller den. Et felt brukes bare når alle tre vilkårene holder:
 
 1. Et `Feltsitat` for feltet finnes ordrett i kontrakten.
 2. Verdien står i sitatet. For `vederlag_kr` betyr det at beløpet står der.
-3. For `vederlag_kr`: beløpet er det største kronebeløpet i hele kontrakten. Samlet vederlag er det største
-   beløpet i en byggekontrakt. Det stopper at et garantibeløp («195 000 kr» i U5 7.2) eller en delsum
-   («5 100 000 kr» for bygget i U5 9.2) brukes som vederlag. Er beløpet ikke det største, er feltet ukjent.
+3. For `vederlag_kr` (runde 4, etter Codex' F1): sitatet må kalle beløpet samlet avtalt vederlag. Det vil si
+   at sitatet inneholder en av frasene «samlet vederlag», «samla vederlag», «avtalt vederlag», «fastpris»,
+   «kontraktssum» eller «totalpris», og ingen av ordene «garanti», «grunnbeløp», «G», «forskudd» eller
+   «dagmulkt».
+   - Garantibeløpet i U5 7.2 består ikke («garanti»).
+   - Byggedelen i U5 9.2 består ikke («Byggevederlaget» er ingen av frasene).
+   - 2 G i U4 består ikke («G»).
+   - Fastprisen i U4 (210 000 kr) og vederlagene i U1, U2, U5 og U6 består.
+
+   Regelen om største beløp fra runde 3 er fjernet, fordi den slapp gjennom 2 G i U4.
 
 Felt som ikke består, regnes som ukjente. Det gir samme resultat som i dag: ingen regel slår til.
 Gjenstående risiko: et for høyt vederlag kan gi et garantifunn som ikke skulle vært der. Funnet viser
@@ -99,7 +106,7 @@ vederlaget i begrunnelsen og går gjennom vanlig sitatkontroll mot loven, så ad
 | R-OM-01 for bred | Regelen og `Arbeidstype` er fjernet. Modellen sier `innenfor`, `utenfor` eller `uavklart`, og det blir bare et varsel. |
 | Nye enum-verdier brøt API 1.x | Fjernet. Funnet bruker `KAN_IKKE_AVGJORES`, og api.openapi.yaml er uendret. |
 | To nye aktiviteter | Én. |
-| Runde 2, F1: et ordrett sitat kan gi feil verdi | Verdien må stå i sitatet og være det største kronebeløpet i kontrakten. |
+| Runde 2 og 3, F1: et ordrett sitat kan gi feil verdi | Verdien må stå i sitatet, og sitatet må kalle beløpet samlet avtalt vederlag (frasene over). |
 | Runde 2, F2: begrunnelsen kan mangle | Fast tekst når den mangler. |
 
 ## Forbrukere som påvirkes
