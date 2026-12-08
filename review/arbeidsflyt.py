@@ -118,6 +118,11 @@ class GjennomgangWorkflow:
 
     async def _klausul_begrenset(self, klausul_id: str) -> dict:
         await workflow.wait_condition(lambda: self._aktive < MAKS_PARALLELLE_KLAUSULER)
+        if workflow.patched("parallellgrense"):
+            # wait_condition slipper alle ventende løs i samme runde når én plass blir ledig,
+            # så grensen må sjekkes på nytt etter oppvåkning (ellers kjørte opptil 15 samtidig).
+            while self._aktive >= MAKS_PARALLELLE_KLAUSULER:
+                await workflow.wait_condition(lambda: self._aktive < MAKS_PARALLELLE_KLAUSULER)
         self._aktive += 1
         try:
             return await self._klausul(klausul_id)
