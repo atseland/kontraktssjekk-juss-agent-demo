@@ -16,7 +16,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from schema.python.kontrakt import Eskalering, FunnUtkast
+from schema.python.kontrakt import Eskalering, FunnUtkast, Kontraktsfakta
 
 from . import prompter as P
 from .cache import IngenCache, MinneCache, Svarcache, cachenokkel
@@ -27,6 +27,7 @@ from .skjema import (
     fakta_skjema,
     faktaklasse,
     funn_skjema,
+    kontraktsfakta_skjema,
     valider_sitater,
 )
 
@@ -36,8 +37,10 @@ STI = "/v3/compat/v1/messages"
 # send() legger kostnaden fra svarheaderen x-opper-cost inn i svaret under dette feltet.
 KOSTNAD_FELT = "_opper_kostnad_usd"
 
-MAKS_TOKENS = {"fakta": 4000, "skriv": 8000, "eskaler": 16000}
-INNSATS = {"fakta": "low", "skriv": "medium", "eskaler": "high"}  # output_config.effort
+MAKS_TOKENS = {"fakta": 4000, "kontraktsfakta": 4000, "skriv": 8000, "eskaler": 16000}
+INNSATS = {"fakta": "low", "kontraktsfakta": "low", "skriv": "medium", "eskaler": "high"}  # output_config.effort
+# Roller som bruker modellen til en annen rolle (MODELLER har bare fakta, skriv og eskaler; port G8).
+MODELLROLLE = {"kontraktsfakta": "fakta"}
 
 
 class LLMFeil(RuntimeError):
@@ -120,6 +123,25 @@ class OpperLLM:
                    "input_schema": fakta_skjema(klasse)}
         return self._kjor("fakta", P.FAKTA_SYSTEM, bruker, verktoy, tolk)
 
+    def hent_kontraktsfakta(self, kontrakt):
+        klausuler = _verdi(kontrakt, "klausuler") or []
+        kontrakt_id = _verdi(kontrakt, "id")
+        kilde = "\n".join(_verdi(k, "tekst") or "" for k in klausuler)
+        bruker = ("<kontrakt>\n" + "\n\n".join(_klausul_xml(k) for k in klausuler) + "\n</kontrakt>\n\n"
+                  "Hent ut kontraktsfaktaene og kall lever_kontraktsfakta.")
+
+        def tolk(inn: dict, siste: bool):
+            fakta = Kontraktsfakta.model_validate({**inn, "kontrakt_id": kontrakt_id})
+            ikke = [s.tekst for s in fakta.sitater or [] if not er_ordrett(s.tekst, kilde)]
+            if ikke and not siste:
+                raise ValueError("Disse sitatene er ikke ordrette utdrag av kontrakten: "
+                                 + "; ".join(f"«{t}»" for t in ikke))
+            return fakta
+
+        verktoy = {"name": "lever_kontraktsfakta", "description": "Lever faktaene om hele kontrakten.",
+                   "input_schema": kontraktsfakta_skjema()}
+        return self._kjor("kontraktsfakta", P.KONTRAKTSFAKTA_SYSTEM, bruker, verktoy, tolk)
+
     def skriv_funn(self, klausul, ledd, vurdering, regelbrudd):
         tekst_for = {_verdi(l, "id"): _verdi(l, "tekst") for l in ledd}
         brudd = "\n".join(
@@ -162,7 +184,7 @@ class OpperLLM:
     def _kropp(self, rolle: str, system: str, bruker: str, verktoy: dict) -> dict:
         # Claude 5.5-modellene avviser tvunget tool_choice og budget_tokens: auto + instruks, adaptiv thinking.
         return {
-            "model": self.modeller[rolle],
+            "model": self.modeller[MODELLROLLE.get(rolle, rolle)],
             "max_tokens": MAKS_TOKENS[rolle],
             "system": system,
             "messages": [{"role": "user", "content": bruker}],
@@ -193,7 +215,7 @@ class OpperLLM:
             if not treff:
                 self.cache.lagre(nokkel, kropp["model"], svar)
             return resultat
-        raise UgyldigUtdata(f"{rolle}: ugyldig svar fra {self.modeller[rolle]} etter to forsøk: {feil}")
+        raise UgyldigUtdata(f"{rolle}: ugyldig svar fra {self.modeller[MODELLROLLE.get(rolle, rolle)]} etter to forsøk: {feil}")
 
     def _hent(self, rolle: str, forsok: int, nokkel: str, kropp: dict) -> tuple[dict, bool]:
         start = time.monotonic()

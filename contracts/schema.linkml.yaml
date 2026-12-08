@@ -3,7 +3,7 @@
 # Domenebegreper og Fakta-klasser (Dagmulkt, Garanti …) ligger i ontology/, ikke her.
 id: https://juss-demo.local/kontrakter
 name: kontrakter
-version: 1.0.0
+version: 1.1.0
 prefixes:
   linkml: https://w3id.org/linkml/
   kj: https://juss-demo.local/kontrakter/
@@ -54,6 +54,9 @@ enums:
       KAN_IKKE_AVGJORES: {}
   Funntype:
     permissible_values: {strid: {}, avvik: {}, mangel: {}}
+  Omfang:
+    description: Om kontrakten hører under buofl (§ 1). Modellens vurdering; uavklart når grunnlaget ikke holder.
+    permissible_values: {innenfor: {}, utenfor: {}, uavklart: {}}
   Alvorlighet:
     permissible_values: {hoy: {}, middels: {}, lav: {}}
   AvgjortAv:
@@ -147,6 +150,23 @@ classes:
       verdi: {range: Anything}
       krav: {required: true}
       ledd_id: {range: LeddId}
+
+  Feltsitat:
+    attributes:
+      felt: {required: true, description: "Feltet i Kontraktsfakta sitatet støtter"}
+      tekst: {required: true, description: "Ordrett tekst fra kontrakten"}
+
+  Kontraktsfakta:
+    description: >-
+      Fakta om hele kontrakten, hentet én gang per kjøring. Tomme felt er ukjente. Et felt brukes bare
+      når et Feltsitat for det finnes ordrett i kontrakten.
+    attributes:
+      kontrakt_id: {range: Ulid, required: true}
+      vederlag_kr: {range: float, minimum_value: 0, description: "Samlet avtalt vederlag i kroner"}
+      omfatter_rett_til_grunn: {range: boolean, description: "buofl § 1 første ledd bokstav b"}
+      omfang: {range: Omfang, required: true}
+      omfang_begrunnelse: {description: "Kort begrunnelse når omfang er utenfor eller uavklart. Mangler den, bruker review/ en fast tekst."}
+      sitater: {range: Feltsitat, multivalued: true, inlined_as_list: true}
 
   Verifisering:
     attributes:

@@ -1,7 +1,7 @@
 # 004: Fakta for hele kontrakten, og varsel om at kontrakten kan være utenfor buofl
 
-Eieren valgte retningen (B5 og B6) 2026-12-08 og delegerte godkjenningen til Codex. Utformingen er agentens
-forslag. Forslagsfilene ligger i `tests/porter-forslag/contracts/`.
+**GODKJENT 2026-12-08** av Codex på vegne av eieren (runde 5). Eieren valgte retningen (B5 og B6) 2026-12-08 og delegerte godkjenningen til Codex. Utformingen er agentens
+forslag. Endringene er lagt inn i `contracts/`.
 
 Runde 2. Codex avviste runde 1, og forslaget er nå mindre. Det har ingen nye enum-verdier i `Vurdering` eller
 `Funntype`, ingen endring i api.openapi.yaml, ingen ny Verifier-metode og ingen stopp. Se «Endret etter runde 1».
@@ -128,3 +128,11 @@ vederlaget i begrunnelsen og går gjennom vanlig sitatkontroll mot loven, så ad
 
 Gjennomgangen fortsetter med et varsel øverst (det som før het Q1b). Agenten anbefalte opprinnelig stopp
 (Q1a), men stopp krever sikrere fakta enn en modellvurdering. Codex' innvending i runde 1 avgjorde det.
+
+## Avvik i implementasjonen (agentens valg)
+
+- `kj:Virkeomrade` er ikke lagt inn i ontologien. Det er bare begrepet på varselfunnet. Lagt inn i ontologien
+  ville det blitt et alternativ i `klassifiser` for hver klausul.
+- Bare `omfang = utenfor` gir varsel, ikke `uavklart`. Ellers kunne vanlige kontrakter fått støy.
+- Varselet lages i `fullstendighet`, som allerede eier funnene med `klausul_id = null`. Ellers ville
+  `fullstendighet` slettet det.

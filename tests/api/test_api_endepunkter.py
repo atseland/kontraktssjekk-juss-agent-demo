@@ -27,12 +27,20 @@ from verify import lag_verifier
 
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
+from pathlib import Path as _Path
+
+import yaml as _yaml
+
+# Versjonen står i kontrakten (docs/kontrakter.md §9), ikke i testen.
+_KONTRAKTSVERSJON = _yaml.safe_load((_Path(__file__).resolve().parents[2] / "contracts" / "schema.linkml.yaml")
+                                   .read_text(encoding="utf-8"))["version"]
+
 
 # --- Versjon og feilformat ----------------------------------------------------------------------
 
 def test_schema_versjon_i_alle_svar(klient):
     svar = klient.get(f"/kjoringer/{KJORING_FERDIG}")
-    assert svar.headers["schema-versjon"] == "1.0.0"
+    assert svar.headers["schema-versjon"] == _KONTRAKTSVERSJON
     valider_problem(klient.get("/kjoringer/finnes-ikke"), 404)
 
 
@@ -63,7 +71,7 @@ def test_start_gjennomgang(klient, arbeidsflyt, sql, tmp_path):
 
     lagret = tmp_path / "filer" / kid / "k01.docx"
     assert lagret.read_bytes() == b"PK innhold"
-    assert arbeidsflyt.startet == [{"kjoring_id": kid, "fil_ref": str(lagret.resolve()), "schema_versjon": "1.0.0"}]
+    assert arbeidsflyt.startet == [{"kjoring_id": kid, "fil_ref": str(lagret.resolve()), "schema_versjon": _KONTRAKTSVERSJON}]
     assert sql("SELECT status, kontrakt_id FROM kjoring WHERE id = %s", kid) == [{"status": "mottatt",
                                                                                  "kontrakt_id": None}]
     kjoring = klient.get(f"/kjoringer/{kid}").json()

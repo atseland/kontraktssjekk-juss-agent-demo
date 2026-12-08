@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from .drift import lag_drifts_verifier
 from .kildekontroll import FalskVerifier, Kildekontroll, lag_verifier
+from .kontraktsfakta import kontroller_kontraktsfakta
 from .normalisering import normaliser, ordrett
 from .regler import LOVREGLER, lovbrudd, playbookbrudd, sjekk_lovregler, sjekk_playbook
 
@@ -27,6 +28,7 @@ __all__ = [
     "LOVREGLER",
     "FalskVerifier",
     "Kildekontroll",
+    "kontroller_kontraktsfakta",
     "lag_drifts_verifier",
     "lag_verifier",
     "lovbrudd",

@@ -1,6 +1,6 @@
 {
   "$comment": "GENERERT av scripts/generer-schema fra contracts/schema.linkml.yaml. Ikke rediger.",
-  "kontrakt-sha256": "d7a69c618b1410642f82ab9dcfdb43439cdce45469a42857e24bbe66501fbc8b",
+  "kontrakt-sha256": "0cf51898720d3548d1a59730d801f6cb4598a9db5fff8f5b1f8c97daf20e61e6",
   "$defs": {
     "Alvorlighet": {
       "description": "",
@@ -264,6 +264,26 @@
         "tid_per_kontrakt_s"
       ],
       "title": "EvalRapport",
+      "type": "object"
+    },
+    "Feltsitat": {
+      "additionalProperties": true,
+      "description": "",
+      "properties": {
+        "felt": {
+          "description": "Feltet i Kontraktsfakta sitatet støtter",
+          "type": "string"
+        },
+        "tekst": {
+          "description": "Ordrett tekst fra kontrakten",
+          "type": "string"
+        }
+      },
+      "required": [
+        "felt",
+        "tekst"
+      ],
+      "title": "Feltsitat",
       "type": "object"
     },
     "Fremdrift": {
@@ -636,6 +656,56 @@
       "title": "Kontrakt",
       "type": "object"
     },
+    "Kontraktsfakta": {
+      "additionalProperties": true,
+      "description": "Fakta om hele kontrakten, hentet én gang per kjøring. Tomme felt er ukjente. Et felt brukes bare når et Feltsitat for det finnes ordrett i kontrakten.",
+      "properties": {
+        "kontrakt_id": {
+          "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+          "type": "string"
+        },
+        "omfang": {
+          "$ref": "#/$defs/Omfang"
+        },
+        "omfang_begrunnelse": {
+          "description": "Kort begrunnelse når omfang er utenfor eller uavklart. Mangler den, bruker review/ en fast tekst.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "omfatter_rett_til_grunn": {
+          "description": "buofl § 1 første ledd bokstav b",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sitater": {
+          "items": {
+            "$ref": "#/$defs/Feltsitat"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "vederlag_kr": {
+          "description": "Samlet avtalt vederlag i kroner",
+          "minimum": 0,
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kontrakt_id",
+        "omfang"
+      ],
+      "title": "Kontraktsfakta",
+      "type": "object"
+    },
     "Kontraktstype": {
       "description": "",
       "enum": [
@@ -694,6 +764,16 @@
       ],
       "title": "Ledd",
       "type": "object"
+    },
+    "Omfang": {
+      "description": "Om kontrakten hører under buofl (§ 1). Modellens vurdering; uavklart når grunnlaget ikke holder.",
+      "enum": [
+        "innenfor",
+        "utenfor",
+        "uavklart"
+      ],
+      "title": "Omfang",
+      "type": "string"
     },
     "Pastand": {
       "additionalProperties": true,
@@ -1022,5 +1102,5 @@
   "metamodel_version": "1.12.0",
   "title": "kontrakter",
   "type": "object",
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

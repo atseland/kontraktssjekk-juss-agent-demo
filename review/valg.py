@@ -4,6 +4,7 @@ from __future__ import annotations
 # Likt contracts/temporal.yaml (port G4 sjekker det). nokkel er nivået aktiviteten gjelder.
 AKTIVITETSVALG: dict[str, dict] = {
     "parse_kontrakt":    {"tidsavbrudd_s": 60,  "forsok": 3, "nokkel": "kjoring"},
+    "hent_kontraktsfakta": {"tidsavbrudd_s": 120, "forsok": 3, "nokkel": "kjoring"},
     "klassifiser":       {"tidsavbrudd_s": 10,  "forsok": 5, "nokkel": "klausul"},
     "finn_kandidater":   {"tidsavbrudd_s": 20,  "forsok": 3, "nokkel": "klausul"},
     "velg_ledd":         {"tidsavbrudd_s": 10,  "forsok": 5, "nokkel": "klausul"},

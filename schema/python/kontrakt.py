@@ -1,5 +1,5 @@
 # GENERERT av scripts/generer-schema fra contracts/schema.linkml.yaml. Ikke rediger.
-# kontrakt-sha256: d7a69c618b1410642f82ab9dcfdb43439cdce45469a42857e24bbe66501fbc8b
+# kontrakt-sha256: 0cf51898720d3548d1a59730d801f6cb4598a9db5fff8f5b1f8c97daf20e61e6
 from __future__ import annotations
 
 import re
@@ -32,7 +32,7 @@ from pydantic import (
 
 
 metamodel_version = "1.12.0"
-version = "1.0.0"
+version = "1.1.0"
 
 
 class ConfiguredBaseModel(BaseModel):
@@ -141,6 +141,15 @@ class Funntype(str, Enum):
     mangel = "mangel"
 
 
+class Omfang(str, Enum):
+    """
+    Om kontrakten hører under buofl (§ 1). Modellens vurdering; uavklart når grunnlaget ikke holder.
+    """
+    innenfor = "innenfor"
+    utenfor = "utenfor"
+    uavklart = "uavklart"
+
+
 class Alvorlighet(str, Enum):
     hoy = "hoy"
     middels = "middels"
@@ -191,6 +200,7 @@ class Ledd(ConfiguredBaseModel):
     ledd_nr: int = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Ledd']} })
     tekst: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Ledd',
                        'Klausul',
+                       'Feltsitat',
                        'Sitat',
                        'Pastand',
                        'Sokeforesporsel',
@@ -301,6 +311,7 @@ class Klausul(ConfiguredBaseModel):
     overskrift: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Klausul']} })
     tekst: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Ledd',
                        'Klausul',
+                       'Feltsitat',
                        'Sitat',
                        'Pastand',
                        'Sokeforesporsel',
@@ -398,7 +409,7 @@ class Regelbrudd(ConfiguredBaseModel):
 
     regel_id: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Regelbrudd']} })
     begrep: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Regelbrudd', 'Funn', 'Playbookregel']} })
-    felt: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Regelbrudd', 'Betingelse']} })
+    felt: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Regelbrudd', 'Feltsitat', 'Betingelse']} })
     verdi: Optional[Any] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Regelbrudd', 'Betingelse']} })
     krav: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Regelbrudd']} })
     ledd_id: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Regelbrudd', 'Sitat', 'VerifiserPastand']} })
@@ -443,6 +454,46 @@ class Regelbrudd(ConfiguredBaseModel):
         return v
 
 
+class Feltsitat(ConfiguredBaseModel):
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://juss-demo.local/kontrakter'})
+
+    felt: str = Field(default=..., description="""Feltet i Kontraktsfakta sitatet støtter""", json_schema_extra = { "linkml_meta": {'domain_of': ['Regelbrudd', 'Feltsitat', 'Betingelse']} })
+    tekst: str = Field(default=..., description="""Ordrett tekst fra kontrakten""", json_schema_extra = { "linkml_meta": {'domain_of': ['Ledd',
+                       'Klausul',
+                       'Feltsitat',
+                       'Sitat',
+                       'Pastand',
+                       'Sokeforesporsel',
+                       'VerifiserPastand']} })
+
+
+class Kontraktsfakta(ConfiguredBaseModel):
+    """
+    Fakta om hele kontrakten, hentet én gang per kjøring. Tomme felt er ukjente. Et felt brukes bare når et Feltsitat for det finnes ordrett i kontrakten.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://juss-demo.local/kontrakter'})
+
+    kontrakt_id: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Kontraktsfakta', 'Kjoring']} })
+    vederlag_kr: Optional[float] = Field(default=None, description="""Samlet avtalt vederlag i kroner""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['Kontraktsfakta']} })
+    omfatter_rett_til_grunn: Optional[bool] = Field(default=None, description="""buofl § 1 første ledd bokstav b""", json_schema_extra = { "linkml_meta": {'domain_of': ['Kontraktsfakta']} })
+    omfang: Omfang = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Kontraktsfakta']} })
+    omfang_begrunnelse: Optional[str] = Field(default=None, description="""Kort begrunnelse når omfang er utenfor eller uavklart. Mangler den, bruker review/ en fast tekst.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Kontraktsfakta']} })
+    sitater: Optional[list[Feltsitat]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Kontraktsfakta', 'Eskalering', 'Funn']} })
+
+    @field_validator('kontrakt_id')
+    def pattern_kontrakt_id(cls, v):
+        pattern=re.compile(r"^[0-7][0-9A-HJKMNP-TV-Z]{25}$")
+        if isinstance(v, list):
+            for element in v:
+                if isinstance(element, str) and not pattern.search(element):
+                    err_msg = f"Invalid kontrakt_id format: {element}"
+                    raise ValueError(err_msg)
+        elif isinstance(v, str) and not pattern.search(v):
+            err_msg = f"Invalid kontrakt_id format: {v}"
+            raise ValueError(err_msg)
+        return v
+
+
 class Verifisering(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://juss-demo.local/kontrakter'})
 
@@ -457,6 +508,7 @@ class Sitat(ConfiguredBaseModel):
     ledd_id: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Regelbrudd', 'Sitat', 'VerifiserPastand']} })
     tekst: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Ledd',
                        'Klausul',
+                       'Feltsitat',
                        'Sitat',
                        'Pastand',
                        'Sokeforesporsel',
@@ -482,6 +534,7 @@ class Pastand(ConfiguredBaseModel):
 
     tekst: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Ledd',
                        'Klausul',
+                       'Feltsitat',
                        'Sitat',
                        'Pastand',
                        'Sokeforesporsel',
@@ -503,7 +556,7 @@ class Eskalering(ConfiguredBaseModel):
 
     vurdering: Vurdering = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Eskalering', 'Funn']} })
     begrunnelse: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FunnUtkast', 'Eskalering', 'Funn']} })
-    sitater: Optional[list[Sitat]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Eskalering', 'Funn']} })
+    sitater: Optional[list[Sitat]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Kontraktsfakta', 'Eskalering', 'Funn']} })
     usikker: bool = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Eskalering']} })
 
 
@@ -525,7 +578,7 @@ class Funn(ConfiguredBaseModel):
     alvorlighet: Alvorlighet = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FunnUtkast', 'Funn', 'Playbookregel']} })
     begrunnelse: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['FunnUtkast', 'Eskalering', 'Funn']} })
     forslag_tekst: Optional[str] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['FunnUtkast', 'Funn']} })
-    sitater: Optional[list[Sitat]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Eskalering', 'Funn']} })
+    sitater: Optional[list[Sitat]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Kontraktsfakta', 'Eskalering', 'Funn']} })
     regelbrudd: Optional[list[Regelbrudd]] = Field(default=None, json_schema_extra = { "linkml_meta": {'domain_of': ['Funn']} })
     avgjort_av: AvgjortAv = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Funn']} })
     status: Funnstatus = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Verifisering', 'Funn', 'Kjoring', 'Funnvurdering']} })
@@ -601,7 +654,7 @@ class Kjoring(ConfiguredBaseModel):
                        'Funn',
                        'Kjoring',
                        'Playbookregel']} })
-    kontrakt_id: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Kjoring']} })
+    kontrakt_id: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Kontraktsfakta', 'Kjoring']} })
     status: Kjoringsstatus = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Verifisering', 'Funn', 'Kjoring', 'Funnvurdering']} })
     fremdrift: Fremdrift = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Kjoring']} })
     startet: datetime  = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Kjoring']} })
@@ -639,7 +692,7 @@ class Kjoring(ConfiguredBaseModel):
 class Betingelse(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://juss-demo.local/kontrakter'})
 
-    felt: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Regelbrudd', 'Betingelse']} })
+    felt: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Regelbrudd', 'Feltsitat', 'Betingelse']} })
     operator: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Betingelse']} })
     verdi: Any = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Regelbrudd', 'Betingelse']} })
 
@@ -742,6 +795,7 @@ class Sokeforesporsel(ConfiguredBaseModel):
 
     tekst: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Ledd',
                        'Klausul',
+                       'Feltsitat',
                        'Sitat',
                        'Pastand',
                        'Sokeforesporsel',
@@ -768,6 +822,7 @@ class VerifiserPastand(ConfiguredBaseModel):
 
     tekst: str = Field(default=..., json_schema_extra = { "linkml_meta": {'domain_of': ['Ledd',
                        'Klausul',
+                       'Feltsitat',
                        'Sitat',
                        'Pastand',
                        'Sokeforesporsel',
@@ -845,6 +900,8 @@ Kandidat.model_rebuild()
 Sannsynlighet.model_rebuild()
 Beslutning.model_rebuild()
 Regelbrudd.model_rebuild()
+Feltsitat.model_rebuild()
+Kontraktsfakta.model_rebuild()
 Verifisering.model_rebuild()
 Sitat.model_rebuild()
 Pastand.model_rebuild()

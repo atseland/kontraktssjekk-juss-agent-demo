@@ -5,6 +5,7 @@ Claude-kallene i analyseløypa, via Opper (`/v3/compat/v1/messages`). Implemente
 | Metode | Rolle (`modeller.*`) | Gir |
 |---|---|---|
 | `hent_fakta(klausul, begrep)` | `fakta` (Haiku, effort `low`) | Fakta-klassen for begrepet fra `schema/python/fakta.py` |
+| `hent_kontraktsfakta(kontrakt)` | modellen til `fakta` (effort `low`) | `Kontraktsfakta` (vederlag, rett til grunn, omfang, sitater) |
 | `skriv_funn(klausul, ledd, vurdering, regelbrudd)` | `skriv` (Sonnet, effort `medium`) | `FunnUtkast` |
 | `eskaler(klausuler, ledd, sporsmal)` | `eskaler` (nå Sonnet, effort `high`) | `Eskalering` |
 

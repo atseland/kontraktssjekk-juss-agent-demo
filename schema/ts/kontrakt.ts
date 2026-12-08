@@ -1,5 +1,5 @@
 // GENERERT av scripts/generer-schema fra contracts/schema.linkml.yaml. Ikke rediger.
-// kontrakt-sha256: d7a69c618b1410642f82ab9dcfdb43439cdce45469a42857e24bbe66501fbc8b
+// kontrakt-sha256: 0cf51898720d3548d1a59730d801f6cb4598a9db5fff8f5b1f8c97daf20e61e6
 export type LeddId = string;
 export type BegrepId = string;
 export type KlausulId = string;
@@ -50,6 +50,15 @@ export enum Funntype {
     strid = "strid",
     avvik = "avvik",
     mangel = "mangel",
+};
+/**
+* Om kontrakten hører under buofl (§ 1). Modellens vurdering; uavklart når grunnlaget ikke holder.
+*/
+export enum Omfang {
+    
+    innenfor = "innenfor",
+    utenfor = "utenfor",
+    uavklart = "uavklart",
 };
 
 export enum Alvorlighet {
@@ -184,6 +193,31 @@ export interface Regelbrudd {
     verdi?: Anything,
     krav: string,
     ledd_id?: string,
+}
+
+
+
+export interface Feltsitat {
+    /** Feltet i Kontraktsfakta sitatet støtter */
+    felt: string,
+    /** Ordrett tekst fra kontrakten */
+    tekst: string,
+}
+
+
+/**
+ * Fakta om hele kontrakten, hentet én gang per kjøring. Tomme felt er ukjente. Et felt brukes bare når et Feltsitat for det finnes ordrett i kontrakten.
+ */
+export interface Kontraktsfakta {
+    kontrakt_id: string,
+    /** Samlet avtalt vederlag i kroner */
+    vederlag_kr?: number,
+    /** buofl § 1 første ledd bokstav b */
+    omfatter_rett_til_grunn?: boolean,
+    omfang: string,
+    /** Kort begrunnelse når omfang er utenfor eller uavklart. Mangler den, bruker review/ en fast tekst. */
+    omfang_begrunnelse?: string,
+    sitater?: Feltsitat[],
 }
 
 

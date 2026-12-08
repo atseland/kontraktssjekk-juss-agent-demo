@@ -68,6 +68,12 @@ class GjennomgangWorkflow:
             self._k["fremdrift"] = {"klausuler": len(klausuler),
                                     "ferdige": sum(1 for k in klausuler if not k["analyser"])}
             self._k["status"] = "analyserer"
+            if workflow.patched("kontraktsfakta"):
+                try:
+                    await self._steg("hent_kontraktsfakta")
+                except ActivityError as e:
+                    # Uten kontraktsfakta går gjennomgangen som før; feilen står i Kjoring.feil.
+                    self._feil.append(f"kontraktsfakta: {_aarsak(e)}")
 
             resultater = await asyncio.gather(*(self._klausul_begrenset(k["id"]) for k in klausuler if k["analyser"]))
             funnet_begreper = sorted({b for r in resultater for b in r["begreper"]})

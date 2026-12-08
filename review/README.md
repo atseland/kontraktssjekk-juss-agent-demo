@@ -32,6 +32,7 @@ uv run pytest tests/review                             # hele workflowen med fak
 
 Høyst 4 klausuler om gangen. Innledningen (`0`) og rene overskrifter (under 40 tegn egen tekst) analyseres ikke.
 
+0. Én gang per kjøring, etter `parse_kontrakt`: `hent_kontraktsfakta` (vederlag, rett til grunn, omfang), kildekontrollert i `verify/`. Feiler steget, går gjennomgangen som før. `sjekk_regler` fyller tomme `vederlag_kr` og `omfatter_rett_til_grunn` fra den; klausulen selv vinner. `omfang = utenfor` gir et varsel fra `fullstendighet` (`kj:Virkeomrade`, `KAN_IKKE_AVGJORES`, uverifisert). Se docs/kontraktsendringer/004.
 1. `klassifiser` → de 3 sikreste begrepene (p ≥ 0,5). Ingen begreper: ferdig, ingen funn.
 2. `finn_kandidater` → `velg_ledd`.
 3. Per begrep: `hent_fakta`, og `sjekk_regler` hvis begrepet har en Fakta-klasse (`kj:Frist` og `kj:Ufravikelighet` har ikke).

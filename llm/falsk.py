@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from schema.python.kontrakt import Eskalering, FunnUtkast, Pastand, Sitat, Vurdering
+from schema.python.kontrakt import Eskalering, FunnUtkast, Kontraktsfakta, Omfang, Pastand, Sitat, Vurdering
 
 from .skjema import faktaklasse
 
@@ -24,6 +24,10 @@ class FalskLLM:
         tekst = _verdi(klausul, "tekst")
         return faktaklasse(begrep)(klausul_id=_verdi(klausul, "id"), begrep=begrep,
                                    sitat=tekst.split(". ")[0])
+
+    def hent_kontraktsfakta(self, kontrakt):
+        self.kall.append(("hent_kontraktsfakta", (kontrakt,)))
+        return Kontraktsfakta(kontrakt_id=_verdi(kontrakt, "id"), omfang=Omfang.innenfor, sitater=[])
 
     def _sitater(self, ledd) -> list[Sitat]:
         return [Sitat(ledd_id=_verdi(ledd[0], "id"), tekst=_verdi(ledd[0], "tekst")[:60])] if ledd else []

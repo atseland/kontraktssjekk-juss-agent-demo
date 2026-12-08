@@ -233,6 +233,37 @@ def velg_ledd(avh: Avhengigheter, steg: Steg) -> Resultat:
                     {"ledd_ider": ider, "beslutning": _dump(b)})
 
 
+OMFANG_BEGREP = "kj:Virkeomrade"
+
+
+@_aktivitet("hent_kontraktsfakta")
+def hent_kontraktsfakta(avh: Avhengigheter, steg: Steg) -> Resultat:
+    """Kontrakt → Kontraktsfakta, kildekontrollert i verify/ (felt uten støtte i kontrakten blir ukjente)."""
+    from verify import kontroller_kontraktsfakta
+
+    kontrakt = _kontrakt(avh, steg.kjoring_id)
+    klient = avh.llm()
+    fakta = kontroller_kontraktsfakta(klient.hent_kontraktsfakta(kontrakt), kontrakt)
+    return Resultat({"omfang": _verdi(fakta.omfang), "vederlag_kr": fakta.vederlag_kr,
+                     "omfatter_rett_til_grunn": fakta.omfatter_rett_til_grunn,
+                     "kostnad_usd": avh.kostnad(klient)}, _dump(fakta))
+
+
+def _kontraktsfakta(avh: Avhengigheter, kjoring_id: str) -> dict | None:
+    """Lagrede Kontraktsfakta, eller None når steget ikke kjørte (eldre kjøringer, eller det feilet)."""
+    p = avh.lager.hent_steg(kjoring_id, "hent_kontraktsfakta", idempotensnokkel("hent_kontraktsfakta", None, None))
+    return p["data"] if p else None
+
+
+def _med_kontraktsfakta(fakta, kontraktsfakta: dict | None):
+    """Fyller tomme vederlag_kr og omfatter_rett_til_grunn fra hele kontrakten. Klausulen selv vinner."""
+    if not kontraktsfakta:
+        return fakta
+    fyll = {f: kontraktsfakta.get(f) for f in ("vederlag_kr", "omfatter_rett_til_grunn")
+            if f in type(fakta).model_fields and getattr(fakta, f) is None and kontraktsfakta.get(f) is not None}
+    return fakta.model_copy(update=fyll) if fyll else fakta
+
+
 @_aktivitet("hent_fakta")
 def hent_fakta(avh: Avhengigheter, steg: Steg) -> Resultat:
     """Klausul og begrep → Fakta. Begreper uten Fakta-klasse (kj:Frist …) gir har_fakta = false."""
@@ -254,6 +285,7 @@ def sjekk_regler(avh: Avhengigheter, steg: Steg) -> Resultat:
 
     fakta = faktaklasse(steg.begrep).model_validate(_data(avh, steg.kjoring_id, "hent_fakta", steg.klausul_id,
                                                           steg.begrep))
+    fakta = _med_kontraktsfakta(fakta, _kontraktsfakta(avh, steg.kjoring_id))
     klient = avh.beslutning()
     brudd = avh.verifier(klient, _ledd_oppslag(avh, [])).sjekk_regler(fakta, steg.begrep)
 
@@ -413,10 +445,36 @@ def fullstendighet(avh: Avhengigheter, steg: Steg) -> Resultat:
                              f"om oppføring av bolig." + (f" Jev: sannsynlighet {p:.2f} for at den gjør det." if p is not None
                                                           else "")),
                 avgjort_av="jev", status="uverifisert"))
+    if (omfang := _omfangsfunn(avh, steg.kjoring_id)) is not None:
+        funn.insert(0, omfang)
     rader = [_dump(f) for f in funn]
     return Resultat({"funn": [{"funn_id": r["id"], "begrep": r["begrep"], "status": r["status"]} for r in rader],
                      "kostnad_usd": avh.kostnad(klient)},
                     {"beslutninger": beslutninger, "funn": rader}, funn=rader, erstatt_klausul=(None,))
+
+
+OMFANG_FAST_TEKST = ("Kontrakten ser ut til å gjelde noe annet enn oppføring av ny bolig for en forbruker, og da "
+                     "gjelder ikke bustadoppføringslova (§ 1). Funnene er vurdert etter den loven.")
+
+
+def _omfangsfunn(avh: Avhengigheter, kjoring_id: str):
+    """Varsel når Kontraktsfakta sier «utenfor» med et kontrollert sitat (docs/kontraktsendringer/004).
+
+    Valg (agenten): bare «utenfor» gir varsel, ikke «uavklart», så vanlige kontrakter ikke får støy.
+    Gjennomgangen fortsetter alltid. Funnet er uverifisert, så advokaten tar stilling.
+    """
+    from review.typer import Funn
+
+    kf = _kontraktsfakta(avh, kjoring_id)
+    if not kf or kf.get("omfang") != "utenfor":
+        return None
+    sitat = next((s["tekst"] for s in kf.get("sitater") or [] if s.get("felt") == "omfang"), None)
+    begrunnelse = (kf.get("omfang_begrunnelse") or OMFANG_FAST_TEKST) + (f" Grunnlag i kontrakten: «{sitat}»."
+                                                                       if sitat else "")
+    return Funn(id=_ny_id(), kjoring_id=kjoring_id, klausul_id=None, type="avvik", begrep=OMFANG_BEGREP,
+                vurdering="KAN_IKKE_AVGJORES", alvorlighet="hoy", sitater=[], regelbrudd=[],
+                begrunnelse="Kontrakten kan være utenfor bustadoppføringslova. " + begrunnelse,
+                avgjort_av="opus", status="uverifisert")
 
 
 def _sitat_fra_lager(s: dict) -> dict:
@@ -453,5 +511,5 @@ def skriv_docx(avh: Avhengigheter, steg: Steg) -> Resultat:
     return Resultat({"docx_ref": ref, "funn": len(funn)}, {"docx_ref": ref})
 
 
-AKTIVITETER = {f.__name__: f for f in (parse_kontrakt, klassifiser, finn_kandidater, velg_ledd, hent_fakta, sjekk_regler,
+AKTIVITETER = {f.__name__: f for f in (parse_kontrakt, hent_kontraktsfakta, klassifiser, finn_kandidater, velg_ledd, hent_fakta, sjekk_regler,
                                        vurder, eskaler, skriv_funn, verifiser_sitater, fullstendighet, skriv_docx)}

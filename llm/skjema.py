@@ -67,6 +67,16 @@ def fakta_skjema(klasse: type[F.Fakta]) -> dict:
             "additionalProperties": False}
 
 
+def kontraktsfakta_skjema() -> dict:
+    from schema.python.kontrakt import Kontraktsfakta
+
+    s = Kontraktsfakta.model_json_schema()
+    defs = s.get("$defs", {})
+    egenskaper = {k: _rens(v, defs) for k, v in s["properties"].items() if k != "kontrakt_id"}
+    return {"type": "object", "properties": egenskaper, "required": list(egenskaper),
+            "additionalProperties": False}
+
+
 def _sitat_skjema(ledd_ider: list[str]) -> dict:
     ledd_id: dict = {"type": "string", "description": "ID-en til leddet sitatet er hentet fra"}
     if ledd_ider:

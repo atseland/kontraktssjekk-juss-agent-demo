@@ -152,13 +152,14 @@ Alle aktiviteter er idempotente med nøkkelen `(kjoring_id, steg, nokkel)`. Resu
 
 | Nivå | `nokkel` | Aktiviteter |
 |---|---|---|
-| `kjoring` | `"kjoring"` | `parse_kontrakt`, `fullstendighet`, `skriv_docx` |
+| `kjoring` | `"kjoring"` | `parse_kontrakt`, `hent_kontraktsfakta`, `fullstendighet`, `skriv_docx` |
 | `klausul` | `"<klausul_id>"` | de fleste |
 | `klausul_begrep` | `"<klausul_id>#<begrep_id>"` | `hent_fakta`, `sjekk_regler` (kjører én gang per begrep) |
 
 | Aktivitet | Modul | Inn → ut | Tidsavbrudd / forsøk |
 |---|---|---|---|
 | `parse_kontrakt` | `parse/` | `fil_ref` → `Kontrakt` | 60 s / 3 |
+| `hent_kontraktsfakta` | `llm/` | `Kontrakt` → `Kontraktsfakta` (kildekontrollert i `verify/`) | 120 s / 3 |
 | `klassifiser` | `decision/` | `Klausul` → `Beslutning` (begreper) | 10 s / 5 |
 | `finn_kandidater` | `retrieval/` | `Klausul, BegrepId[]` → `Kandidat[]` (rerangert, ≤ 30) | 20 s / 3 |
 | `velg_ledd` | `decision/` | `Klausul, Kandidat[]` → `Beslutning` (LeddId[]) | 10 s / 5 |
@@ -212,6 +213,7 @@ class DecisionClient(Protocol):                     # decision/ – Opper Decisi
 
 class LLMClient(Protocol):                          # llm/
     def hent_fakta(self, klausul: Klausul, begrep: BegrepId) -> Fakta: ...              # Haiku
+    def hent_kontraktsfakta(self, kontrakt: Kontrakt) -> Kontraktsfakta: ...          # Haiku, én gang per kjøring
     def skriv_funn(self, klausul: Klausul, ledd: list[Ledd], vurdering: Vurdering,
                    regelbrudd: list[Regelbrudd]) -> FunnUtkast: ...                     # Sonnet
     def eskaler(self, klausuler: list[Klausul], ledd: list[Ledd], sporsmal: str) -> Eskalering: ...  # Opus + thinking
