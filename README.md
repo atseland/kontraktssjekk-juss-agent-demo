@@ -2,7 +2,7 @@
 
 **AI-gjennomgang av byggekontrakter der ingen lovhenvisning slipper gjennom uten å være kontrollert.** Språkmodeller skriver overbevisende juss med paragrafer som ikke sier det de påstår. Her må hvert sitat stå ordrett i loven, tall sjekkes av faste regler, og det som ikke kan bekreftes, legges frem for advokaten i stedet for å vises som sikkert.
 
-![Arbeidsflaten: kontrakten til venstre, funnet med kildekontroll, lovgrunnlag og forslag til ny tekst til høyre](docs/bilder/demo.gif)
+![Flyten: last opp en kontrakt, se funnene komme mens analysen går, godkjenn funnene som venter på deg, og last ned Word-fila](docs/bilder/flyt.gif)
 
 Demo og PoC, bygget for bustadoppføringslova (buofl). Last opp en kontrakt (Word eller PDF). Etter 2–4 minutter får du:
 - klausuler som strider mot ufravikelig lov eller avviker fra byråets playbook, og klausuler som mangler
@@ -49,6 +49,8 @@ Svakheter vi vet om: noen ekstra funn merket «kan ikke avgjøres», og når kon
 
 <details>
 <summary>Flere skjermbilder</summary>
+
+![Et funn med kildekontroll, lovgrunnlag og forslag til ny tekst](docs/bilder/demo.gif)
 
 ![Forsiden med opplasting og siste gjennomganger](docs/bilder/forside.png)
 ![Et funn med kildekontroll og lovgrunnlag](docs/bilder/funn.png)
