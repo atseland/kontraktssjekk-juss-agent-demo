@@ -4,6 +4,8 @@
 
 ![Flyten: last opp en kontrakt, se funnene komme mens analysen går, godkjenn funnene som venter på deg, og last ned Word-fila](docs/bilder/flyt.gif)
 
+**Prøv demoen: [kontraktssjekk.vercel.app](https://kontraktssjekk.vercel.app)** (innspilte kjøringer av ekte gjennomganger, ingen opplasting og ingen data sendes).
+
 Demo og PoC, bygget for bustadoppføringslova (buofl). Last opp en kontrakt (Word eller PDF). Etter 2–4 minutter får du:
 - klausuler som strider mot ufravikelig lov eller avviker fra byråets playbook, og klausuler som mangler
 - for hvert funn: alvorlighetsgrad, begrunnelse, ordrett lovsitat med lenke til Lovdata og forslag til ny tekst
@@ -106,6 +108,10 @@ Brukeren snakker med en assistent i `assistant/`. Det er en Node-tjeneste som by
 ## Modelltilgang
 
 Jev, embeddings og rerank hentes fra **Opper** med én API-nøkkel. LLM-rollene (fakta, skriv, eskaler) går også via Opper til Claude, eller lokalt via `codex exec` når `llm.leverandor` i `config/settings.json` er `codex`. Det er standard i dette repoet, og tallene i GPT-kolonnen over er målt slik.
+
+## Demo-modus
+
+Med `NEXT_PUBLIC_DEMO=1` kjører `web/` uten backend. Den spiller av tre ekte kjøringer fra `web/src/demo/data/`, som `uv run scripts/eksporter-demo` henter fra en lokal installasjon. Vurderingene lagres bare i nettleseren. Det er dette som kjører på Vercel.
 
 ## Lokalt oppsett
 
