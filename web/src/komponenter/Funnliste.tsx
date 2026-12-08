@@ -33,7 +33,7 @@ export function Funnliste({ fase, funn, onVelg, laster }: {
 
   return (
     <div className="tynn-rull flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <div className="sticky top-0 z-10 border-b border-linje-2 bg-papir/95 px-6 pb-4 pt-6 backdrop-blur">
+      <div className="sticky top-0 z-10 border-b border-linje-2 bg-papir px-6 pb-4 pt-6">
         <h2 className="text-[20px] font-semibold tracking-[-0.01em]">Funn</h2>
         <Telling funn={vanlige} jobber={jobber} />
       </div>
@@ -85,7 +85,7 @@ function Telling({ funn, jobber }: { funn: Funn[]; jobber: boolean }) {
   const per = (a: Funn["alvorlighet"]) => funn.filter((f) => f.alvorlighet === a && f.vurdering !== "KAN_IKKE_AVGJORES").length;
   const deler = (["hoy", "middels", "lav"] as const).map((a) => ({ a, n: per(a) })).filter((x) => x.n > 0);
   if (!deler.length) {
-    return <p className="mt-1 text-[14px] text-grafitt">{jobber ? "Funnene dukker opp etter hvert." : "Ingen funn å vise."}</p>;
+    return null;
   }
   return (
     <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-grafitt">

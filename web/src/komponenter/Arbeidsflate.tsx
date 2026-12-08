@@ -70,7 +70,6 @@ export function Arbeidsflate({ id }: { id: string }) {
           valgt={valgt}
           onVelg={velg}
           fase={fase}
-          fremdrift={kjoring.data?.fremdrift}
           feil={fase === "feilet" ? kjoring.data?.feil ?? "Gjennomgangen stoppet." : null}
         />
         <Funnpanel

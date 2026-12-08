@@ -119,3 +119,8 @@ mark.sitat[data-status="ubekreftet"] {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Varsler: beskrivelsen må være lesbar på mørk bunn. */
+[data-sonner-toast] [data-description] {
+  color: #c4ccd2 !important;
+}

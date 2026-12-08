@@ -31,7 +31,8 @@ export function Vurdering({ kjoringId, funn, rekkefolge, onVelg }: {
       setVisKommentar(false);
 
       const igjen = liste.filter((f) => f.status === "uverifisert");
-      toast(status === "godkjent" ? "Funnet er godkjent" : "Funnet er avvist", {
+      const hva = erOmfang(funn) ? "Varselet" : "Funnet";
+      toast(`${hva} er ${status === "godkjent" ? "godkjent" : "avvist"}`, {
         description: igjen.length === 0 ? "Alle funn er vurdert. Word-fila lages nå." : undefined,
       });
 
@@ -90,7 +91,8 @@ export function Vurdering({ kjoringId, funn, rekkefolge, onVelg }: {
                 onClick={() => setVisKommentar(true)}
                 className="mr-auto rounded-full px-2 py-2 text-[14px] font-medium text-grafitt hover:text-blekk"
               >
-                Legg til kommentar
+                <span className="hidden sm:inline">Legg til kommentar</span>
+                <span className="sm:hidden">Kommentar</span>
               </button>
             )}
             <div className={`flex gap-2 ${visKommentar ? "ml-auto" : ""}`}>

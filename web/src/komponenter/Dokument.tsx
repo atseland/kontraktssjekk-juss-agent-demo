@@ -3,7 +3,7 @@
 import { AlertTriangle } from "lucide-react";
 import { motion } from "motion/react";
 import { memo, useEffect, useMemo, useRef } from "react";
-import type { Funn, Kjoring, Klausul, Kontrakt } from "@/lib/api";
+import type { Funn, Klausul, Kontrakt } from "@/lib/api";
 import { ALVORLIGHET, type Fase, begrepNavn, erUferdig, erVurdert } from "@/lib/juss";
 
 type Props = {
@@ -12,11 +12,10 @@ type Props = {
   valgt: Funn | null;
   onVelg: (f: Funn) => void;
   fase: Fase;
-  fremdrift?: Kjoring["fremdrift"];
   feil: string | null;
 };
 
-export function Dokument({ kontrakt, funn, valgt, onVelg, fase, fremdrift, feil }: Props) {
+export function Dokument({ kontrakt, funn, valgt, onVelg, fase, feil }: Props) {
   const rulle = useRef<HTMLDivElement>(null);
 
   const perKlausul = useMemo(() => {
@@ -40,21 +39,12 @@ export function Dokument({ kontrakt, funn, valgt, onVelg, fase, fremdrift, feil 
   const [forste, ...resten] = klausuler;
   const tittel = forste?.nummer === "0" ? forste : null;
   const kropp = tittel ? resten : klausuler;
-  const andel = fremdrift?.klausuler ? fremdrift.ferdige / fremdrift.klausuler : 0;
 
   return (
     <section aria-label="Kontrakten" className="relative hidden min-h-0 flex-col lg:flex">
-      {fase === "analyserer" && (
-        <div className="absolute inset-x-0 top-0 z-10 h-[2px] bg-linje-2" aria-hidden>
-          <motion.div
-            className="h-full bg-fjord"
-            animate={{ width: `${andel * 100}%` }}
-            transition={{ type: "spring", stiffness: 60, damping: 20 }}
-          />
-        </div>
-      )}
       <div ref={rulle} className="tynn-rull min-h-0 flex-1 overflow-y-auto px-6 py-10 xl:px-12">
-        <article className="mx-auto max-w-[720px] rounded-[10px] border border-linje bg-papir px-8 pb-16 pt-12 shadow-[0_24px_48px_-36px_rgba(22,32,42,0.45)] sm:px-14">
+        <article className="relative mx-auto max-w-[720px] overflow-hidden rounded-[10px] border border-linje bg-papir px-8 pb-16 pt-12 shadow-[0_24px_48px_-36px_rgba(22,32,42,0.45)] sm:px-14">
+          {fase === "analyserer" && kontrakt && <Skann />}
           {feil ? (
             <Stoppet feil={feil} />
           ) : !kontrakt ? (
@@ -283,5 +273,19 @@ function Stoppet({ feil }: { feil: string }) {
       <p className="mt-2 max-w-[60ch] text-[15px] text-grafitt">{feil}</p>
       <p className="mt-4 text-[15px] text-grafitt">Last opp kontrakten på nytt fra forsiden for å prøve igjen.</p>
     </div>
+  );
+}
+
+/** Et svakt lysbånd som går nedover arket mens klausulene gjennomgås. */
+function Skann() {
+  return (
+    <motion.div
+      aria-hidden
+      className="pointer-events-none absolute inset-x-0 z-0 h-40"
+      style={{ background: "linear-gradient(180deg, transparent, var(--fjord-lys), transparent)", mixBlendMode: "multiply" }}
+      initial={{ top: "-10rem" }}
+      animate={{ top: "100%" }}
+      transition={{ duration: 7, ease: "easeInOut", repeat: Infinity, repeatDelay: 0.6 }}
+    />
   );
 }

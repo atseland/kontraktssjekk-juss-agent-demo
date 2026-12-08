@@ -32,7 +32,7 @@ export function Start() {
         <Merke />
       </header>
 
-      <main className="mx-auto grid max-w-5xl gap-14 px-6 pb-20 pt-16 sm:px-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pt-24">
+      <main className="mx-auto grid max-w-5xl grid-cols-1 gap-14 px-6 pb-20 pt-16 sm:px-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pt-24">
         <section>
           <h1 className="max-w-[17ch] font-serif text-[2.6rem] leading-[1.08] tracking-[-0.015em] text-blekk sm:text-[3.1rem]">
             Gå gjennom en kontrakt om oppføring av bolig
