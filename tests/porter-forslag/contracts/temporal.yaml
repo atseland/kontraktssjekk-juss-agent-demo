@@ -17,7 +17,6 @@ workflow:
 aktiviteter:
   - {navn: parse_kontrakt,    modul: parse,     nokkel: kjoring,        inn: [str],                                    ut: Kontrakt,       tidsavbrudd_s: 60,  forsok: 3}
   - {navn: hent_kontraktsfakta, modul: llm,     nokkel: kjoring,        inn: [Kontrakt],                               ut: Kontraktsfakta, tidsavbrudd_s: 120, forsok: 3}
-  - {navn: sjekk_omfang,      modul: verify,    nokkel: kjoring,        inn: [Kontraktsfakta],                         ut: "Regelbrudd[]", tidsavbrudd_s: 5,   forsok: 3}
   - {navn: klassifiser,       modul: decision,  nokkel: klausul,        inn: [Klausul],                                ut: Beslutning,     tidsavbrudd_s: 10,  forsok: 5}
   - {navn: finn_kandidater,   modul: retrieval, nokkel: klausul,        inn: [Klausul, "str[]"],                       ut: "Kandidat[]",   tidsavbrudd_s: 20,  forsok: 3}
   - {navn: velg_ledd,         modul: decision,  nokkel: klausul,        inn: [Klausul, "Kandidat[]"],                  ut: Beslutning,     tidsavbrudd_s: 10,  forsok: 5}

@@ -1,80 +1,104 @@
-# 004: Fakta for hele kontrakten, og «utenfor omfang»
+# 004: Fakta for hele kontrakten, og varsel om at kontrakten kan være utenfor buofl
 
-Eieren valgte retningen (B5 og B6, 2026-12-08) og delegerte godkjenningen til Codex. Utformingen er agentens forslag.
-Forslagsfilene ligger i `tests/porter-forslag/contracts/`.
+Eieren valgte retningen (B5 og B6) 2026-12-08 og delegerte godkjenningen til Codex. Utformingen er agentens
+forslag. Forslagsfilene ligger i `tests/porter-forslag/contracts/`.
+
+Runde 2. Codex avviste runde 1, og forslaget er nå mindre. Det har ingen nye enum-verdier i `Vurdering` eller
+`Funntype`, ingen endring i api.openapi.yaml, ingen ny Verifier-metode og ingen stopp. Se «Endret etter runde 1».
 
 ## Problemet
 
 `hent_fakta(klausul, begrep)` ser bare én klausul. Det som står andre steder i kontrakten, vet ingen:
 
-- **Vederlaget** (`vederlag_kr`): garantiplikten etter § 12 gjelder bare over 2 G, så garantireglene R-GA-01–03
-  gir aldri brudd. R-DM-03/04 trenger det også når klausulen bare oppgir en sats.
-- **Rett til grunn** (`omfatter_rett_til_grunn`, § 1 første ledd bokstav b): avgjør om § 12 (3) eller (4) og
-  hvilken dagmulktsats som gjelder.
-- **Hva slags arbeid** kontrakten gjelder: en takjobb på et eksisterende hus (U6) hører under
-  håndverkertjenesteloven, ikke buofl. Nå vurderes den etter feil lov.
+- **Vederlaget** (`vederlag_kr`): garantiplikten etter § 12 gjelder bare over 2 G. Garantireglene R-GA-01–03 gir
+  derfor aldri brudd. R-DM-03 og R-DM-04 trenger vederlaget når klausulen bare oppgir en sats.
+- **Rett til grunn** (`omfatter_rett_til_grunn`, § 1 første ledd bokstav b): avgjør om § 12 (3) eller (4)
+  gjelder, og hvilken dagmulktsats som er minstekravet.
+- **Om buofl gjelder i det hele tatt:** en takjobb på et eksisterende hus (U6) vurderes nå etter feil lov uten
+  noe varsel.
 
-Feltene `vederlag_kr` og `omfatter_rett_til_grunn` finnes allerede i DagmulktFakta og GarantiFakta (ontologien).
+DagmulktFakta og GarantiFakta i ontologien har allerede feltene `vederlag_kr` og `omfatter_rett_til_grunn`.
 Det som mangler, er et steg som henter dem fra hele kontrakten.
 
-**Testet uten nett** (U5 7.2, garanti 3 % etter overtakelse): uten de to feltene gir reglene ingen brudd. Med
-`vederlag_kr = 6 500 000` og `omfatter_rett_til_grunn = true` gir R-GA-02 brudd med § 12 (4), som er fasit.
-Det er nå Jev som avgjør klausulen, med feil ledd (§ 12 (3)).
+**Testet uten nett** (U5 7.2, garanti 3 % etter overtakelse):
 
-Retting av en tidligere påstand: U5 5.3 (dagmulkt av «vederlaget for bygget») blir ikke endret av dette. Den
-fanges av R-DM-02 på `grunnlag`, som ikke avhenger av kontraktsfakta.
+- Uten de to feltene gir reglene ingen brudd. Nå avgjør Jev klausulen, med feil ledd (§ 12 (3)).
+- Med `vederlag_kr = 6 500 000` og `omfatter_rett_til_grunn = true` gir R-GA-02 brudd med § 12 (4), som er fasit.
 
-## Endringen
+U5 5.3 påvirkes ikke. Den fanges av R-DM-02 på `grunnlag`.
 
-Låste filer:
+## Endringen i låste filer
 
-- `contracts/protocols.py`
-  - `LLMClient.hent_kontraktsfakta(kontrakt: Kontrakt) -> Kontraktsfakta`
-  - `Verifier.sjekk_omfang(fakta: Kontraktsfakta) -> list[Regelbrudd]`
-- `contracts/temporal.yaml`: to nye aktiviteter rett etter `parse_kontrakt`, begge med `nokkel: kjoring`:
-  - `hent_kontraktsfakta` (modul llm, inn `[Kontrakt]`, ut `Kontraktsfakta`, tidsavbrudd 120 s)
-  - `sjekk_omfang` (modul verify, inn `[Kontraktsfakta]`, ut `Regelbrudd[]`, tidsavbrudd 5 s)
-- `contracts/schema.linkml.yaml` (versjon 1.1.0):
-  - ny klasse `Kontraktsfakta`: `kontrakt_id`, `vederlag_kr`, `omfatter_rett_til_grunn`, `arbeid`, `forbruker`, og
-    `sitater` (liste av `Feltsitat`: felt og ordrett tekst fra kontrakten, som verify/ sjekker)
-  - ny enum `Arbeidstype`: `ny_bolig`, `ombygging_som_nyoppforing`, `arbeid_pa_eksisterende_bolig`, `annet`, `ukjent`
-  - `Vurdering`: ny verdi `UTENFOR_OMFANG`. `Funntype`: ny verdi `omfang`.
-  - Klassen ligger i schema og ikke i ontologien, fordi temporal.yaml bare kan bruke klasser fra schema (og Fakta),
-    og fordi den gjelder hele kontrakten, ikke et begrep.
-- `contracts/api.openapi.yaml` (versjon 1.1.0): de samme to enum-verdiene på `Funn`.
+- **`contracts/protocols.py`:** ny metode `LLMClient.hent_kontraktsfakta(kontrakt: Kontrakt) -> Kontraktsfakta`.
+- **`contracts/temporal.yaml`:** ny aktivitet `hent_kontraktsfakta`, rett etter `parse_kontrakt`.
+  - modul llm, `nokkel: kjoring`
+  - inn `[Kontrakt]`, ut `Kontraktsfakta`
+  - tidsavbrudd 120 s, 3 forsøk
+- **`contracts/schema.linkml.yaml`** (versjon 1.1.0):
+  - Ny klasse `Kontraktsfakta`:
+    - `kontrakt_id`
+    - `vederlag_kr`
+    - `omfatter_rett_til_grunn`
+    - `omfang`, påkrevd, med verdiene `innenfor`, `utenfor` eller `uavklart`
+    - `omfang_begrunnelse`
+    - `sitater`: en liste av `Feltsitat`, det vil si felt pluss ordrett tekst fra kontrakten
+  - Ny enum `Omfang`.
 
-Nye enum-verdier og en ny klasse bryter ikke eksisterende felt, så det er en mindre versjon (§ 9).
+Hvorfor schema og ikke ontologien: temporal.yaml kan bare bruke klasser fra schema (og Fakta), og faktaene
+gjelder hele kontrakten, ikke ett begrep.
 
-Ikke låste filer (gjøres av agenten etter godkjenning):
+**Versjon:** Endringen legger til en klasse og en enum. Ingen eksisterende felt eller verdier endres, og
+API-svarene er uendret. Derfor er det en mindre versjon etter § 9.
 
-- `llm/`: én modellkall per kontrakt over hele teksten. Kostnaden er anslått til rundt $0,02 med Haiku. Ikke målt.
-- `verify/`: regel R-OM-01 med ledd `§1/1`. Brudd når `arbeid` er `arbeid_pa_eksisterende_bolig` eller `annet`,
-  eller når `forbruker` er false. `ukjent` gir ikke brudd.
-- `review/`:
-  - fyller tomme `vederlag_kr` og `omfatter_rett_til_grunn` i hver Fakta fra Kontraktsfakta før `sjekk_regler`
-    (feltene fra klausulen selv vinner)
-  - lager funnet om omfang med `klausul_id = null`, som api/ allerede kan vise
+## Hvordan faktaene brukes (ikke låst, bygges etter godkjenning)
 
-`sjekk_regler(fakta, begrep)` og `hent_fakta(klausul, begrep)` beholder signaturene.
+**Kildekontroll.** Et felt i Kontraktsfakta brukes bare når et `Feltsitat` for feltet finnes ordrett i
+kontrakten. Felt uten slik støtte regnes som ukjente. Kontrollen ligger i verify/, som eier sitatkontrollen,
+og review/ kaller den.
+
+**Vederlag og rett til grunn.** review/ fyller tomme `vederlag_kr` og `omfatter_rett_til_grunn` i hver Fakta før
+`sjekk_regler`. Det klausulen selv sier, vinner. Lovreglene i verify/ er uendret, og de avgjør.
+
+**Omfang** er bare et varsel. Gjennomgangen fortsetter alltid.
+
+- Er `omfang` lik `utenfor` eller `uavklart` og støttet av et kontrollert sitat, legger review/ til ett
+  kontraktsnivåfunn:
+  - `klausul_id = null`
+  - vurdering `KAN_IKKE_AVGJORES`
+  - begrep `kj:Virkeomrade`, et nytt begrep i ontologien (lov «buofl § 1») som ikke klassifiseres per klausul
+  - status `uverifisert`, så advokaten tar stilling
+  - begrunnelsen er `omfang_begrunnelse`
+- Funnet skiller ikke mellom delarbeid i en nyoppføring og arbeid på en eksisterende bolig. Den vurderingen
+  er modellens, og advokaten avgjør. Dette tar hensyn til Codex' innvending om at en regel for «annet arbeid»
+  ville tatt med for mye (jf. HR-2022-1980-A).
+
+**Avspilling.** Den nye aktiviteten legges bak `workflow.patched("kontraktsfakta")`, så eldre historikk
+(`review/historikk/*.json`) spilles av uten feil (G4).
+
+**Etter godkjenning, i samme commit:**
+
+- `make schema` (G9-stemplene)
+- `hent_kontraktsfakta` i llm/ og i FalskLLM
+- `AKTIVITETER` og `AKTIVITETSVALG` i review/ (G4 og G5)
+- `docs/kontrakter.md`: grensesnittene og rutingen
+
+## Endret etter runde 1
+
+| Innvending fra Codex | Svar i runde 2 |
+|---|---|
+| Stopp på uverifiserte fakta | Ingen stopp. Feltene brukes bare med ordrett kontraktssitat. |
+| R-OM-01 for bred | Regelen og `Arbeidstype` er fjernet. Modellen sier `innenfor`, `utenfor` eller `uavklart`, og det blir bare et varsel. |
+| Nye enum-verdier brøt API 1.x | Fjernet. Funnet bruker `KAN_IKKE_AVGJORES`, og api.openapi.yaml er uendret. |
+| To nye aktiviteter | Én. |
 
 ## Forbrukere som påvirkes
 
-- **web/ og assistant/:** ikke bygget. De genererte typene får to nye enum-verdier.
-- **eval/:** ikke bygget.
-- **api/:** viser de nye verdiene uten endring i koden.
+- **review/ og llm/:** nye implementasjoner, listet over.
+- **api/, web/, assistant/ og eval/:** ingen endring. Funnet med `klausul_id = null` er en form api/ allerede viser.
 
-## Brytende
+**Brytende:** nei.
 
-Nei for kode som finnes. En klient med uttømmende `switch` på `Vurdering` eller `Funntype` må utvides.
+## Q1, avgjort av agenten (eieren delegerte)
 
-## Spørsmål til eieren
-
-**Q1: Hva skjer når kontrakten er utenfor omfang?**
-
-- Q1a (agentens anbefaling, valgt av agenten 2026-12-08 fordi eieren delegerte): stopp klausulgjennomgangen når R-OM-01 gir brudd og sitatet er verifisert.
-  - Kjøringen gir ett funn, `UTENFOR_OMFANG`, med alvorlighet høy.
-  - Kjøringen går til `venter_vurdering`, så advokaten bekrefter.
-  - Er sitatet ikke verifisert, eller `arbeid` er `ukjent`: fortsett som vanlig, med et advarselsfunn øverst.
-- Q1b: fortsett alltid med hele gjennomgangen, med funnet om omfang øverst.
-  - Fordelen er at ingenting skjules hvis omfangsvurderingen er feil.
-  - Ulempen er at alle de andre funnene vises etter feil lov og koster penger.
+Gjennomgangen fortsetter med et varsel øverst (det som før het Q1b). Agenten anbefalte opprinnelig stopp
+(Q1a), men stopp krever sikrere fakta enn en modellvurdering. Codex' innvending i runde 1 avgjorde det.

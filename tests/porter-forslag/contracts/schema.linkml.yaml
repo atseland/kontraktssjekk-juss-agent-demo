@@ -52,17 +52,11 @@ enums:
       STRIDER_MOT_LOV: {}
       AVVIK_PLAYBOOK: {}
       KAN_IKKE_AVGJORES: {}
-      UTENFOR_OMFANG: {description: "Kontrakten hører ikke under loven pipelinen vurderer etter (buofl § 1)"}
   Funntype:
-    permissible_values: {strid: {}, avvik: {}, mangel: {}, omfang: {}}
-  Arbeidstype:
-    description: Hva kontrakten gjelder. Avgjør om buofl gjelder (§ 1).
-    permissible_values:
-      ny_bolig: {}
-      ombygging_som_nyoppforing: {}
-      arbeid_pa_eksisterende_bolig: {}
-      annet: {}
-      ukjent: {}
+    permissible_values: {strid: {}, avvik: {}, mangel: {}}
+  Omfang:
+    description: Om kontrakten hører under buofl (§ 1). Modellens vurdering; uavklart når grunnlaget ikke holder.
+    permissible_values: {innenfor: {}, utenfor: {}, uavklart: {}}
   Alvorlighet:
     permissible_values: {hoy: {}, middels: {}, lav: {}}
   AvgjortAv:
@@ -159,17 +153,19 @@ classes:
 
   Feltsitat:
     attributes:
-      felt: {required: true}
-      tekst: {required: true, description: "Ordrett tekst fra kontrakten som feltet bygger på"}
+      felt: {required: true, description: "Feltet i Kontraktsfakta sitatet støtter"}
+      tekst: {required: true, description: "Ordrett tekst fra kontrakten"}
 
   Kontraktsfakta:
-    description: Fakta om hele kontrakten, hentet én gang per kjøring. Tomme felt er ukjente.
+    description: >-
+      Fakta om hele kontrakten, hentet én gang per kjøring. Tomme felt er ukjente. Et felt brukes bare
+      når et Feltsitat for det finnes ordrett i kontrakten.
     attributes:
       kontrakt_id: {range: Ulid, required: true}
       vederlag_kr: {range: float, minimum_value: 0, description: "Samlet avtalt vederlag i kroner"}
       omfatter_rett_til_grunn: {range: boolean, description: "buofl § 1 første ledd bokstav b"}
-      arbeid: {range: Arbeidstype}
-      forbruker: {range: boolean, description: "Kjøperen er forbruker"}
+      omfang: {range: Omfang, required: true}
+      omfang_begrunnelse: {description: "Kort begrunnelse når omfang er utenfor eller uavklart"}
       sitater: {range: Feltsitat, multivalued: true, inlined_as_list: true}
 
   Verifisering:
