@@ -52,9 +52,18 @@ API-svarene er uendret. Derfor er det en mindre versjon etter § 9.
 
 ## Hvordan faktaene brukes (ikke låst, bygges etter godkjenning)
 
-**Kildekontroll.** Et felt i Kontraktsfakta brukes bare når et `Feltsitat` for feltet finnes ordrett i
-kontrakten. Felt uten slik støtte regnes som ukjente. Kontrollen ligger i verify/, som eier sitatkontrollen,
-og review/ kaller den.
+**Kildekontroll** (runde 3, etter Codex' F1). Kontrollen ligger i verify/, som eier sitatkontrollen, og
+review/ kaller den. Et felt brukes bare når alle tre vilkårene holder:
+
+1. Et `Feltsitat` for feltet finnes ordrett i kontrakten.
+2. Verdien står i sitatet. For `vederlag_kr` betyr det at beløpet står der.
+3. For `vederlag_kr`: beløpet er det største kronebeløpet i hele kontrakten. Samlet vederlag er det største
+   beløpet i en byggekontrakt. Det stopper at et garantibeløp («195 000 kr» i U5 7.2) eller en delsum
+   («5 100 000 kr» for bygget i U5 9.2) brukes som vederlag. Er beløpet ikke det største, er feltet ukjent.
+
+Felt som ikke består, regnes som ukjente. Det gir samme resultat som i dag: ingen regel slår til.
+Gjenstående risiko: et for høyt vederlag kan gi et garantifunn som ikke skulle vært der. Funnet viser
+vederlaget i begrunnelsen og går gjennom vanlig sitatkontroll mot loven, så advokaten ser grunnlaget.
 
 **Vederlag og rett til grunn.** review/ fyller tomme `vederlag_kr` og `omfatter_rett_til_grunn` i hver Fakta før
 `sjekk_regler`. Det klausulen selv sier, vinner. Lovreglene i verify/ er uendret, og de avgjør.
@@ -67,7 +76,7 @@ og review/ kaller den.
   - vurdering `KAN_IKKE_AVGJORES`
   - begrep `kj:Virkeomrade`, et nytt begrep i ontologien (lov «buofl § 1») som ikke klassifiseres per klausul
   - status `uverifisert`, så advokaten tar stilling
-  - begrunnelsen er `omfang_begrunnelse`
+  - begrunnelsen er `omfang_begrunnelse`, eller en fast tekst når den mangler (etter F2)
 - Funnet skiller ikke mellom delarbeid i en nyoppføring og arbeid på en eksisterende bolig. Den vurderingen
   er modellens, og advokaten avgjør. Dette tar hensyn til Codex' innvending om at en regel for «annet arbeid»
   ville tatt med for mye (jf. HR-2022-1980-A).
@@ -90,6 +99,8 @@ og review/ kaller den.
 | R-OM-01 for bred | Regelen og `Arbeidstype` er fjernet. Modellen sier `innenfor`, `utenfor` eller `uavklart`, og det blir bare et varsel. |
 | Nye enum-verdier brøt API 1.x | Fjernet. Funnet bruker `KAN_IKKE_AVGJORES`, og api.openapi.yaml er uendret. |
 | To nye aktiviteter | Én. |
+| Runde 2, F1: et ordrett sitat kan gi feil verdi | Verdien må stå i sitatet og være det største kronebeløpet i kontrakten. |
+| Runde 2, F2: begrunnelsen kan mangle | Fast tekst når den mangler. |
 
 ## Forbrukere som påvirkes
 

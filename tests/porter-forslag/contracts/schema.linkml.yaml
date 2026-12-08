@@ -165,7 +165,7 @@ classes:
       vederlag_kr: {range: float, minimum_value: 0, description: "Samlet avtalt vederlag i kroner"}
       omfatter_rett_til_grunn: {range: boolean, description: "buofl § 1 første ledd bokstav b"}
       omfang: {range: Omfang, required: true}
-      omfang_begrunnelse: {description: "Kort begrunnelse når omfang er utenfor eller uavklart"}
+      omfang_begrunnelse: {description: "Kort begrunnelse når omfang er utenfor eller uavklart. Mangler den, bruker review/ en fast tekst."}
       sitater: {range: Feltsitat, multivalued: true, inlined_as_list: true}
 
   Verifisering:
