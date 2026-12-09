@@ -258,3 +258,28 @@ def test_aktivitetene_er_idempotente(oppsett):
     env.run(AKTIVITETER["klassifiser"], Steg(kid, kl, tilstand=tilstand))
     assert len(oppsett["beslutninger"]) == 1
     assert oppsett["lager"].kjoringer[kid]["status"] == "parser"
+
+
+@pytest.mark.asyncio
+async def test_avvist_funn_er_ikke_med_i_word_fila(oppsett):
+    import docx
+
+    kid = str(ULID())
+    fil = Path(oppsett["fil"])
+    ut = fil.with_name(f"{fil.stem}-kommentert.docx")
+    async with await WorkflowEnvironment.start_time_skipping() as env:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            async with Worker(env.client, task_queue=KOE, workflows=[GjennomgangWorkflow],
+                              activities=list(AKTIVITETER.values()), activity_executor=pool):
+                h = await env.client.start_workflow(GjennomgangWorkflow.run,
+                                                    GjennomgangInput(kid, str(fil), "1.0.0"),
+                                                    id=kid, task_queue=KOE)
+                while (await h.query(GjennomgangWorkflow.status))["status"] != "venter_vurdering":
+                    await env.sleep(1)
+                mangel = [f for f in oppsett["lager"].funn.values() if f["kjoring_id"] == kid and f["type"] == "mangel"]
+                for_ = [p.text for p in docx.Document(str(ut)).paragraphs]
+                assert any(p.startswith("mangel:") for p in for_)
+                await h.signal(GjennomgangWorkflow.advokat_vurdering, args=[mangel[0]["id"], "avvist", None])
+                await h.result()
+    etter = [p.text for p in docx.Document(str(ut)).paragraphs]
+    assert not any(p.startswith("mangel:") for p in etter)

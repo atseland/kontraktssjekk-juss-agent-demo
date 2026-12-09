@@ -21,7 +21,7 @@ flowchart LR
     K[Kontrakt<br/>Word/PDF] --> P[Parse<br/>klausuler]
     P --> KL[Klassifiser<br/>Jev]
     KL --> S[Finn lovledd<br/>graf + hybridsøk + rerank]
-    S --> R[Sjekk regler<br/>fakta → SHACL]
+    S --> R[Sjekk regler<br/>fakta → regler i kode]
     R -->|brudd| F
     R -->|ikke avgjort| V{Vurder<br/>Jev}
     V -->|sikker| F
@@ -72,7 +72,7 @@ Hva tallene sier: på kontrakter løypa ikke er tilpasset, finner den omtrent ha
 | Graf (Neo4j) | Lovledd henviser til hverandre. Grafen finner leddet som unntaket står i, ikke bare det som ligner på teksten. |
 | Hybridsøk og reranker | Juridisk språk treffes dårlig av ren vektorsøk; BM25 fanger faste uttrykk, embeddings fanger omskrivinger. |
 | Jev (beslutningsmodell) | Små, kalibrerte valg (hvilket begrep, hvilke ledd, er dette i samsvar) med sikkerhet, så bare usikre saker koster en stor modell. |
-| SHACL-regler | Tall og frister («minst 2 G», «0,75 promille per dag») avgjøres av kode, ikke av en modell. |
+| Regler i kode (`verify/regler.py`) | Tall og frister («minst 2 G», «0,75 promille per dag») avgjøres av kode, ikke av en modell. |
 | Temporal | Kjøringer som tåler feil og omstart, og som kan vente på advokatens vurdering. |
 
 ## Arbeidsdeling
@@ -85,21 +85,23 @@ Hva tallene sier: på kontrakter løypa ikke er tilpasset, finner den omtrent ha
 | Reranker | Snevrer kandidatene inn til topp 30 | `bge-reranker-v2-m3` |
 | Beslutningsmodell | Avgjør: klassifisering, utvalg av kilder, samsvar, kildekontroll, eskalering | Jev `typesafe/jev-1.14.0` |
 | LLM i løypa | Skriver og resonnerer: begrunnelser, ny tekst, eskalerte saker | Claude Haiku, Sonnet, Opus 5.5 |
-| Assistent | Snakker med brukeren: forklarer funn, slår opp i loven, starter gjennomganger | GPT 6.2 Sol (medium) i pi-agent |
+| Assistent (planlagt) | Skal snakke med brukeren: forklarer funn, slår opp i loven, starter gjennomganger | GPT 6.2 Sol (medium) i pi-agent |
 
 ## Flyt per klausul
 
 1. **Klassifiser:** Jev velger ontologibegrep.
 2. **Finn kandidater:** Begrepsoppslag i grafen og hybridsøk gir kandidatledd. Grafen utvides ett steg langs henvisninger, og en reranker snevrer inn til topp 30.
 3. **Velg kilder:** Jev velger relevante ledd, eller «ingen gjelder».
-4. **Sjekk regler:** Haiku henter ut tall og fakta, og SHACL-regler sjekker dem.
+4. **Sjekk regler:** Haiku henter ut tall og fakta, og reglene i `verify/regler.py` sjekker dem. Faktaene brukes bare når sitatet de bygger på, står ordrett i klausulen.
 5. **Vurder:** Jev avgjør samsvar eller avvik. Er den usikker, eskaleres saken til Opus med extended thinking.
 6. **Skriv og kontroller:** Sonnet skriver begrunnelse og ny tekst. Kildekontrollen krever ordrett sitat *og* at Jev bekrefter at leddet støtter påstanden.
 7. **Fullstendighet og utdata:** Påkrevde begreper som mangler i kontrakten, blir funn. Til slutt lages .docx.
 
-## Assistenten
+## Assistenten (planlagt)
 
-Brukeren snakker med en assistent i `assistant/`. Det er en Node-tjeneste som bygger på pi-agent (`@earendil-works/pi-coding-agent`, SDK-modus).
+Ikke bygget ennå: `assistant/` er tom, og `make app` starter bare API, worker og web. Under står planen.
+
+Brukeren skal snakke med en assistent i `assistant/`. Det er en Node-tjeneste som bygger på pi-agent (`@earendil-works/pi-coding-agent`, SDK-modus).
 
 - Assistenten gjør ikke gjennomgangen selv. Den bruker verktøy mot `api/` for å starte kjøringer, hente funn, slå opp og søke i lovtekst, og godkjenne eller avvise funn.
 - Lovhenvisninger i svarene skrives som `[[ledd:ID]]`. De kontrolleres av `verify/` før de vises.
@@ -150,7 +152,7 @@ Modell-ID-er står i konfigurasjon, så både beslutningsmodeller og LLM-er kan 
 | `retrieval/` | Hybridsøk, grafutvidelse og reranking |
 | `decision/` | Beslutninger via Opper Decisions API, og terskler |
 | `llm/` | Claude-kall og prompts |
-| `verify/` | Kildekontroll og SHACL-regler |
+| `verify/` | Kildekontroll og lovregler i kode |
 | `output/` | .docx med kommentarer |
 | `ontology/` | LinkML og SKOS: eneste kilde til begreper |
 | `schema/` | Generert fra ontologien: Pydantic, TS-typer, SHACL |
@@ -193,6 +195,8 @@ Agenter følger reglene i [AGENTS.md](AGENTS.md). Forslag til endringer legges i
 ## Avgrensning
 
 **Med:** Bustadoppføringslova, avhendingslova, forbrukerkjøpsloven, avtaleloven § 36 og finansavtaleloven, fra Lovdata sitt åpne API. En playbook på cirka 8 regler.
+
+**Kjente svakheter:** Kildekontrollen sjekker påstandene modellen leverer med lovsitat. Den frie begrunnelsen som vises til advokaten, sjekkes ikke setning for setning, så en frist eller paragraf som bare står der, er ikke kontrollert. Eskaleringer som svarer «i samsvar», men er merket usikre, gir ikke funn. Kontrollen av om avtalen omfatter rett til grunn sjekker at sitatet står i kontrakten, ikke at det sier ja eller nei. Arbeidsflyten venter på advokaten i 30 dager.
 
 **Ikke med (veien videre):** rettspraksis, forarbeider, NS-standarder, datavern, pålogging og M365-integrasjon.
 

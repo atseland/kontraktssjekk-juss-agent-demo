@@ -118,3 +118,11 @@ def test_falsk_siterer_ordrett():
     utkast = f.skriv_funn(KLAUSUL, [LEDD], "STRIDER_MOT_LOV", [])
     assert utkast.pastander[0].sitat.tekst in LEDD_TEKST
     assert f.hent_fakta(KLAUSUL, "kj:Dagmulkt").sitat in KLAUSUL.tekst
+
+
+def test_fakta_uten_ordrett_sitat_etter_to_forsok_blir_ukjente():
+    feillest = {**FAKTA_OK, "sitat": "0,5 promille av vederlaget per dag", "maks_dager": 5}
+    send = Opptak(_svar("lever_fakta", feillest), _svar("lever_fakta", feillest))
+    f = llm.lag_klient(send).hent_fakta(KLAUSUL, "kj:Dagmulkt")
+    assert len(send.sendt) == 2
+    assert (f.sats_promille, f.maks_dager, f.klausul_id) == (None, None, KLAUSUL.id)

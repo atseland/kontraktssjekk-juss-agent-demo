@@ -102,7 +102,7 @@ class GjennomgangWorkflow:
                 return dict(self._k)
             self._k["status"] = "ferdig"
             self._k["ferdig"] = workflow.now().isoformat()
-            # skriv_docx er idempotent: andre kall gir samme docx, men skriver sluttilstand og vurderinger.
+            # skriv_docx lagres ikke i steg_resultat: dette kallet skriver fila på nytt uten de avviste funnene.
             await self._steg("skriv_docx", data={"fil_ref": inp.fil_ref, "vurderinger": self._vurderinger})
         return dict(self._k)
 

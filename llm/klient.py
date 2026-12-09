@@ -115,8 +115,12 @@ class OpperLLM:
 
         def tolk(inn: dict, siste: bool):
             fakta = klasse.model_validate({**inn, "klausul_id": klausul_id, "begrep": begrep})
-            if not siste and not er_ordrett(fakta.sitat, tekst):
-                raise ValueError(f"sitat er ikke et ordrett utdrag av klausulen: «{fakta.sitat}»")
+            if not er_ordrett(fakta.sitat, tekst):
+                if not siste:
+                    raise ValueError(f"sitat er ikke et ordrett utdrag av klausulen: «{fakta.sitat}»")
+                # Uten belegg i klausulen er faktaene ukjente, så reglene ikke dømmer på et feillest tall.
+                log.warning("llm fakta: sitatet er ikke ordrett etter to forsøk; faktaene for %s settes som ukjente", begrep)
+                return klasse.model_validate({"klausul_id": klausul_id, "begrep": begrep, "sitat": fakta.sitat})
             return fakta
 
         verktoy = {"name": "lever_fakta", "description": f"Lever faktaene for {begrep} fra klausulen.",

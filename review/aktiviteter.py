@@ -35,7 +35,7 @@ def _rot() -> Path:
 
 SCHEMA_HOVEDVERSJON = "1"          # contracts/schema.linkml.yaml version 1.x
 MAKS_BEGREPER_PER_KLAUSUL = 3      # klassifiser gir ofte mange; de sikreste først
-MIN_EGEN_TEKST = 40                # klausuler med kortere egen tekst enn dette er bare overskrifter
+MIN_EGEN_TEKST = 15                # kortere egen tekst enn dette er overskrift eller rest («Se vedlegg.»); «Dagmulkt betales i 5 dager.» skal med
 FUNNTYPE = {"STRIDER_MOT_LOV": "strid", "AVVIK_PLAYBOOK": "avvik", "KAN_IKKE_AVGJORES": "avvik"}
 
 
@@ -506,6 +506,10 @@ def _sitat_fra_lager(s: dict) -> dict:
 def skriv_docx(avh: Avhengigheter, steg: Steg) -> Resultat:
     """Kontrakt, kildefil og funn → .docx med kommentarer ved siden av kildefila. Gir docx_ref (sti).
 
+    Funn advokaten har avvist, tas ikke med. Resultatet lagres ikke i steg_resultat: steget kjøres
+    på nytt etter advokatens vurderinger og skal da skrive fila fra gjeldende status (fila
+    overskrives, så nye forsøk gir samme resultat).
+
     Med data.bare_tilstand (kjøringen feilet) skrives bare Kjoring-tilstanden, og ingenting lagres.
     """
     from review.typer import Funn
@@ -515,13 +519,13 @@ def skriv_docx(avh: Avhengigheter, steg: Steg) -> Resultat:
     kontrakt = _kontrakt(avh, steg.kjoring_id)
     kilde = _fil(steg.data["fil_ref"])
     funn = [Funn.model_validate({**f, "sitater": [_sitat_fra_lager(s) for s in f.get("sitater") or []]})
-            for f in avh.lager.hent_funn(steg.kjoring_id)]
+            for f in avh.lager.hent_funn(steg.kjoring_id) if f.get("status") != "avvist"]
     innhold = avh.skriver.skriv(kontrakt, kilde.read_bytes(), funn)
     ut = kilde.with_name(f"{kilde.stem}-kommentert.docx")
     ut.write_bytes(innhold)
     ref = str(ut.relative_to(_rot())) if ut.is_relative_to(_rot()) else str(ut)
     avh.lager.sett_docx_ref(steg.kjoring_id, ref)
-    return Resultat({"docx_ref": ref, "funn": len(funn)}, {"docx_ref": ref})
+    return Resultat({"docx_ref": ref, "funn": len(funn)}, {"docx_ref": ref}, lagre=False)
 
 
 AKTIVITETER = {f.__name__: f for f in (parse_kontrakt, hent_kontraktsfakta, klassifiser, finn_kandidater, velg_ledd, hent_fakta, sjekk_regler,
