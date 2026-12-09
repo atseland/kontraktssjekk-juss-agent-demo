@@ -37,17 +37,21 @@ Hele løpet er en Temporal-arbeidsflyt per kontrakt, så en kjøring tåler omst
 
 ## Resultater
 
-Målt på utviklingssettet i [`samples/contracts/`](samples/contracts/README.md): seks syntetiske kontrakter med plantede feil og åpen fasit. Settet er lite, så tallene viser retning, ikke presisjon.
+Målt på to sett med syntetiske kontrakter og plantede feil. Løypa er justert mot utviklingssettet, men ikke mot eval-settet, så eval-tallene er de ærlige.
 
-| | Claude via Opper | GPT via Codex |
-|---|---|---|
-| Plantede lovbrudd som ble flagget | 10 av 12 | 9 av 12 |
-| … med riktig lovledd og verifisert sitat | 7 av 12 | 9 av 12 |
-| Lokker (lovlige klausuler) holdt rene | | 3 av 4 |
-| Kontrakt utenfor buofl fikk varsel | ja | ja |
-| Tid per kontrakt | ikke logget | 2–4 min |
+| | Utviklingssettet | Eval-settet, blind | Eval-settet, etter parserretting |
+|---|---|---|---|
+| Plantede lovbrudd som ble flagget | 12 av 12 | 25 av 28\* | 18 av 28 |
+| … med riktig lovledd | 12 av 12 | 13 av 28 | 14 av 28 |
+| … med riktig lovledd og verifisert sitat | 11 av 12 | 10 av 28 | 12 av 28 |
+| Lokker (lovlige klausuler) holdt rene | 3 av 4 | 4 av 10 | 9 av 10 |
+| Grensetilfeller med funn | | 4 av 4 | 3 av 4 |
+| Kontrakt utenfor buofl fikk varsel | ja | ja | ja |
+| Tid per kontrakt | 2–4 min | ikke logget | ikke logget |
 
-Svakheter vi vet om: noen ekstra funn merket «kan ikke avgjøres», og når kontrakten er utenfor buofl, vises lovfunnene fortsatt ved siden av varselet. Det egentlige eval-settet (åtte kontrakter med skjult fasit, se [Evaluering](#evaluering)) er ikke kjørt ennå.
+\*Oppblåst: i fire av åtte kontrakter delte parseren ikke opp vanlige punktnumre («9.9 tekst»), så hele kapitler ble én klausul, og ett funn telte som treff på alle punktene i kapitlet. Det var evalen som avslørte feilen. Etter rettingen ble de fire kontraktene kjørt på nytt; den runden er ikke blind, men rettingen er generell og ikke tilpasset fasiten.
+
+Hva tallene sier: på kontrakter løypa ikke er tilpasset, finner den omtrent halvparten av lovbruddene med riktig lovledd, og når den treffer, er sitatet nesten alltid verifisert. Den flagger sjelden lovlige klausuler, men er for forsiktig: flere klare brudd endte som «kan ikke avgjøres» eller som avvik fra playbook. Usikkerheten er stor: 28 poster og én kjøring per kontrakt gir omtrent ±10 prosentpoeng, og fasiten er ikke kontrollert av en jurist. En tidligere måling på utviklingssettet med Claude via Opper (eldre kode) ga 10 av 12 flagget og 7 av 12 verifisert.
 
 <details>
 <summary>Flere skjermbilder</summary>
@@ -194,9 +198,9 @@ Agenter følger reglene i [AGENTS.md](AGENTS.md). Forslag til endringer legges i
 
 ## Evaluering
 
-8 syntetiske kontrakter med 28 bevisst plantede feil. Hovedmålet er **feilaktige henvisninger per 100 funn**. I tillegg måles funnrate, falske alarmer, andel eskalert, kostnad og tid per kontrakt, og resultatet sammenlignes med én stor LLM som gjør alt.
+Eval-settet er 8 syntetiske kontrakter med 28 plantede lovbrudd, 10 lokker (lovlige klausuler som ligner brudd), 4 grensetilfeller og én kontrakt utenfor buofl. Oppskriften er skrevet av eieren. Kontraktene ble generert utenfor repoet, så agentene som bygger løypa ikke ser dem: Gemma 4 31B skrev, og Claude Haiku og DeepSeek kontrollerte hver kontrakt blindt og sendte tilbake det som var galt (uplanlagte brudd, lokker som faktisk var ulovlige), i opptil fem runder. Svakheter begge kontrollørene var enige om og som ble stående, er ført i fasiten som «uplanlagt» og teller verken som treff eller falsk alarm. Genereringen kostet under 2 dollar.
 
-Kontraktene og fasiten ligger utenfor repoet, hos eieren, så agentene som bygger løypa ikke ser dem. Eieren legger dem i `eval/contracts/` og låser dem når løypa skal måles. Utviklingssettet i `samples/contracts/` er noe annet: der er fasiten åpen, og feilene er andre.
+Ikke målt ennå: feilaktige henvisninger per 100 funn (krever at hvert ekstra funn vurderes for hånd), og sammenligning med én stor LLM som gjør alt. Eval-settet er delvis brukt opp, fordi parserfeilen ble rettet etter å ha sett resultatet. Neste ærlige måling trenger et nytt skjult sett.
 
 ## Plan
 
