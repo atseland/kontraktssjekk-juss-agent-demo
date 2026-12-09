@@ -45,6 +45,7 @@ TILFELLER = [
     ("R-FO-01", "kj:Forskudd", {"prosent_etter_overtakelse": 5}, {"prosent_etter_overtakelse": 10}, {}),
     ("R-OT-01", "kj:Overtakelse", {"varsel_dager": 3}, {"varsel_dager": 7}, {}),
     ("R-MA-01", "kj:Mangel", {"reklamasjonsfrist_ar": 3}, {"reklamasjonsfrist_ar": 5}, {}),
+    ("R-TH-01", "kj:Tilbakehold", {"maks_tilbakehold_kr": 20_000.0}, {"tilbakehold_forbudt": False}, {}),
     ("R-EN-01", "kj:Endring", {"grense_prosent": 10}, {"grense_prosent": 15}, {}),
 ]
 

@@ -255,6 +255,18 @@ def _kontraktsfakta(avh: Avhengigheter, kjoring_id: str) -> dict | None:
     return p["data"] if p else None
 
 
+def _kontraktsfakta_tekst(kontraktsfakta: dict | None) -> str:
+    """Kontrollerte fakta om hele kontrakten som tillegg til eskaleringsspørsmålet. Ukjente felt utelates."""
+    kf = kontraktsfakta or {}
+    deler = []
+    if kf.get("omfatter_rett_til_grunn") is not None:
+        deler.append("avtalen omfatter rett til grunn" if kf["omfatter_rett_til_grunn"]
+                     else "avtalen omfatter ikke rett til grunn")
+    if kf.get("vederlag_kr") is not None:
+        deler.append(f"samlet vederlag er {kf['vederlag_kr']:.0f} kr")
+    return (" Fakta om hele kontrakten, kontrollert mot kontraktsteksten: " + "; ".join(deler) + ".") if deler else ""
+
+
 def _med_kontraktsfakta(fakta, kontraktsfakta: dict | None):
     """Fyller tomme vederlag_kr og omfatter_rett_til_grunn fra hele kontrakten. Klausulen selv vinner."""
     if not kontraktsfakta:
@@ -316,6 +328,7 @@ def eskaler(avh: Avhengigheter, steg: Steg) -> Resultat:
     klausul = _klausul(avh, steg)
     sporsmal = (f"Strider klausul {klausul.nummer} mot lovleddene (ufravikelig til skade for forbrukeren), "
                 "avviker den fra byråets regler, er den i samsvar, eller kan det ikke avgjøres ut fra teksten?")
+    sporsmal += _kontraktsfakta_tekst(_kontraktsfakta(avh, steg.kjoring_id))
     klient = avh.llm()
     e = klient.eskaler([klausul], ledd, sporsmal)
     return Resultat({"vurdering": _verdi(e.vurdering), "usikker": bool(e.usikker),

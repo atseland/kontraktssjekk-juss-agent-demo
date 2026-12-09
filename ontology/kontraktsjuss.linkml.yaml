@@ -55,9 +55,9 @@ enums:
         annotations: {lov: "buofl § 46", pakrevd_i: buofl_oppforing}
       Overtakelse:
         meaning: kj:Overtakelse
-        title: Overtakelse og overtakelsesforretning
-        aliases: [overtaking, overtakingsforretning, overtagelse, overtagelsesforretning, overtakelsesforretning, overtakelsesprotokoll, overtagelsesprotokoll, førbefaring, ferdigbefaring]
-        annotations: {lov: "buofl §§ 14–15", pakrevd_i: buofl_oppforing}
+        title: Overtakelse, overtakelsesforretning og ettårsbefaring
+        aliases: [overtaking, overtakingsforretning, overtagelse, overtagelsesforretning, overtakelsesforretning, overtakelsesprotokoll, overtagelsesprotokoll, førbefaring, ferdigbefaring, ettårsbefaring, ettårskontroll, synfaring etter overtaking, befaring etter overtakelse]
+        annotations: {lov: "buofl §§ 14–16", pakrevd_i: buofl_oppforing}
       Frist:
         meaning: kj:Frist
         title: Avtalt ferdigstillelse

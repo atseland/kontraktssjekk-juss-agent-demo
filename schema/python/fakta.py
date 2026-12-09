@@ -1,5 +1,5 @@
 # GENERERT av scripts/generer-schema fra ontology/kontraktsjuss.linkml.yaml. Ikke rediger.
-# kontrakt-sha256: 32bb1a77e2d9edb424a784f5cadf602c7ca7192a4398fee3c159f9db17dc7a15
+# kontrakt-sha256: eb5a9d42d417c2dd132d97630ee987df39125b36cfecb0048463c67e3bfc963f
 from __future__ import annotations
 
 import re
@@ -121,7 +121,7 @@ class Begrep(str, Enum):
     Garanti_for_oppfylling = "Garanti"
     Forskuddsbetaling = "Forskudd"
     Betaling_og_forfall_av_vederlag = "Betaling"
-    Overtakelse_og_overtakelsesforretning = "Overtakelse"
+    Overtakelse_overtakelsesforretning_og_ettårsbefaring = "Overtakelse"
     Avtalt_ferdigstillelse = "Frist"
     Dagmulkt_ved_forsinkelse = "Dagmulkt"
     Erstatning_og_ansvarsbegrensning = "Erstatning"

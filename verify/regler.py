@@ -83,6 +83,11 @@ def _under(felt: str, grense: float) -> Callable[[Les], Treff | None]:
     return sjekk
 
 
+def _satt(felt: str) -> Callable[[Les], Treff | None]:
+    """Brudd når feltet har en verdi i det hele tatt (loven tillater ingen slik grense)."""
+    return lambda f: Treff() if f(felt) is not None else None
+
+
 # ---- dagmulkt, § 18 (2) ----------------------------------------------------------------
 
 def _dm_sats(f: Les):
@@ -185,6 +190,9 @@ LOVREGLER: tuple[Lovregel, ...] = (
     Lovregel("R-MA-01", "kj:Mangel", "reklamasjonsfrist_ar", _ledd(30, 1),
              "Absolutt reklamasjonsfrist kan ikke være kortere enn fem år etter overtakelsen",
              _under("reklamasjonsfrist_ar", 5)),
+    Lovregel("R-TH-01", "kj:Tilbakehold", "maks_tilbakehold_kr", _ledd(31, 1),
+             "Forbrukeren kan holde tilbake så mye av vederlaget som er nødvendig for å sikre kravet; "
+             "et fast tak i kroner er dårligere for forbrukeren", _satt("maks_tilbakehold_kr")),
     Lovregel("R-EN-01", "kj:Endring", "grense_prosent", _ledd(9, 3),
              "Retten til å kreve endringer kan bare avtales bort for endringer som endrer vederlaget "
              "med 15 % eller mer", _under("grense_prosent", 15)),

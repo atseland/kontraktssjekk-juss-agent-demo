@@ -1,5 +1,5 @@
 # GENERERT av scripts/generer-schema fra ontology/kontraktsjuss.linkml.yaml. Ikke rediger.
-# kontrakt-sha256: 32bb1a77e2d9edb424a784f5cadf602c7ca7192a4398fee3c159f9db17dc7a15
+# kontrakt-sha256: eb5a9d42d417c2dd132d97630ee987df39125b36cfecb0048463c67e3bfc963f
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
