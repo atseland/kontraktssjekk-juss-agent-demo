@@ -11,24 +11,27 @@ export function Lovgrunnlag({ funn }: { funn: Funn }) {
   const perLedd = new Map<string, Sitat[]>();
   for (const s of funn.sitater ?? []) perLedd.set(s.ledd_id, [...(perLedd.get(s.ledd_id) ?? []), s]);
   if (!perLedd.size) return null;
-  const bekreftet = funn.status !== "uverifisert";
+  // Etter advokatens avgjørelse er kildekontrollens utfall ikke lenger kjent i funnet: nøytral markering.
+  const kontroll: Kontroll = funn.status === "verifisert" ? "bekreftet" : funn.status === "uverifisert" ? "ubekreftet" : "ukjent";
 
   return (
     <section>
       <h3 className="mb-3 text-[14px] font-semibold">Lovgrunnlag</h3>
       <div className="flex flex-col gap-3">
         {[...perLedd].map(([leddId, sitater]) => (
-          <LeddKort key={leddId} leddId={leddId} sitater={sitater} bekreftet={bekreftet} />
+          <LeddKort key={leddId} leddId={leddId} sitater={sitater} kontroll={kontroll} />
         ))}
       </div>
     </section>
   );
 }
 
-function LeddKort({ leddId, sitater, bekreftet }: { leddId: string; sitater: Sitat[]; bekreftet: boolean }) {
+type Kontroll = "bekreftet" | "ubekreftet" | "ukjent";
+
+function LeddKort({ leddId, sitater, kontroll }: { leddId: string; sitater: Sitat[]; kontroll: Kontroll }) {
   const ledd = useQuery({ queryKey: ["ledd", leddId], queryFn: () => hentLedd(leddId), staleTime: Infinity });
   const h = tolkLeddId(leddId);
-  const { deler, ikkeFunnet } = ledd.data ? marker(ledd.data.tekst, sitater, bekreftet) : { deler: null, ikkeFunnet: sitater };
+  const { deler, ikkeFunnet } = ledd.data ? marker(ledd.data.tekst, sitater, kontroll) : { deler: null, ikkeFunnet: sitater };
 
   return (
     <article className="overflow-hidden rounded-xl border border-linje bg-white">
@@ -75,7 +78,7 @@ function LeddKort({ leddId, sitater, bekreftet }: { leddId: string; sitater: Sit
 const normaliser = (t: string) => t.replace(/\s+/g, " ");
 
 /** Del leddteksten i biter og marker sitatene. Sitater som ikke står ordrett i teksten, returneres for seg. */
-function marker(tekst: string, sitater: Sitat[], bekreftet: boolean) {
+function marker(tekst: string, sitater: Sitat[], kontroll: Kontroll) {
   const t = normaliser(tekst);
   const omrader: [number, number][] = [];
   const ikkeFunnet: Sitat[] = [];
@@ -97,7 +100,7 @@ function marker(tekst: string, sitater: Sitat[], bekreftet: boolean) {
   slatt.forEach(([a, b], i) => {
     if (a > pos) deler.push(t.slice(pos, a));
     deler.push(
-      <mark key={i} className="sitat" data-status={bekreftet ? "bekreftet" : "ubekreftet"}>
+      <mark key={i} className="sitat" data-status={kontroll}>
         {t.slice(a, b)}
       </mark>,
     );

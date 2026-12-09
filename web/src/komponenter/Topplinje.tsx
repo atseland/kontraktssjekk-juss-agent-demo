@@ -31,13 +31,13 @@ export function Topplinje({ id, kjoring, kontrakt, funn }: {
       <a
         href={klar ? docxUrl(id) : undefined}
         aria-disabled={!klar}
-        title={klar ? "Kontrakten med funnene som kommentarer" : "Blir klar når alle funn som venter på deg, er vurdert"}
+        title={klar ? (DEMO ? "Eksempelfil fra den innspilte kjøringen, med vurderingene derfra" : "Kontrakten med funnene som kommentarer") : "Blir klar når alle funn som venter på deg, er vurdert"}
         className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-[14px] font-medium transition-colors ${
           klar ? "bg-blekk text-papir hover:bg-fjord" : "pointer-events-none border border-linje text-dempet"
         }`}
       >
         <Download className="size-4" aria-hidden />
-        <span className="hidden sm:inline">Last ned Word-fil</span>
+        <span className="hidden sm:inline">{DEMO ? "Last ned eksempelfil" : "Last ned Word-fil"}</span>
         <span className="sm:hidden">Word</span>
       </a>
     </header>

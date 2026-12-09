@@ -79,8 +79,9 @@ export async function hentLedd(ledd_id: string): Promise<LeddMedTittel> {
   return data as LeddMedTittel;
 }
 
-export async function vurderFunn(id: string, status: "godkjent" | "avvist", kommentar?: string): Promise<Funn> {
-  if (DEMO) return viaDemo(() => demo.vurderFunn(id, status));
+export async function vurderFunn(funn: Funn, status: "godkjent" | "avvist", kommentar?: string): Promise<Funn> {
+  const id = funn.id;
+  if (DEMO) return viaDemo(() => demo.vurderFunn(funn.kjoring_id, id, status));
   const { data, error, response } = await api.PATCH("/funn/{id}", {
     params: { path: { id } },
     body: { status, kommentar: kommentar?.trim() || null },

@@ -59,6 +59,7 @@ export function Arbeidsflate({ id }: { id: string }) {
   const velg = useCallback((f: Funn | null) => setValgtId(f?.id ?? null), []);
 
   if (kjoring.error) return <IkkeFunnet feil={kjoring.error} />;
+  if (funn.error && !funn.data) return <IkkeFunnet feil={funn.error} />;
 
   return (
     <div className="flex h-dvh flex-col">

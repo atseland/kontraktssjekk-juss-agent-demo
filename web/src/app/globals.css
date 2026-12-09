@@ -85,6 +85,11 @@ mark.sitat {
   padding: 0 1px;
   box-decoration-break: clone;
 }
+mark.sitat[data-status="ukjent"] {
+  background: none;
+  text-decoration: underline var(--dempet);
+  text-underline-offset: 4px;
+}
 mark.sitat[data-status="ubekreftet"] {
   background: none;
   text-decoration: underline dashed var(--middels);

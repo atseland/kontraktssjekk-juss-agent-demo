@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, LoaderCircle, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ApiFeil, type Funn, vurderFunn } from "@/lib/api";
+import { ApiFeil, DEMO, type Funn, vurderFunn } from "@/lib/api";
 import { erOmfang } from "@/lib/juss";
 
 type Svar = "godkjent" | "avvist";
@@ -22,7 +22,7 @@ export function Vurdering({ kjoringId, funn, rekkefolge, laast, onVelg }: {
   const [visKommentar, setVisKommentar] = useState(false);
 
   const vurder = useMutation({
-    mutationFn: (status: Svar) => vurderFunn(funn.id, status, kommentar),
+    mutationFn: (status: Svar) => vurderFunn(funn, status, kommentar),
     onSuccess: (oppdatert, status) => {
       const forrige = klient.getQueryData<Funn[]>(["funn", kjoringId]) ?? [];
       const liste = forrige.map((f) => (f.id === oppdatert.id ? oppdatert : f));
@@ -34,7 +34,7 @@ export function Vurdering({ kjoringId, funn, rekkefolge, laast, onVelg }: {
       const igjen = liste.filter((f) => f.status === "uverifisert");
       const hva = erOmfang(funn) ? "Varselet" : "Funnet";
       toast(`${hva} er ${status === "godkjent" ? "godkjent" : "avvist"}`, {
-        description: igjen.length === 0 ? "Alle funn er vurdert. Word-fila lages nå." : undefined,
+        description: igjen.length === 0 ? (DEMO ? "Alle funn er vurdert. Word-fila i demoen er fra den innspilte kjøringen." : "Alle funn er vurdert. Word-fila lages nå.") : undefined,
       });
 
       // Gå videre til neste funn som venter, i samme rekkefølge som listen.
@@ -89,7 +89,7 @@ export function Vurdering({ kjoringId, funn, rekkefolge, laast, onVelg }: {
             </label>
           ) : null}
           <div className="flex items-center gap-2">
-            {!visKommentar && (
+            {!visKommentar && !DEMO && (
               <button
                 type="button"
                 onClick={() => setVisKommentar(true)}

@@ -89,7 +89,7 @@ export function Funndetalj({ kjoringId, funn, alle, rekkefolge, indeks, kontrakt
             </button>
           )}
 
-          <Kildekontroll funn={funn} />
+          <Kildekontroll funn={funn} laast={laast} />
 
           <section>
             <h3 className="mb-2 text-[14px] font-semibold">Begrunnelse</h3>
@@ -154,7 +154,7 @@ function BlaKnapp({ tittel, disabled, onClick, children }: {
 }
 
 /** Hva kildekontrollen sa om funnet. Dette er salgspoenget, så det står øverst og i klartekst. */
-function Kildekontroll({ funn }: { funn: Funn }) {
+function Kildekontroll({ funn, laast }: { funn: Funn; laast: boolean }) {
   const harSitat = (funn.sitater?.length ?? 0) > 0;
   if (funn.status === "verifisert") {
     return (
@@ -174,7 +174,7 @@ function Kildekontroll({ funn }: { funn: Funn }) {
   }
   return (
     <Boks farge="fjord" Ikon={UserCheck} tittel={funn.status === "godkjent" ? "Godkjent av advokat" : "Avvist av advokat"}>
-      Funnet er vurdert. Du kan endre vurderingen nederst.
+      {laast ? "Funnet er vurdert, og Word-fila er laget." : "Funnet er vurdert. Du kan endre vurderingen nederst."}
     </Boks>
   );
 }

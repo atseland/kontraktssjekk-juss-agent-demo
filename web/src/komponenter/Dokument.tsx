@@ -2,7 +2,7 @@
 
 import { AlertTriangle } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { memo, useEffect, useMemo, useRef } from "react";
+import { memo, type ReactNode, useEffect, useMemo, useRef } from "react";
 import type { Funn, Klausul, Kontrakt } from "@/lib/api";
 import { ALVORLIGHET, type Fase, begrepNavn, erUferdig, erVurdert } from "@/lib/juss";
 
@@ -110,17 +110,26 @@ const KlausulBlokk = memo(function KlausulBlokk({ klausul, funn, valgtId, onVelg
   valgtId: string | null;
   onVelg: (f: Funn) => void;
 }) {
+  const alle = deler(klausul);
+  let innhold = alle;
+  let overskrift: ReactNode = null;
   if (erHovedpunkt(klausul)) {
-    const tekst = deler(klausul).find((d) => d.type === "p");
-    return (
+    const forste = alle[0];
+    overskrift = (
       <h2 data-klausul={klausul.id} className="mb-3 mt-9 flex gap-4 font-sans text-[15px] font-semibold tracking-[-0.005em]">
         <span className="w-9 shrink-0 text-dempet">{klausul.nummer}</span>
-        <span>{klausul.overskrift ?? (tekst?.type === "p" ? tekst.tekst : "")}</span>
+        <span>{klausul.overskrift ?? (forste?.type === "p" ? forste.tekst : "")}</span>
       </h2>
     );
+    // Tekst under overskriften (f.eks. «12 Underskrifter» med avsnitt) vises som en vanlig blokk uten nummer.
+    innhold = alle.slice(1);
+    if (!innhold.length) {
+      if (!funn?.length) return overskrift;
+      overskrift = null; // bare en overskrift, men med funn: vis den som en vanlig, merket klausul
+      innhold = alle;
+    }
   }
-
-  const innhold = deler(klausul);
+  const nummer = overskrift ? "" : klausul.nummer;
   const hoved = funn?.slice().sort((a, b) => ALVORLIGHET[a.alvorlighet].rang - ALVORLIGHET[b.alvorlighet].rang)[0];
   const merket = !!hoved;
   const valgt = !!valgtId;
@@ -143,44 +152,50 @@ const KlausulBlokk = memo(function KlausulBlokk({ klausul, funn, valgtId, onVelg
 
   if (!merket) {
     return (
-      <div data-klausul={klausul.id} className="relative -mx-3 mb-3 flex gap-4 rounded-md px-3 py-1">
-        <span className="w-9 shrink-0 pt-[3px] font-sans text-[13px] text-dempet">{klausul.nummer}</span>
-        {tekst}
-      </div>
+      <>
+        {overskrift}
+        <div data-klausul={klausul.id} className="relative -mx-3 mb-3 flex gap-4 rounded-md px-3 py-1">
+          <span className="w-9 shrink-0 pt-[3px] font-sans text-[13px] text-dempet">{nummer}</span>
+          {tekst}
+        </div>
+      </>
     );
   }
 
   return (
-    <motion.div
-      role="button"
-      tabIndex={0}
-      data-klausul={klausul.id}
-      onClick={velg}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          velg();
-        }
-      }}
-      aria-pressed={valgt}
-      aria-label={`Punkt ${klausul.nummer}: ${begrepNavn(hoved!.begrep)}`}
-      className={`relative -mx-3 mb-3 flex w-[calc(100%+1.5rem)] cursor-pointer gap-4 rounded-md px-3 py-1 text-left transition-colors ${
-        valgt ? "bg-fjord-lys/70" : "hover:bg-papir-2"
-      }`}
-    >
-      <motion.span
-        aria-hidden
-        className="absolute -left-[9px] top-1 bottom-1 w-[3px] origin-top rounded-full"
-        style={{ background: farge!.farge, opacity: farge!.dempet ? 0.45 : 1 }}
-        initial={{ scaleY: 0 }}
-        animate={{ scaleY: 1 }}
-        transition={{ type: "spring", stiffness: 120, damping: 18 }}
-      />
-      <span className="w-9 shrink-0 pt-[3px] font-sans text-[13px] font-semibold" style={{ color: farge!.farge }}>
-        {klausul.nummer}
-      </span>
-      {tekst}
-    </motion.div>
+    <>
+      {overskrift}
+      <motion.div
+        role="button"
+        tabIndex={0}
+        data-klausul={klausul.id}
+        onClick={velg}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            velg();
+          }
+        }}
+        aria-pressed={valgt}
+        aria-label={`Punkt ${klausul.nummer}: ${begrepNavn(hoved!.begrep)}`}
+        className={`relative -mx-3 mb-3 flex w-[calc(100%+1.5rem)] cursor-pointer gap-4 rounded-md px-3 py-1 text-left transition-colors ${
+          valgt ? "bg-fjord-lys/70" : "hover:bg-papir-2"
+        }`}
+      >
+        <motion.span
+          aria-hidden
+          className="absolute -left-[9px] top-1 bottom-1 w-[3px] origin-top rounded-full"
+          style={{ background: farge!.farge, opacity: farge!.dempet ? 0.45 : 1 }}
+          initial={{ scaleY: 0 }}
+          animate={{ scaleY: 1 }}
+          transition={{ type: "spring", stiffness: 120, damping: 18 }}
+        />
+        <span className="w-9 shrink-0 pt-[3px] font-sans text-[13px] font-semibold" style={{ color: farge!.farge }}>
+          {nummer}
+        </span>
+        {tekst}
+      </motion.div>
+    </>
   );
 });
 

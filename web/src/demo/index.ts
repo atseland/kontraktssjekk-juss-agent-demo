@@ -63,13 +63,13 @@ function lagre(v: Record<string, "godkjent" | "avvist">) {
   }
 }
 
-function synligeFunn(o: Opptak, a: number): Funn[] {
+function synligeFunn(o: Opptak, a: number, id: string): Funn[] {
   const plass = new Map((o.kontrakt.klausuler ?? []).map((k, i) => [k.id, i]));
   const grense = a * (o.kontrakt.klausuler?.length ?? 0);
   const v = vurderinger();
   return o.funn
     .filter((f) => (f.klausul_id ? (plass.get(f.klausul_id) ?? 0) < grense : a >= 1))
-    .map((f) => (v[f.id] ? { ...f, status: v[f.id] } : f));
+    .map((f) => (v[`${id}/${f.id}`] ? { ...f, status: v[`${id}/${f.id}`] } : f));
 }
 
 const vent = (ms = 120) => new Promise((r) => setTimeout(r, ms));
@@ -77,10 +77,7 @@ const vent = (ms = 120) => new Promise((r) => setTimeout(r, ms));
 export async function startEksempel(kort: string): Promise<string> {
   const o = OPPTAK[kort];
   if (!o) throw new DemoFeil(404, "Fant ikke eksempelet", kort);
-  // Ny avspilling: nullstill vurderingene fra forrige gang for denne kontrakten.
-  const v = vurderinger();
-  for (const f of o.funn) delete v[f.id];
-  lagre(v);
+  // Vurderingene lagres per kjørings-ID, så en ny avspilling starter uten vurderinger.
   await vent(400);
   return `demo-${kort}-${Date.now()}`;
 }
@@ -93,7 +90,7 @@ export async function hentKjoring(id: string): Promise<Kjoring> {
   const startet = new Date(start ?? Date.parse(o.kjoring.startet)).toISOString();
   if (a === null) return { ...o.kjoring, id, status: "parser", startet, ferdig: undefined, fremdrift: { klausuler: 0, ferdige: 0 } };
   if (a < 1) return { ...o.kjoring, id, status: "analyserer", startet, ferdig: undefined, fremdrift: { klausuler: n, ferdige: Math.round(a * n) } };
-  const venter = synligeFunn(o, 1).some((f) => f.status === "uverifisert");
+  const venter = synligeFunn(o, 1, id).some((f) => f.status === "uverifisert");
   return {
     ...o.kjoring,
     id,
@@ -114,7 +111,7 @@ export async function hentFunn(id: string): Promise<Funn[]> {
   const { opptak: o, start } = tolk(id);
   await vent();
   const a = andel(start);
-  return a === null ? [] : synligeFunn(o, a).map((f) => ({ ...f, kjoring_id: id }));
+  return a === null ? [] : synligeFunn(o, a, id).map((f) => ({ ...f, kjoring_id: id }));
 }
 
 export async function hentLedd(leddId: string): Promise<LeddMedTittel> {
@@ -123,12 +120,12 @@ export async function hentLedd(leddId: string): Promise<LeddMedTittel> {
   throw new DemoFeil(404, "Fant ikke lovleddet", leddId);
 }
 
-export async function vurderFunn(funnId: string, status: "godkjent" | "avvist"): Promise<Funn> {
+export async function vurderFunn(kjoringId: string, funnId: string, status: "godkjent" | "avvist"): Promise<Funn> {
   const f = Object.values(OPPTAK).flatMap((o) => o.funn).find((x) => x.id === funnId);
   if (!f) throw new DemoFeil(404, "Fant ikke funnet", funnId);
   await vent(250);
-  lagre({ ...vurderinger(), [funnId]: status });
-  return { ...f, status };
+  lagre({ ...vurderinger(), [`${kjoringId}/${funnId}`]: status });
+  return { ...f, kjoring_id: kjoringId, status };
 }
 
 export const docxUrl = (id: string) => `/demo/${id.split("-")[1]}.docx`;
