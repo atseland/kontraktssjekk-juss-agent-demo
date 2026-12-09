@@ -2,7 +2,8 @@
 
 Regler (se parse/README.md):
 - En klausul starter i en overskrift som begynner med et nummer («7 Forsinkelse»), eller i et
-  avsnitt som begynner med et nummer i fet skrift («**7.3 Dagmulkt.** …», «**1.1** …»).
+  avsnitt som begynner med et nummer i fet skrift («**7.3 Dagmulkt.** …», «**1.1** …»), eller
+  med et punktnummer med flere nivåer i vanlig skrift («9.9 For å sikre …»).
 - Nummeret må være større enn forrige punkt og høre til samme eller neste hovedpunkt. Ellers
   er det vanlig tekst (beløp, datoer, «1 400 000 kr»).
 - Hver klausul har bare sin egen tekst: overskriften og det som står før første underpunkt.
@@ -63,6 +64,20 @@ def _ledende_fet(avsnitt: Avsnitt) -> str:
     return ut.strip()
 
 
+def _fet_etter_nummer(avsnitt: Avsnitt, slutt: int) -> str:
+    """Fet tekst som følger rett etter et punktnummer i vanlig skrift («2.1 **Prosjektnavn:** …»)."""
+    pos, ut = 0, ""
+    for tekst, fet in avsnitt.biter:
+        if pos + len(tekst) > slutt or ut:
+            hale = tekst[max(0, slutt - pos):]
+            if fet:
+                ut += hale
+            elif hale.strip() or ut:
+                break
+        pos += len(tekst)
+    return ut.strip()
+
+
 def _start(avsnitt: Avsnitt) -> tuple[str, str | None] | None:
     """(nummer, overskrift) hvis avsnittet starter en klausul."""
     tekst = avsnitt.tekst
@@ -74,9 +89,12 @@ def _start(avsnitt: Avsnitt) -> tuple[str, str | None] | None:
         tittel = tekst[m.end():].strip()
     else:
         fet = _ledende_fet(avsnitt)
-        if not _NUMMER.match(fet) or _NUMMER.match(fet).group(1) != nummer:
+        if _NUMMER.match(fet) and _NUMMER.match(fet).group(1) == nummer:
+            tittel = fet[_NUMMER.match(fet).end():].strip()
+        elif "." in nummer:  # vanlig skrift: bare punktnumre med flere nivåer («9.9 …»), ikke «2 uker …»
+            tittel = _fet_etter_nummer(avsnitt, m.end())
+        else:
             return None
-        tittel = fet[_NUMMER.match(fet).end():].strip()
     tittel = tittel.rstrip(".:").strip() or None
     return nummer, tittel
 

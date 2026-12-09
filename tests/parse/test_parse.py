@@ -185,3 +185,27 @@ def test_fasitens_utdrag_staar_i_riktig_klausul(parset):
         elif post.get("utdrag") and normaliser(post["utdrag"]) not in normaliser(kl.tekst):
             feil.append(f"{post['kontrakt']} {post['klausul']}: utdraget står ikke i klausulen: {post['utdrag']!r}")
     assert not feil, "\n".join(feil)
+
+
+def test_punktnummer_i_vanlig_skrift():
+    """«9.9 tekst» uten fet skrift starter en klausul; et enkelt tall («2 uker …») gjør det ikke."""
+    from parse.avsnitt import Avsnitt
+    from parse.klausuler import del_i_klausuler
+
+    blokker = [
+        Avsnitt(indeks=0, biter=[("2 Eiendom", False)], overskrift_niva=2),
+        Avsnitt(indeks=1, biter=[("2.1 ", False), ("Prosjektnavn:", True), (" Smaragd.", False)]),
+        Avsnitt(indeks=2, biter=[("2 uker etter signering betales første rate.", False)]),
+        Avsnitt(indeks=3, biter=[("2.2 Leveransen omfatter alt arbeid.", False)]),
+        Avsnitt(indeks=4, biter=[("1.5 millioner er ikke et punkt bakover.", False)]),
+    ]
+    klausuler = del_i_klausuler(blokker)
+    assert [(k.nummer, k.overskrift) for k in klausuler] == [("2", "Eiendom"), ("2.1", "Prosjektnavn"), ("2.2", None)]
+    assert "2 uker" in klausuler[1].tekst and "1.5 millioner" in klausuler[2].tekst
+
+
+def test_pdf_deler_avsnitt_ved_punktnummer_etter_setning():
+    from parse.avsnitt import _UNDERPUNKT_START
+
+    assert _UNDERPUNKT_START.match("6.2 Alle endringer skal avtales skriftlig.")
+    assert not _UNDERPUNKT_START.match("2 uker etter signering")

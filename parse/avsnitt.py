@@ -186,6 +186,8 @@ class _Linje:
 
 
 _PUNKT_START = re.compile(r"^\d+(\.\d+)*\.?\s")
+# Punktnummer i vanlig skrift («9.9 …») etter en avsluttet setning, f.eks. over et sideskift
+_UNDERPUNKT_START = re.compile(r"^\d+(\.\d+)+\.?\s")
 _konverter = None
 
 
@@ -385,6 +387,8 @@ def les_pdf(fil: bytes, filnavn: str) -> list[Blokk]:
             gjeldende is None
             or niva != gjeldende.overskrift_niva
             or (niva is None and biter and biter[0][1] and _PUNKT_START.match(el.tekst + " "))
+            or (niva is None and forrige is not None and _UNDERPUNKT_START.match(el.tekst)
+                and forrige.tekst.rstrip().endswith((".", ":")))
             or (forrige is not None and forrige.side == el.side and forrige.y - el.y > 1.45 * el.storrelse)
         )
         if ny:

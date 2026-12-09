@@ -18,7 +18,7 @@ Skannede PDF-er (uten tekstlag) støttes ikke.
 
 ## Klausuler
 
-- En klausul starter i en overskrift som begynner med et nummer (`7 Forsinkelse`), eller i et avsnitt som begynner med et nummer i fet skrift (`**7.3 Dagmulkt.** …` eller `**1.1** …`).
+- En klausul starter i en overskrift som begynner med et nummer (`7 Forsinkelse`), eller i et avsnitt som begynner med et nummer i fet skrift (`**7.3 Dagmulkt.** …` eller `**1.1** …`), eller i et avsnitt som begynner med et punktnummer med flere nivåer i vanlig skrift (`9.9 For å sikre …`). Et enkelt tall i vanlig skrift (`2 uker …`) starter ingen klausul. I PDF starter en linje med et slikt punktnummer også et nytt avsnitt når linja før slutter med punktum eller kolon, også over sideskift.
 - Nummeret må være større enn forrige punkt og høre til samme eller neste hovedpunkt. Ellers er det vanlig tekst.
 - `overskrift`: teksten etter nummeret i en overskrift, eller den fete teksten etter nummeret (`Dagmulkt`). Ingen fet tittel gir `None`.
 - `tekst`: hele klausulens egen tekst slik den står, med nummer og tittel, avsnitt skilt med linjeskift. En overordnet klausul har bare sin egen tekst (overskriften og det som står før første underpunkt), så ingen tekst vurderes to ganger.
